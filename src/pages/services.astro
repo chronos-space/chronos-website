@@ -1,0 +1,90 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Cta from "../components/lab/Cta.astro";
+import Label from "../components/lab/Label.astro";
+import LabLink from "../components/lab/LabLink.astro";
+import LabPage from "../components/lab/LabPage.astro";
+import Masthead from "../components/lab/Masthead.astro";
+import SectionHead from "../components/lab/SectionHead.astro";
+import { route } from "../data/routes.js";
+import { services } from "../data/services.js";
+---
+
+<BaseLayout route={route("services")}>
+  <LabPage name="services">
+    <Masthead index="ENGINEERING / SERVICES">
+      <Fragment slot="title">
+        EXPERTISE.
+        <br />
+        <em>PUT TO WORK.</em>
+      </Fragment>
+      Technical work connects the lab’s team and students to real business
+      challenges. Service revenue is reinvested into the laboratory’s
+      infrastructure.
+    </Masthead>
+    <section class="lab-section">
+      <div class="lab-service-audiences">
+        <article data-reveal>
+          <Label>01 / INDIVIDUALS & TEAMS</Label>
+          <h2>
+            DEVELOP
+            <br />
+            YOUR <em>IDEA.</em>
+          </h2>
+          <p>
+            Discuss engineering assistance, prototyping guidance,
+            software-related work, and technical consultation.
+          </p>
+          <LabLink to="contact">Discuss your needs</LabLink>
+        </article>
+        <article data-reveal>
+          <Label>02 / BUSINESSES & INSTITUTIONS</Label>
+          <h2>
+            STRENGTHEN
+            <br />
+            YOUR <em>CAPACITY.</em>
+          </h2>
+          <p>
+            Software, mechanical design, electronic and robotic systems, custom
+            engineering, and product development support.
+          </p>
+          <LabLink to="contact">Discuss a technical brief</LabLink>
+        </article>
+      </div>
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead
+        label="FIELDS OF WORK"
+        copy="Scope and availability depend on the team’s confirmed expertise and the laboratory’s operational stage."
+      >
+        ENGINEERING,
+        <br />
+        <em>IN CONTEXT.</em>
+      </SectionHead>
+      <div class="lab-service-list">
+        {services.map(([name, summary], i) => (
+          <details data-reveal>
+            <summary>
+              <span class="lab-number">0{i + 1}</span>
+              <h3>{name}</h3>
+              <span class="lab-plus">+</span>
+            </summary>
+            <div>
+              <p>{summary}</p>
+              <p>
+                Define the technical need, constraints, and intended use with
+                the team before agreeing a scope.
+              </p>
+              <LabLink to="contact">Start with a brief</LabLink>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+    <Cta copy="Tell us what you need to develop, test, or improve.">
+      A REAL CHALLENGE.
+      <br />
+      <em>A SHARED BRIEF.</em>
+    </Cta>
+  </LabPage>
+</BaseLayout>

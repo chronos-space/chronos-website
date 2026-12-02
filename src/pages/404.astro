@@ -1,9 +1,23 @@
 ---
 // Shown for any address that isn't a page (Cloudflare: not_found_handling).
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { notFoundPage } from "../components/lab/templates.js";
+import LabLink from "../components/lab/LabLink.astro";
+import LabPage from "../components/lab/LabPage.astro";
+import Masthead from "../components/lab/Masthead.astro";
 ---
 
 <BaseLayout>
-  <Fragment set:html={notFoundPage()} />
+  <LabPage name="not-found">
+    <Masthead index="404">
+      <Fragment slot="title">
+        PAGE NOT
+        <br />
+        <em>FOUND.</em>
+      </Fragment>
+      The page you asked for doesn’t exist, or it has moved.
+      <LabLink slot="extra" to="home" primary>
+        Back to the home page
+      </LabLink>
+    </Masthead>
+  </LabPage>
 </BaseLayout>

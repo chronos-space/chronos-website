@@ -1,0 +1,169 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ChapterNav from "../components/lab/ChapterNav.astro";
+import Cta from "../components/lab/Cta.astro";
+import Label from "../components/lab/Label.astro";
+import LabLink from "../components/lab/LabLink.astro";
+import LabPage from "../components/lab/LabPage.astro";
+import Masthead from "../components/lab/Masthead.astro";
+import Person from "../components/lab/Person.astro";
+import Pillars from "../components/lab/Pillars.astro";
+import SectionHead from "../components/lab/SectionHead.astro";
+import { people } from "../data/people.js";
+import { route } from "../data/routes.js";
+---
+
+<BaseLayout route={route("about")}>
+  <LabPage name="about">
+    <Masthead index="OUR STORY">
+      <Fragment slot="title">
+        BUILT AROUND TIME.
+        <br />
+        <em>NOT A MOMENT.</em>
+      </Fragment>
+      Expertise compounds when people can commit to work that endures. That is
+      the relationship with time behind the name Chronos.
+    </Masthead>
+    <ChapterNav />
+    <section class="lab-section lab-editorial" id="why">
+      <Label>01 / WHY CHRONOS?</Label>
+      <div class="lab-editorial-grid">
+        <h2 data-reveal>
+          PRODUCTION
+          <br />
+          REQUIRES
+          <br />
+          <em>INSTITUTIONS.</em>
+        </h2>
+        <div>
+          <p class="lab-lead">
+            The problem is not a lack of human talent or funds, but the absence
+            of frameworks capable of organizing them for the long haul.
+          </p>
+          <p>
+            Lebanon’s prevailing economic and social model drives young people
+            abroad and consumes the remittances they send back. Expertise
+            accumulates in universities, then leaves with graduates. Money fuels
+            consumption and imports instead of compounding productive capacity.
+          </p>
+          <p>
+            Academic programs often prepare students for economies abroad.
+            Families fund departure, and young people inherit a narrow idea of
+            success. Meanwhile, local productive enterprises face high costs,
+            shortages of skilled talent, and inadequate technical and R&D
+            infrastructure.
+          </p>
+          <p>
+            Before capital or labor, production is a society’s ability to
+            organize its resources, accumulate expertise, and build institutions
+            that can confront and reshape reality.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="lab-section lab-tone" id="building">
+      <SectionHead
+        label="02 / WHAT WE’RE BUILDING"
+        copy="Chronos is part of a broader initiative to establish and strengthen productive enterprises in Lebanon. Long-term commitment by the people building it allows knowledge to compound and work to continue."
+      >
+        AN INSTITUTION
+        <br />
+        <em>THAT CAN ENDURE.</em>
+      </SectionHead>
+      <Pillars />
+    </section>
+    <section class="lab-section lab-editorial" id="expertise">
+      <Label>03 / BUILDING EXPERTISE</Label>
+      <div class="lab-editorial-grid">
+        <h2 data-reveal>
+          WHAT KIND
+          <br />
+          OF ECONOMY
+          <br />
+          <em>DO WE WANT?</em>
+        </h2>
+        <div>
+          <p class="lab-lead">
+            A curriculum is never merely a collection of technical facts.
+          </p>
+          <p>
+            Chronos develops expertise rooted in the realities of Lebanon:
+            existing pockets of know-how, factors of production, viable export
+            opportunities, and the needs of tomorrow’s productive enterprises.
+          </p>
+          <p>
+            Where knowledge exists, structured hands-on programs deepen it.
+            Where vital expertise is missing, the lab works to develop it so it
+            can later be taught.
+          </p>
+          <LabLink to="programs">The five programs</LabLink>
+        </div>
+      </div>
+    </section>
+    <section class="lab-section lab-tone lab-editorial" id="products">
+      <Label>04 / DEVELOPING PRODUCTS</Label>
+      <div class="lab-editorial-grid">
+        <h2 data-reveal>
+          DESIGN FOR
+          <br />
+          <em>THE REAL WORLD.</em>
+        </h2>
+        <div>
+          <p class="lab-lead">
+            Technical development and economic feasibility begin together.
+          </p>
+          <p>
+            University projects are developed with energy costs, production
+            costs, materials, local industrial capacity, and accessible markets
+            in mind from day one.
+          </p>
+          <p>
+            Mentorship and equipment are only part of the infrastructure.
+            Feasibility and market studies, support for company formation, and
+            connections to markets and investors help guide the transition from
+            prototype to product. Continued applied research reduces R&D costs
+            for productive enterprises.
+          </p>
+          <LabLink to="program-03">Project incubation</LabLink>
+        </div>
+      </div>
+    </section>
+    <section class="lab-section lab-difference" id="difference">
+      <SectionHead label="05 / WHAT MAKES CHRONOS DIFFERENT">
+        EXPERTISE TIED
+        <br />
+        <em>TO REAL POSSIBILITIES.</em>
+      </SectionHead>
+      <p class="lab-lead" data-reveal>
+        The lab is not simply a technical space or training center. It connects
+        the development of expertise to the country’s real needs and what is
+        practically achievable.
+      </p>
+      <div class="lab-three-notes">
+        <p>Work from existing resources and real constraints.</p>
+        <p>Develop products that can be manufactured locally.</p>
+        <p>Build productive capacity that lasts beyond a single project.</p>
+      </div>
+    </section>
+    <section class="lab-section lab-tone" id="people">
+      <SectionHead
+        label="06 / OUR PEOPLE"
+        copy="The founding team brings engineering and software work into one institution. Portraits and verified LinkedIn links will be added when supplied."
+      >
+        DIFFERENT DISCIPLINES.
+        <br />
+        <em>A SHARED COMMITMENT.</em>
+      </SectionHead>
+      <div class="lab-people">
+        {people.map(([name, role, bio]) => (
+          <Person {name} {role} {bio} />
+        ))}
+      </div>
+    </section>
+    <Cta>
+      BUILD SOMETHING
+      <br />
+      <em>THAT LASTS.</em>
+    </Cta>
+  </LabPage>
+</BaseLayout>

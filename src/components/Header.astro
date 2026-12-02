@@ -1,0 +1,72 @@
+---
+// The site header: logo, navigation, language button, contact link and the
+// phone menu.
+import logo from "../assets/chronos-logo.png";
+import { url } from "../data/routes.js";
+
+// Props: current, the navigation item of this page.
+const { current } = Astro.props;
+
+const NAV = [
+  ["home", "Home"],
+  ["programs", "Programs"],
+  ["projects", "Projects"],
+  ["space", "The space"],
+  ["services", "Services"],
+  ["about", "Our story"],
+  ["contact", "Contact"],
+];
+---
+
+<header class="header" id="header">
+  <a class="brand" href={url("home")} aria-label="Chronos homepage">
+    <img
+      class="brand-logo"
+      src={logo.src}
+      alt="CHRONOS"
+      width="2170"
+      height="725"
+    />
+  </a>
+  <nav class="nav" id="nav" aria-label="Main navigation">
+    {NAV.map(([key, label]) => (
+      <a
+        id={key === "contact" ? "site-contact-nav" : undefined}
+        href={url(key)}
+        data-route={key}
+        class={key === current ? "active" : undefined}
+        aria-current={key === current ? "page" : undefined}
+      >
+        {label}
+      </a>
+    ))}
+  </nav>
+  <div class="header-actions">
+    <button
+      id="lang-switch"
+      class="lang"
+      type="button"
+      aria-label="عربي, Arabic version (planned)"
+    >
+      <bdi lang="ar">عربي</bdi> <span aria-hidden="true">↗</span>
+    </button>
+    <a href={url("contact")} class="nav-cta">
+      Let's talk <span aria-hidden="true">↗</span>
+    </a>
+    <button
+      id="menu-toggle"
+      class="menu-toggle"
+      aria-label="Toggle menu"
+      aria-controls="nav"
+      aria-expanded="false"
+    >
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  import { startHeader } from "../scripts/chrome.js";
+  startHeader();
+</script>

@@ -1,6 +1,6 @@
 // Real pages: old `#` links redirect, unknown addresses get the 404 page, and
 // every page is readable without JavaScript.
-import { programs } from "../../src/data/site-content.js";
+import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, newContext, test } from "./helpers.js";
 

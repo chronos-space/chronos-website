@@ -1,5 +1,5 @@
 // AI search: llms.txt summarises the site from the same data as the pages.
-import { programs } from "../../src/data/site-content.js";
+import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
 

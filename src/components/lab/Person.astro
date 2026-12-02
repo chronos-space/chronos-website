@@ -1,0 +1,23 @@
+---
+// A team member: initials until a portrait is supplied, name, role and bio.
+const { name, role, bio } = Astro.props;
+const initials = String(name)
+  .split(" ")
+  .map((word) => word[0])
+  .slice(0, 2)
+  .join("");
+---
+
+<article data-reveal>
+  <div
+    class="lab-portrait"
+    role="img"
+    aria-label={`Portrait pending for ${name}`}
+  >
+    <span aria-hidden="true">{initials}</span>
+    <small>PORTRAIT PENDING</small>
+  </div>
+  <h3>{name}</h3>
+  <p class="lab-person-role">{role}</p>
+  <p>{bio}</p>
+</article>

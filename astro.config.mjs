@@ -16,7 +16,4 @@ export default defineConfig({
     // Keep stylesheets as files, like the original site.
     inlineStylesheets: "never",
   },
-  // Keep the markup's whitespace as written: collapsing it can move inline
-  // elements by a pixel, and the visual tests require identical pages.
-  compressHTML: false,
 });

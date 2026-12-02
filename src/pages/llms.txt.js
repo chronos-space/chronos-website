@@ -2,7 +2,7 @@
 // tools, generated from src/data so it never disagrees with the pages.
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, pageMeta } from "../data/seo.js";
-import { programs } from "../data/site-content.js";
+import { programs } from "../data/programs.js";
 
 export function GET({ site }) {
   const url = (path) => new URL(path, site).href;

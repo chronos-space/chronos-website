@@ -45,17 +45,34 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                       | Command                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                          |
-| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once         |
-| Add or change a dependency | `npm install <package>` (saves the exact version)                                           |
-| Run locally                | `npm run dev` (http://localhost:4321/)                                                      |
-| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                   |
-| Format and lint            | `npm run format`, `npm run lint`                                                            |
-| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`              |
-| Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                          |
-| **Everything CI runs**     | `npm run check` (the `pre-push` hook adds the visual and Lighthouse checks when they apply) |
+| What                       | Command                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                  |
+| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once |
+| Add or change a dependency | `npm install <package>` (saves the exact version)                                   |
+| Run locally                | `npm run dev` (http://localhost:4321/)                                              |
+| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                           |
+| Format and lint            | `npm run format`, `npm run lint`                                                    |
+| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`      |
+| Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                  |
+| **What CI runs**           | `npm run check:ci`; everything, with the visual test: `npm run check`               |
+
+### First-time setup (agents: do this before any work)
+
+On a new machine or a fresh clone, do these in order and confirm each one.
+If a step fails, stop and tell the human what happened; don't work around it.
+
+1. `node -v` prints the version in `.nvmrc`. If not: `nvm install && nvm use`
+   (on Windows, `nvm-windows` or `fnm` read `.nvmrc` too).
+2. `npm ci`. It also installs the git hooks: check that
+   `.git/hooks/pre-commit` and `.git/hooks/pre-push` exist and mention
+   `scripts/git-hooks`. If npm says EBADENGINE, go back to step 1.
+3. `npx playwright install chromium` (the browser tests need it once).
+4. `npm run check:fast` passes **before you change anything**. If it fails
+   on an untouched checkout, report it instead of fixing unrelated code.
+5. The org guardrails are installed: `git config --global core.hooksPath`
+   points at `chronos-guardrails`. If not, ask the human to run the
+   one-line setup (https://github.com/chronos-space/.github#for-everyone-one-time-setup).
 
 ### Installs, the lockfile and the git hooks
 
@@ -69,8 +86,8 @@ switched on yet). The planned move to Astro and Cloudflare is in
   main's version, run `npm install`, and commit the result:
   `git checkout origin/main -- package-lock.json && npm install`.
 - The git hooks run by themselves: `pre-commit` checks the staged files
-  (seconds), `pre-push` runs `npm run check:fast`, plus `npm run test:visual`
-  and `npm run lhci` when the push changes what the site renders. When one
+  (seconds), `pre-push` runs `npm run check:fast`, plus `npm run lhci` when
+  the push changes what the site renders. When one
   fails, fix what it reports and try again; never skip them.
 - The hooks live in `scripts/git-hooks/` (POSIX `sh`: they must run in Git
   Bash on Windows, macOS and Linux). `npm ci` links them in through
@@ -78,7 +95,8 @@ switched on yet). The planned move to Astro and Cloudflare is in
   hooks hand over. **Never set `core.hooksPath`** (no husky or similar): a
   repo-level `core.hooksPath` overrides the org's global one and silently
   switches the guardrails off.
-- CI runs `npm run check` on pull requests that are ready for review, not on
+- CI runs `npm run check:ci` (the same as `npm run check`) on pull
+  requests that are ready for review, not on
   drafts. Its minutes are shared and limited: push work in progress to a
   draft pull request.
 - Two checkouts running checks at once need different ports: `SITE_PORT`,
@@ -87,7 +105,7 @@ switched on yet). The planned move to Astro and Cloudflare is in
 ### Structure
 
 ```
-src/               the site: pages/, layouts/, components/, scripts/, three/, data/, styles/, assets/
+src/               the site: pages/, layouts/, components/ (lab/, rover/), scripts/, three/, data/, styles/, assets/
 public/            files served as they are
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
@@ -97,8 +115,10 @@ docs/              architecture, the refactor plan, official content, decisions 
 
 ### Conventions
 
-- **Don't change how the site looks.** `npm run test:visual` compares every
-  page with the approved UI (the `ui-baseline` tag) and must pass. Only an
+- **Don't change how the site looks** unless the owners approved the change.
+  The visual test (`npm run test:visual`, pixel comparison with the
+  `ui-baseline` tag) is deprecated for now and not run by any check; you may
+  run it by hand to confirm a refactor changed nothing visible. Only an
   owner-approved UI change moves the tag; say so in the pull request.
 - **Keep it accessible.** `tests/e2e/a11y.spec.js` (part of
   `npm run test:e2e`) runs axe with the WCAG 2.2 A and AA rules on every page
@@ -109,10 +129,20 @@ docs/              architecture, the refactor plan, official content, decisions 
   content" link stays the first focusable element on every page.
 - Every page is listed once, in `src/data/routes.js`. The navigation, the
   old `#` redirects and every test read it from there.
-- `src/layouts/BaseLayout.astro` keeps the original markup and whitespace
-  (Prettier skips it). Edit it by hand and run the visual tests.
-- Facts (programs, people, equipment) live in `src/data/site-content.js`;
-  titles, descriptions and structured data in `src/data/seo.js`. Structured
+- **Follow Astro's structure.** One file per page in `src/pages/`, built from
+  components in `src/components/` (`lab/` for page sections, `rover/` for the
+  rover story) with props and slots. No HTML built from strings, and no
+  `set:html` except for trusted inline data (JSON-LD). Prettier formats
+  everything.
+- **Interactive components carry their own `<script>`,** which imports and
+  starts plain-JavaScript logic from `src/scripts/` (for example
+  `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
+  Astro bundles each script once per page that uses the component.
+- New 3D exhibits use `src/components/lab/Exhibit.astro`; other scripts reach
+  a running scene with `whenScene(kind)` from `src/scripts/exhibits.js`.
+- Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
+  `services.js`, `rover.js`); titles, descriptions and structured data in
+  `src/data/seo.js`. Structured
   data only states what the page shows.
   Don't invent contact details, dates or results.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
@@ -120,7 +150,7 @@ docs/              architecture, the refactor plan, official content, decisions 
 - three.js is pinned to an exact version. Upgrade it in its own pull request:
   check the three.js migration guide for every release in between, keep the
   exhibits and the rover looking the same (set changed defaults back in code),
-  and report how much each 3D canvas differs in `npm run test:visual`.
+  and check the 3D by eye (or with the deprecated `npm run test:visual`).
   Dependabot skips it.
 - `@playwright/test` and the Playwright image in `ci.yml` and `deploy.yml`
   (`mcr.microsoft.com/playwright:v<version>-noble`) must be the same version:

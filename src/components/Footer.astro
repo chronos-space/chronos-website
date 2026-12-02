@@ -1,0 +1,53 @@
+---
+// The site footer. The year is written at build time and kept current in the
+// browser.
+import logo from "../assets/chronos-logo.png";
+import { url } from "../data/routes.js";
+
+const LINKS = [
+  ["programs", "Programs"],
+  ["projects", "Projects"],
+  ["space", "The space"],
+  ["services", "Services"],
+  ["about", "Our story"],
+  ["contact", "Contact"],
+];
+---
+
+<footer class="footer">
+  <div class="footer-top">
+    <div>
+      <a class="brand footer-brand" href={url("home")}>
+        <img
+          class="brand-logo"
+          src={logo.src}
+          alt="CHRONOS"
+          width="2170"
+          height="725"
+        />
+      </a>
+      <p>
+        Built for the work that lasts.
+        <br />
+        Made in Lebanon.
+      </p>
+    </div>
+    <div class="footer-links">
+      {LINKS.map(([key, label]) => (
+        <a href={url(key)}>{label} ↗</a>
+      ))}
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>
+      © <span id="year">{new Date().getFullYear()}</span> CHRONOS LAB
+    </span>
+    <span>LEBANON · 33.8547° N</span>
+    <span>DESIGNED TO BUILD, NOT JUST IMAGINE.</span>
+  </div>
+</footer>
+
+<script>
+  import { keepYearCurrent } from "../scripts/chrome.js";
+  keepYearCurrent();
+</script>

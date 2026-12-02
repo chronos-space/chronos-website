@@ -1,0 +1,12 @@
+---
+// A text link with an arrow. `to` is a page name from src/data/routes.js;
+// `href` takes any address instead. `primary` is the filled style.
+import { url } from "../../data/routes.js";
+
+const { to, href = url(to), primary = false } = Astro.props;
+---
+
+<a class:list={["lab-link", { "lab-link-primary": primary }]} href={href}>
+  <slot />
+  <span aria-hidden="true">↗</span>
+</a>

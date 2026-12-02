@@ -1,6 +1,6 @@
 // Search and sharing: titles, descriptions, canonical URLs, preview images,
 // structured data, the sitemap and robots.txt.
-import { programs } from "../../src/data/site-content.js";
+import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
 

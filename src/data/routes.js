@@ -1,64 +1,50 @@
-// Every page of the site: its URL, and the old `#` address that redirects to it.
-// The navigation, the templates, the hash redirect and the tests all use this.
+// Every page of the site: its URL, the navigation item it belongs to, and the
+// old `#` address that redirects to it. The pages, the navigation, the
+// redirects and every test read this list.
+import { programs } from "./programs.js";
+
+/** The program whose page is the scroll-driven rover story. */
+export const ROVER_PROGRAM = "01";
+
+const page = (name, path, extra = {}) => ({
+  name,
+  hash: name,
+  path,
+  nav: name,
+  ...extra,
+});
 
 export const ROUTES = [
-  { name: "home", hash: "home", path: "/", nav: "home" },
-  { name: "programs", hash: "programs", path: "/programs/", nav: "programs" },
-  {
-    name: "program-01",
-    hash: "programs/01",
-    path: "/programs/pre-university/",
+  page("home", "/"),
+  page("programs", "/programs/"),
+  ...programs.map((p) => ({
+    name: `program-${p.n}`,
+    hash: `programs/${p.n}`,
+    path: `/programs/${p.slug}/`,
     nav: "programs",
-    program: "01",
-    rover: true,
-  },
-  {
-    name: "program-02",
-    hash: "programs/02",
-    path: "/programs/applied-skills/",
-    nav: "programs",
-    program: "02",
-  },
-  {
-    name: "program-03",
-    hash: "programs/03",
-    path: "/programs/incubation/",
-    nav: "programs",
-    program: "03",
-  },
-  {
-    name: "program-04",
-    hash: "programs/04",
-    path: "/programs/enterprise-support/",
-    nav: "programs",
-    program: "04",
-  },
-  {
-    name: "program-05",
-    hash: "programs/05",
-    path: "/programs/consulting/",
-    nav: "programs",
-    program: "05",
-  },
-  { name: "projects", hash: "projects", path: "/projects/", nav: "projects" },
-  {
-    name: "sign-language",
+    program: p.n,
+    ...(p.n === ROVER_PROGRAM ? { rover: true } : {}),
+  })),
+  page("projects", "/projects/"),
+  page("sign-language", "/projects/sign-language/", {
     hash: "projects/sign-language",
-    path: "/projects/sign-language/",
     nav: "projects",
-  },
-  { name: "space", hash: "space", path: "/space/", nav: "space" },
-  { name: "services", hash: "services", path: "/services/", nav: "services" },
-  { name: "about", hash: "about", path: "/about/", nav: "about" },
-  { name: "contact", hash: "contact", path: "/contact/", nav: "contact" },
+  }),
+  page("space", "/space/"),
+  page("services", "/services/"),
+  page("about", "/about/"),
+  page("contact", "/contact/"),
 ];
 
-/** The URL of a page, from its old `#` address ("programs/01" → "/programs/pre-university/"). */
-export function pathFor(hash) {
-  const route = ROUTES.find((r) => r.hash === hash);
-  if (!route) throw new Error(`No page for #${hash}`);
-  return route.path;
+/** A page by name ("about", "program-03", ...). */
+export function route(name) {
+  const found = ROUTES.find((r) => r.name === name);
+  if (!found) throw new Error(`No page named ${name}`);
+  return found;
 }
 
-/** The page for a program number ("01" … "05"). */
-export const programRoute = (n) => ROUTES.find((r) => r.program === n);
+/** The URL of a page by name. */
+export const url = (name) => route(name).path;
+
+/** The page of a program, by its number ("01" … "05"). */
+export const programPage = (n) => route(`program-${n}`);

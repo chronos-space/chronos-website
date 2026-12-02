@@ -1,9 +1,9 @@
 // Titles, descriptions and structured data (JSON-LD) for every page.
 //
 // Everything here comes from copy that is visible on the page, or from
-// src/data/site-content.js. Structured data must match what people can read:
+// the modules in src/data/. Structured data must match what people can read:
 // no address, phone, email, dates or prices until the site shows them.
-import { programs } from "./site-content.js";
+import { programs } from "./programs.js";
 
 export const SITE_NAME = "CHRONOS";
 

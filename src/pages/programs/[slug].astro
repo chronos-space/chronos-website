@@ -1,0 +1,86 @@
+---
+// The page of each program, except the Pre-University Program, whose page is
+// the rover story (pre-university.astro).
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Label from "../../components/lab/Label.astro";
+import LabLink from "../../components/lab/LabLink.astro";
+import LabPage from "../../components/lab/LabPage.astro";
+import Masthead from "../../components/lab/Masthead.astro";
+import ProgramRows from "../../components/lab/ProgramRows.astro";
+import SectionHead from "../../components/lab/SectionHead.astro";
+import { programs } from "../../data/programs.js";
+import { ROVER_PROGRAM, programPage } from "../../data/routes.js";
+
+export function getStaticPaths() {
+  return programs
+    .filter((program) => program.n !== ROVER_PROGRAM)
+    .map((program) => ({ params: { slug: program.slug }, props: { program } }));
+}
+
+const { program: p } = Astro.props;
+---
+
+<BaseLayout route={programPage(p.n)}>
+  <LabPage name="program-detail">
+    <Masthead index={`PROGRAM ${p.n}`}>
+      <Fragment slot="title">
+        {p.theme.toUpperCase().replace(/\.$/, "")}
+        <em>.</em>
+      </Fragment>
+      {p.summary}
+      <LabLink slot="extra" to="programs">
+        All programs
+      </LabLink>
+    </Masthead>
+    <section class="lab-section lab-detail-grid">
+      <aside>
+        <Label>PROGRAM / {p.n}</Label>
+        <h2>{p.title}</h2>
+        <dl class="lab-facts">
+          <div>
+            <dt>WHO IT’S FOR</dt>
+            <dd>{p.aud}</dd>
+          </div>
+          <div>
+            <dt>FORMAT</dt>
+            <dd>{p.duration}</dd>
+          </div>
+          <div>
+            <dt>SCHEDULE / SCOPE</dt>
+            <dd>{p.schedule}</dd>
+          </div>
+        </dl>
+        <p class="lab-note">
+          Rollout is phased. Confirm current availability with the team.
+        </p>
+      </aside>
+      <div>
+        <p class="lab-lead" data-reveal>
+          {p.detail}
+        </p>
+        <Label>AREAS OF WORK</Label>
+        <ul class="lab-subjects">
+          {p.subjects.map((s) => (
+            <li>{s}</li>
+          ))}
+        </ul>
+        <div class="lab-objective">
+          <Label>THE OBJECTIVE</Label>
+          <p>{p.goal}</p>
+        </div>
+        <LabLink to="contact" primary>
+          Ask about the program
+        </LabLink>
+      </div>
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead label="CONNECTED PROGRAMS">
+        PART OF A<br />
+        <em>LARGER FRAMEWORK.</em>
+      </SectionHead>
+      <div class="lab-program-list">
+        <ProgramRows except={p.n} limit={3} />
+      </div>
+    </section>
+  </LabPage>
+</BaseLayout>

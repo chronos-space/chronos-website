@@ -1,0 +1,21 @@
+---
+// The pose buttons under the home page's robot arm.
+const POSES = ["build", "reach", "inspect"];
+---
+
+<div>
+  {POSES.map((pose, i) => (
+    <button
+      class:list={["robot-btn", { selected: i === 0 }]}
+      data-pose={pose}
+      aria-pressed={i === 0 ? "true" : "false"}
+    >
+      {String(i + 1).padStart(2, "0")} {pose}
+    </button>
+  ))}
+</div>
+
+<script>
+  import { startRobotPoses } from "../../scripts/lab-controls.js";
+  startRobotPoses();
+</script>

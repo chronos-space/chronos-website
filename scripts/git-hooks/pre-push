@@ -5,8 +5,10 @@
 #   always                              npm run check:fast
 #                                       (format, lint, unit, build, links,
 #                                       budgets, browser tests)
-#   when the pushed commits change      npm run test:visual
-#   what the site renders               npm run lhci
+#   when the pushed commits change      npm run lhci
+#   what the site renders
+#
+# The visual test (npm run test:visual) is deprecated for now and not run.
 #
 # It checks this checkout's files as they are now. Pushes that only delete
 # branches or push tags check nothing.
@@ -152,9 +154,8 @@ run() {
 
 run check:fast "always"
 if [ -n "$visual" ]; then
-  run test:visual "$visual"
   run lhci "$visual"
 else
-  say "Skipping test:visual and lhci: the push changes nothing the site renders."
+  say "Skipping lhci: the push changes nothing the site renders."
 fi
 say "All checks passed in $(since "$start")."

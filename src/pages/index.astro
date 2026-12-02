@@ -1,0 +1,161 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Cta from "../components/lab/Cta.astro";
+import Exhibit from "../components/lab/Exhibit.astro";
+import Label from "../components/lab/Label.astro";
+import LabLink from "../components/lab/LabLink.astro";
+import LabPage from "../components/lab/LabPage.astro";
+import Media from "../components/lab/Media.astro";
+import Pillars from "../components/lab/Pillars.astro";
+import ProgramRows from "../components/lab/ProgramRows.astro";
+import ProjectPreview from "../components/lab/ProjectPreview.astro";
+import RobotPoses from "../components/lab/RobotPoses.astro";
+import SectionHead from "../components/lab/SectionHead.astro";
+import { route, url } from "../data/routes.js";
+
+const DISCIPLINES = [
+  "ENGINEERING",
+  "RESEARCH",
+  "FABRICATION",
+  "SOFTWARE",
+  "PRODUCT DEVELOPMENT",
+];
+---
+
+<BaseLayout route={route("home")}>
+  <LabPage name="home">
+    <section class="lab-home-hero">
+      <div class="lab-home-copy">
+        <Label>INDEPENDENT ENGINEERING LABORATORY / LEBANON</Label>
+        <h1>
+          BUILD WHAT
+          <br />
+          <em>STAYS.</em>
+        </h1>
+        <p>
+          Technical expertise that accumulates.
+          <br />
+          Products that can be made here.
+        </p>
+        <div class="lab-actions">
+          <LabLink to="about" primary>
+            Discover Chronos
+          </LabLink>
+          <LabLink to="programs">Explore programs</LabLink>
+        </div>
+      </div>
+      <div class="lab-hero-exhibit">
+        <div class="lab-exhibit-label">CH / 001 — EXISTING ROBOTICS STUDY</div>
+        <Exhibit kind="robot" id="hero-canvas" class="lab-hero-scene" />
+        <div class="lab-hero-controls">
+          <span>DRAG TO ROTATE</span>
+          <RobotPoses />
+        </div>
+      </div>
+      <div class="lab-home-bottom">
+        <span>BUILT FOR THE WORK THAT LASTS.</span>
+        <a href={url("about")}>WHY CHRONOS? ↗</a>
+        <span>01 / EXPERTISE → PRODUCTION</span>
+      </div>
+    </section>
+    <div class="lab-discipline-band">
+      {DISCIPLINES.map((name, i) => (
+        <Fragment>
+          {i > 0 && <b>+</b>}
+          <span>{name}</span>
+        </Fragment>
+      ))}
+    </div>
+    <section class="lab-section lab-editorial">
+      <Label>01 / WHY CHRONOS?</Label>
+      <div class="lab-editorial-grid">
+        <h2 data-reveal>
+          TALENT IS HERE.
+          <br />
+          BUILD THE
+          <br />
+          <em>STRUCTURES FOR IT.</em>
+        </h2>
+        <div>
+          <p class="lab-lead">
+            Production begins with a society’s ability to organize its
+            resources.
+          </p>
+          <p>
+            Lebanon does not lack human talent or funds. It lacks institutions
+            capable of mobilizing them, accumulating expertise, and investing
+            over the long term.
+          </p>
+          <p>
+            When young people leave, knowledge leaves with them. Chronos is
+            building an infrastructure that gives students and their generation
+            a real opportunity to stay and produce here.
+          </p>
+          <LabLink to="about">Why the lab exists</LabLink>
+        </div>
+      </div>
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead
+        label="02 / WHAT WE’RE BUILDING"
+        copy="Chronos is more than a training center. Its work builds the technical and product development capacity productive enterprises need to endure."
+      >
+        TWO FOUNDATIONS.
+        <br />
+        <em>ONE LONG HORIZON.</em>
+      </SectionHead>
+      <Pillars />
+    </section>
+    <section class="lab-section">
+      <SectionHead
+        label="03 / OUR PROGRAMS"
+        copy="Programs launch gradually as expertise, equipment, people, and financial resources come together. Ask the team about current availability."
+      >
+        FIVE WAYS
+        <br />
+        <em>INTO THE WORK.</em>
+      </SectionHead>
+      <div class="lab-program-list">
+        <ProgramRows detailed />
+      </div>
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead
+        label="04 / PROJECTS & INCUBATION"
+        copy="Technical development and economic feasibility belong in the same process."
+      >
+        FROM A QUESTION.
+        <br />
+        <em>TOWARD A PRODUCT.</em>
+      </SectionHead>
+      <ProjectPreview />
+    </section>
+    <section class="lab-section lab-film">
+      <div>
+        <Label>05 / MEET THE LAB</Label>
+        <h2 data-reveal>
+          THE WORK.
+          <br />
+          THE PEOPLE.
+          <br />
+          <em>THE REASON.</em>
+        </h2>
+        <p>An introduction to Chronos will live here.</p>
+        <p class="lab-note">
+          The official film has not been supplied. No unrelated video is
+          substituted.
+        </p>
+      </div>
+      <Media
+        name="Chronos introduction"
+        kind="OFFICIAL VIDEO"
+        detail="Video player will be enabled when the approved film is available."
+      />
+    </section>
+    <Cta>
+      BUILD EXPERTISE.
+      <br />
+      BUILD <em>HERE.</em>
+    </Cta>
+  </LabPage>
+</BaseLayout>

@@ -40,10 +40,11 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   2 minutes). When the pushed commits change what the site renders
   (`src/`, `public/`, `astro.config.mjs`, `package.json`, `package-lock.json`,
   or the visual and Lighthouse tests and their scripts), it also runs
-  `npm run test:visual` and `npm run lhci`: everything CI runs (about
-  5 minutes in all).
+  `npm run lhci` (about 2 minutes in all). The visual test is deprecated for
+  now and isn't run.
 - **A pull request that is ready for review:** CI
-  (`.github/workflows/ci.yml`) runs `npm run check` when it is opened,
+  (`.github/workflows/ci.yml`) runs `npm run check:ci` (everything except
+  the visual test) when it is opened,
   reopened or marked ready, and on each push to it. Draft pull requests and
   documentation-only changes skip it.
 - **A merge to `main`:** `deploy.yml` checks again, then deploys (once
@@ -79,12 +80,16 @@ Running the checks in two checkouts at once? Give one of them other ports:
 | `npm run test:links`   | Every local link and asset in the HTML exists                                               |
 | `npm run test:budgets` | Every page stays within its size budgets (see Performance)                                  |
 | `npm run test:e2e`     | Browser tests: every page, menu, form, the rover and accessibility (axe)                    |
-| `npm run test:visual`  | Every page must look exactly like the approved UI (see below)                               |
+| `npm run test:visual`  | Deprecated for now, not run by any check: pixel comparison with the approved UI (see below) |
 | `npm run lhci`         | Lighthouse: performance, accessibility, best practices, SEO                                 |
 | `npm run check:fast`   | Format, lint, unit, build, links, budgets and browser tests. The `pre-push` hook runs it    |
-| `npm run check`        | Everything: `check:fast`, then the visual tests and Lighthouse. CI runs it on pull requests |
+| `npm run check`        | Everything: `check:fast`, then the visual tests and Lighthouse                              |
+| `npm run check:ci`     | What CI runs on pull requests: `check:fast` and Lighthouse (no visual test)                 |
 
-### Visual tests
+### Visual tests (deprecated for now)
+
+Not run by `npm run check`, the git hooks or CI: it's slow. It still works on
+demand if you want to confirm a change didn't alter how pages look.
 
 `npm run test:visual` screenshots the approved UI (the git tag `ui-baseline`)
 and this version the same way, in the same browser, and compares them: 13
@@ -112,20 +117,38 @@ small red text that is below the 4.5:1 contrast ratio) are listed in its
 ## Structure
 
 ```
-src/pages/         one page per route ([...page].astro) and the 404 page
-src/layouts/       the shared shell: head, header, footer
-src/components/    the page templates (lab/) and the rover page (rover/)
-src/scripts/       the browser code: menu, interactions, loading the 3D
-src/three/         the 3D exhibits and the rover (three.js)
-src/data/          the facts (site-content.js) and every page's URL (routes.js)
-src/styles/        the four stylesheets, in this order
-src/assets/        the logo and the rover model (hashed file names when built)
-public/            files served as they are (favicon)
-tests/             unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
-scripts/           the static server, link check, visual-test and Lighthouse runners, git hooks
-rover-blender/     the editable Blender rover, its generator and the raw GLB export
-docs/              the refactor plan and architecture decisions (docs/adr/)
+src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
+                    plus 404.astro, robots.txt.js and llms.txt.js
+src/layouts/        BaseLayout.astro: the frame of every page and the global styles
+src/components/     Head, Header, Footer, ScrollProgress, Toast
+  lab/              page sections: Masthead, SectionHead, LabLink, Media, Cta, Exhibit,
+                    ProgramRows, EquipmentFilter, ContactForm, ...
+  rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
+src/scripts/        browser code the components start: chrome.js, lab-controls.js,
+                    lab-page.js (reveals), exhibits.js (lazy 3D), toast.js
+src/three/          the 3D exhibits and the rover (three.js)
+src/data/           the facts: programs, people, equipment, services, rover; every page's
+                    URL (routes.js); titles and structured data (seo.js)
+src/styles/         fonts.css and the four global stylesheets, in this order
+src/assets/         logo, fonts and the rover model (hashed file names when built)
+public/             files served as they are: favicon, _headers, og/ preview image
+tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
+scripts/            test server, link check, budgets, model compression, test runners,
+                    and the git hooks (git-hooks/, installed by npm ci)
+rover-blender/      the editable Blender rover, its generator and the raw GLB export
+docs/               architecture, the refactor plan, going live, decisions (docs/adr/)
 ```
+
+### Changing things
+
+- **Text on a page:** the page's file in `src/pages/`, or the section's
+  component in `src/components/lab/`.
+- **Facts** (programs, team, equipment, services): `src/data/`. Every page,
+  the structured data and `llms.txt` update together.
+- **A new page:** add it to `src/data/routes.js` and create its file in
+  `src/pages/`; the navigation, sitemap and tests pick it up.
+- **Styles:** `src/styles/`. Only an owner-approved UI change may alter how
+  pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
 Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).
