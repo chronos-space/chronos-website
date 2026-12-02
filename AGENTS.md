@@ -45,15 +45,44 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                                           | Command                                                                    |
-| ---------------------------------------------- | -------------------------------------------------------------------------- |
-| Install                                        | `npm ci` (Node from `.nvmrc`), then `npx playwright install chromium` once |
-| Run locally                                    | `npm run dev` (http://localhost:4321/)                                     |
-| The built site                                 | `npm run build && npm run serve` (http://127.0.0.1:4173/)                  |
-| Format and lint                                | `npm run format`, `npm run lint`                                           |
-| Test                                           | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`             |
-| Quick loop                                     | `npm run check:fast`                                                       |
-| **Everything CI runs (run before every push)** | `npm run check`                                                            |
+| What                       | Command                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                          |
+| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once         |
+| Add or change a dependency | `npm install <package>` (saves the exact version)                                           |
+| Run locally                | `npm run dev` (http://localhost:4321/)                                                      |
+| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                   |
+| Format and lint            | `npm run format`, `npm run lint`                                                            |
+| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`              |
+| Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                          |
+| **Everything CI runs**     | `npm run check` (the `pre-push` hook adds the visual and Lighthouse checks when they apply) |
+
+### Installs, the lockfile and the git hooks
+
+- Use `npm ci` for everyday installs. Use `npm install <package>` only to add,
+  remove or upgrade a dependency, and commit `package.json` and
+  `package-lock.json` together.
+- Node and npm are pinned (`.nvmrc`; `engines` and `packageManager` in
+  `package.json`), and `.npmrc` makes npm refuse any other version. If npm
+  says EBADENGINE, run `nvm use`; don't work around it.
+- **Never edit `package-lock.json` by hand.** On a conflict in it, take
+  main's version, run `npm install`, and commit the result:
+  `git checkout origin/main -- package-lock.json && npm install`.
+- The git hooks run by themselves: `pre-commit` checks the staged files
+  (seconds), `pre-push` runs `npm run check:fast`, plus `npm run test:visual`
+  and `npm run lhci` when the push changes what the site renders. When one
+  fails, fix what it reports and try again; never skip them.
+- The hooks live in `scripts/git-hooks/` (POSIX `sh`: they must run in Git
+  Bash on Windows, macOS and Linux). `npm ci` links them in through
+  `.git/hooks` (`scripts/install-git-hooks.mjs`), where the org's guardrail
+  hooks hand over. **Never set `core.hooksPath`** (no husky or similar): a
+  repo-level `core.hooksPath` overrides the org's global one and silently
+  switches the guardrails off.
+- CI runs `npm run check` on pull requests that are ready for review, not on
+  drafts. Its minutes are shared and limited: push work in progress to a
+  draft pull request.
+- Two checkouts running checks at once need different ports: `SITE_PORT`,
+  `BASELINE_PORT`, `LHCI_PORT` (4173, 4174, 4175 by default).
 
 ### Structure
 
@@ -61,7 +90,7 @@ switched on yet). The planned move to Astro and Cloudflare is in
 src/               the site: pages/, layouts/, components/, scripts/, three/, data/, styles/, assets/
 public/            files served as they are
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
-scripts/           static server, link check, visual-test and Lighthouse runners
+scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
 docs/              architecture, the refactor plan, official content, decisions (docs/adr/)
 ```
@@ -92,6 +121,10 @@ docs/              architecture, the refactor plan, official content, decisions 
   check the three.js migration guide for every release in between, keep the
   exhibits and the rover looking the same (set changed defaults back in code),
   and report how much each 3D canvas differs in `npm run test:visual`.
+  Dependabot skips it.
+- `@playwright/test` and the Playwright image in `ci.yml` and `deploy.yml`
+  (`mcr.microsoft.com/playwright:v<version>-noble`) must be the same version:
+  upgrade them together, by hand. Dependabot skips it.
 - Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
   Blender export in `rover-blender/` and run `npm run model:optimize`.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no

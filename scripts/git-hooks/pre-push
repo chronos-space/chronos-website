@@ -1,0 +1,160 @@
+#!/bin/sh
+# Runs before every push: the checks CI runs, here on this laptop, so mistakes
+# are caught before they spend the shared GitHub Actions minutes.
+#
+#   always                              npm run check:fast
+#                                       (format, lint, unit, build, links,
+#                                       budgets, browser tests)
+#   when the pushed commits change      npm run test:visual
+#   what the site renders               npm run lhci
+#
+# It checks this checkout's files as they are now. Pushes that only delete
+# branches or push tags check nothing.
+#
+# Installed by `npm ci` (scripts/install-git-hooks.mjs). The org's guardrail
+# hook (no pushes to main, secret scan) runs first, then hands over to this
+# with git's input. Plain POSIX sh, so it runs the same in Git Bash on
+# Windows, macOS and Linux.
+#
+# Git passes the remote name and URL as arguments, and one line per ref on
+# stdin: <local ref> <local sha> <remote ref> <remote sha>
+
+say() { printf '[pre-push] %s\n' "$*" >&2; }
+is_zero() {
+  case $1 in
+    '' | *[!0]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+since() {
+  s=$(($(date +%s) - $1))
+  printf '%dm%02ds' $((s / 60)) $((s % 60))
+}
+
+# Files that change what the site renders, or how the visual and Lighthouse
+# checks see it.
+renders() {
+  case $1 in
+    src/* | public/* | astro.config.mjs | package.json | package-lock.json | \
+      tests/visual/* | tests/site.js | playwright.config.js | lighthouserc.cjs | \
+      scripts/test-visual.mjs | scripts/prepare-baseline.mjs | \
+      scripts/postbuild.mjs | scripts/serve.mjs | scripts/lhci.mjs)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+input=$(cat)
+
+# The files changed by the pushed commits: since the branch's current tip on
+# the remote, or for a new branch since it left origin/main.
+pushing=
+changed=
+unknown=
+head=$(git rev-parse --verify --quiet HEAD)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$local_ref" ] || continue
+  is_zero "$local_sha" && continue # deleting a branch
+  case $remote_ref in
+    refs/heads/*) ;;
+    *) continue ;; # tags
+  esac
+  pushing=1
+  if [ "$local_sha" != "$head" ]; then
+    say "Note: you're pushing $local_ref, but the checks run on what's checked out here ($(git rev-parse --abbrev-ref HEAD))."
+  fi
+  base=
+  if ! is_zero "$remote_sha" && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    base=$remote_sha
+  else
+    base=$(git merge-base origin/main "$local_sha" 2>/dev/null)
+  fi
+  if [ -n "$base" ]; then
+    changed="$changed
+$(git diff --name-only "$base" "$local_sha")"
+  else
+    unknown=1
+  fi
+done <<EOF
+$input
+EOF
+
+if [ -z "$pushing" ]; then
+  say "Only tags or deletions: nothing to check."
+  exit 0
+fi
+
+# Same Node major version as CI (.nvmrc).
+want=$(tr -d ' \r\n' <.nvmrc)
+want=${want#v}
+have=$(node -v 2>/dev/null)
+have=${have#v}
+if [ -z "$have" ]; then
+  say "Can't find node. Run  nvm use  (Node $want, from .nvmrc), then push again."
+  exit 1
+fi
+if [ "${have%%.*}" != "${want%%.*}" ]; then
+  say "This repo uses Node $want (.nvmrc), but node is v$have."
+  say "Run  nvm use  (or  nvm install), then push again."
+  exit 1
+fi
+if [ ! -d node_modules ]; then
+  say "node_modules is missing. Run  npm ci  first."
+  exit 1
+fi
+if [ -z "${PLAYWRIGHT_CHANNEL:-}" ] && ! node -e '
+  const { chromium } = require("@playwright/test");
+  process.exit(require("node:fs").existsSync(chromium.executablePath()) ? 0 : 1);
+' 2>/dev/null; then
+  say "Playwright's Chromium isn't installed. Run once:"
+  say "  npx playwright install chromium"
+  exit 1
+fi
+
+if [ -n "$(git status --porcelain)" ]; then
+  say "Note: this checkout has uncommitted changes; the checks include them."
+fi
+
+# What to run, and why.
+visual=
+if [ -n "$unknown" ]; then
+  visual="can't tell which files the push changes (no origin/main: run  git fetch origin)"
+else
+  hits=0
+  examples=
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    renders "$file" || continue
+    hits=$((hits + 1))
+    [ "$hits" -le 3 ] && examples="$examples${examples:+, }$file"
+  done <<EOF
+$changed
+EOF
+  if [ "$hits" -gt 0 ]; then
+    [ "$hits" -gt 3 ] && examples="$examples and $((hits - 3)) more"
+    visual="the push changes what the site renders: $examples"
+  fi
+fi
+
+start=$(date +%s)
+run() {
+  say "Running  npm run $1  ($2)"
+  t=$(date +%s)
+  if npm run "$1" </dev/null; then
+    say "npm run $1 passed in $(since "$t")."
+  else
+    say "npm run $1 failed after $(since "$t"). Push stopped: fix it, commit, and push again."
+    exit 1
+  fi
+}
+
+run check:fast "always"
+if [ -n "$visual" ]; then
+  run test:visual "$visual"
+  run lhci "$visual"
+else
+  say "Skipping test:visual and lhci: the push changes nothing the site renders."
+fi
+say "All checks passed in $(since "$start")."

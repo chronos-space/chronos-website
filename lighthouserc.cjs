@@ -3,7 +3,10 @@
 // performance 90+ (70+ on pages with 3D), accessibility, best practices and
 // SEO 95+, and layout shift (CLS) 0.05 or less. File sizes are checked by
 // scripts/check-budgets.mjs.
-const BASE = "http://127.0.0.1:4175";
+// The port can be changed to run two checks side by side, like SITE_PORT and
+// BASELINE_PORT in playwright.config.js.
+const PORT = Number(process.env.LHCI_PORT || 4175);
+const BASE = `http://127.0.0.1:${PORT}`;
 const PAGES_WITH_3D = ["/", "/programs/pre-university/"];
 const PAGES = ["/programs/", "/about/"];
 
@@ -19,7 +22,7 @@ const exact = (paths) =>
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: "node scripts/serve.mjs dist --port 4175",
+      startServerCommand: `node scripts/serve.mjs dist --port ${PORT}`,
       startServerReadyPattern: "Serving",
       url: [...PAGES_WITH_3D, ...PAGES].map((p) => BASE + p),
       numberOfRuns: 1,

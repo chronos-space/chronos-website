@@ -1,0 +1,65 @@
+#!/bin/sh
+# Runs before every commit and checks only the staged files, so it takes a few
+# seconds:
+#
+#   Prettier   every staged file it can format
+#   ESLint     staged .js, .mjs, .cjs and .astro files
+#   Stylelint  staged .css files
+#
+# It reads the files as they are on disk (unstaged edits included). The full
+# checks run before every push (scripts/git-hooks/pre-push).
+#
+# Installed by `npm ci` (scripts/install-git-hooks.mjs). The org's guardrail
+# hook (no commits on main, secret scan) runs first, then hands over to this.
+# Plain POSIX sh, so it runs the same in Git Bash on Windows, macOS and Linux.
+
+say() { printf '[pre-commit] %s\n' "$*" >&2; }
+
+# Staged files (added, copied, modified or renamed) that match the pathspecs,
+# NUL-separated for xargs -0.
+staged() { git diff --cached --name-only --diff-filter=ACMR -z -- "$@"; }
+any_staged() {
+  [ -n "$(git diff --cached --name-only --diff-filter=ACMR -- "$@")" ]
+}
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+any_staged || exit 0
+
+if [ ! -d node_modules ]; then
+  say "node_modules is missing. Run  npm ci  first."
+  exit 1
+fi
+
+start=$(date +%s)
+format_failed=
+lint_failed=
+
+if ! staged | xargs -0 npx --no-install prettier --check --ignore-unknown \
+  --no-error-on-unmatched-pattern --log-level warn; then
+  format_failed=1
+fi
+
+if any_staged '*.js' '*.mjs' '*.cjs' '*.astro'; then
+  staged '*.js' '*.mjs' '*.cjs' '*.astro' |
+    xargs -0 npx --no-install eslint --no-warn-ignored || lint_failed=1
+fi
+
+if any_staged '*.css'; then
+  staged '*.css' |
+    xargs -0 npx --no-install stylelint --allow-empty-input || lint_failed=1
+fi
+
+took=$(($(date +%s) - start))
+if [ -n "$format_failed$lint_failed" ]; then
+  echo >&2
+  if [ -n "$format_failed" ]; then
+    say "Formatting: run  npm run format  then  git add  the files again."
+  fi
+  if [ -n "$lint_failed" ]; then
+    say "Lint: fix what is listed above, then run  npm run lint  to check."
+    say "  (npx eslint --fix <file> and npx stylelint --fix <file> fix some of it.)"
+  fi
+  say "Commit stopped (${took}s)."
+  exit 1
+fi
+say "Staged files OK (${took}s)."

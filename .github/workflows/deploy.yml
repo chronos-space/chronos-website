@@ -65,7 +65,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
           [ -n "$SITE_URL" ] || { echo "::error::Set the repo variable SITE_URL (e.g. https://example.com) first."; exit 1; }
-          SITE_URL= npm run check:fast
+          SITE_URL='' npm run check:fast
           npm run build
       - if: steps.tip.outputs.current == 'true'
         name: Deploy

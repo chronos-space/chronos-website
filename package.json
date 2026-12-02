@@ -5,9 +5,12 @@
   "license": "UNLICENSED",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.23.0 <25",
+    "npm": ">=11 <12"
   },
+  "packageManager": "npm@11.21.3",
   "scripts": {
+    "prepare": "node scripts/install-git-hooks.mjs",
     "dev": "astro dev",
     "build": "astro build && node scripts/postbuild.mjs",
     "serve": "node scripts/serve.mjs dist --port 4173",
