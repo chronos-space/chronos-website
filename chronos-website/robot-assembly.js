@@ -94,7 +94,7 @@ export class GroundRobotAssembly {
     this.compact = matchMedia("(max-width: 760px)");
     try {
       this.setupRenderer();
-    } catch (error) {
+    } catch {
       this.renderer?.dispose();
       this.renderer?.domElement.remove();
       section.classList.add("assembly-unavailable");

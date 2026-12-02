@@ -1,0 +1,32 @@
+// ESLint: the recommended rules, with browser globals for site code and Node
+// globals for tests, scripts and config files.
+import js from "@eslint/js";
+import globals from "globals";
+
+export default [
+  {
+    ignores: [
+      "chronos-website/assets/vendor/",
+      "node_modules/",
+      "dist/",
+      ".astro/",
+    ],
+  },
+  js.configs.recommended,
+  {
+    files: ["**/*.js", "**/*.mjs"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ["**/tests/**", "*.config.js", "*.config.mjs", "scripts/**"],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ["**/*.cjs"],
+    // Browser tests: Node code that also runs callbacks in the page.
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
+];

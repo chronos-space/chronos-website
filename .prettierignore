@@ -6,3 +6,4 @@ chronos-website/index.html
 *.glb
 *.blend
 *.py
+package-lock.json
