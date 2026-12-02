@@ -4,6 +4,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot,
 Gemini and others) and for the people working with them in this repo.
 
 <!-- chronos:org-rules:start (managed by chronos-space/.github: don't edit inside this block) -->
+
 ## Org rules (Chronos Space)
 
 Claude Code loads the full rules automatically when a session starts. Other
@@ -29,6 +30,7 @@ The essentials:
    `type: ...` and `source: agent`, not as TODO comments.
 6. **Run this repo's checks before you push** (see Commands below), and keep
    this file accurate when you change the project.
+
 <!-- chronos:org-rules:end -->
 
 ## This project
@@ -43,13 +45,13 @@ yet. The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What | Command |
-|---|---|
-| Install | Nothing to install for the site. Node.js runs the tests. |
-| Run locally | `python -m http.server 8000 --directory chronos-website`, then open http://localhost:8000/ |
-| Format and lint | Not set up yet (refactor plan, phases 1 and 2) |
-| Test | `node --test chronos-website/tests/*.test.mjs` |
-| **Everything CI runs (run before every push)** | `node --test chronos-website/tests/*.test.mjs` |
+| What                                           | Command                                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Install                                        | Nothing to install for the site. Node.js runs the tests.                                   |
+| Run locally                                    | `python -m http.server 8000 --directory chronos-website`, then open http://localhost:8000/ |
+| Format and lint                                | Not set up yet (refactor plan, phases 1 and 2)                                             |
+| Test                                           | `node --test chronos-website/tests/*.test.mjs`                                             |
+| **Everything CI runs (run before every push)** | `node --test chronos-website/tests/*.test.mjs`                                             |
 
 ### Structure
 

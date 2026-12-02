@@ -47,16 +47,16 @@ Keep three at `0.170.0` during the migration and upgrade it in its own PR.
 
 ## 3. Hosting (decided)
 
-| | Vercel Hobby | Cloudflare (free) |
-|---|---|---|
-| Commercial use | Personal or non-commercial only [V1]. Chronos sells services, so it would need Pro at $20 per seat per month [V2]. | No non-commercial clause [C1] |
-| Private repo owned by a GitHub org | The Git integration can't connect org repos on Hobby [V3] | Supported once an org owner installs the app [C2] |
-| Bandwidth | 100 GB per month [V2] | Static asset requests are free and unlimited [C3] |
-| Build limits | 100 deployments per day, 45 minutes, 1 concurrent [V3] | Pages: 500 builds per month, 20 minutes, 1 concurrent [C4]. We build in Actions, which shares the org's free Actions minutes for private repos [G1]. |
-| File limits | 100 MB of static uploads [V3] | 20,000 files, 25 MiB each [C5] |
-| PR previews | Yes [V4] | `wrangler preview`: 100 per Worker on Free, public by default, can be locked with Cloudflare Access [C6] |
-| Custom headers | `vercel.json` | A `_headers` file, up to 100 rules [C7][C8] |
-| Git integration or Actions | Both [V4] | Both; Actions uses `cloudflare/wrangler-action` [C9] |
+|                                    | Vercel Hobby                                                                                                       | Cloudflare (free)                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commercial use                     | Personal or non-commercial only [V1]. Chronos sells services, so it would need Pro at $20 per seat per month [V2]. | No non-commercial clause [C1]                                                                                                                        |
+| Private repo owned by a GitHub org | The Git integration can't connect org repos on Hobby [V3]                                                          | Supported once an org owner installs the app [C2]                                                                                                    |
+| Bandwidth                          | 100 GB per month [V2]                                                                                              | Static asset requests are free and unlimited [C3]                                                                                                    |
+| Build limits                       | 100 deployments per day, 45 minutes, 1 concurrent [V3]                                                             | Pages: 500 builds per month, 20 minutes, 1 concurrent [C4]. We build in Actions, which shares the org's free Actions minutes for private repos [G1]. |
+| File limits                        | 100 MB of static uploads [V3]                                                                                      | 20,000 files, 25 MiB each [C5]                                                                                                                       |
+| PR previews                        | Yes [V4]                                                                                                           | `wrangler preview`: 100 per Worker on Free, public by default, can be locked with Cloudflare Access [C6]                                             |
+| Custom headers                     | `vercel.json`                                                                                                      | A `_headers` file, up to 100 rules [C7][C8]                                                                                                          |
+| Git integration or Actions         | Both [V4]                                                                                                          | Both; Actions uses `cloudflare/wrangler-action` [C9]                                                                                                 |
 
 **Decision: Cloudflare Workers with static assets (no server code), deployed from GitHub Actions.**
 
@@ -92,37 +92,37 @@ AGENTS.md CLAUDE.md README.md astro.config.mjs wrangler.jsonc package.json
 .nvmrc .editorconfig .gitattributes .prettierrc eslint.config.js .stylelintrc.json
 ```
 
-| Current (`chronos-website/`) | Target |
-|---|---|
-| `index.html` | `BaseLayout.astro`, `Header.astro`, `Footer.astro` |
-| `main.js` | Routing is replaced by pages; the rest goes to `site-shell.js` and `LiveScene.astro` |
-| `site-pages.js`, `site-content.js`, `site-interactions.js` | Pages and `components/lab/*`; `src/data/*`; `src/scripts/interactions.js` |
-| `scenes.js`, `rover-*.js`, `chronos-rover-model.js` | `src/three/` |
-| `robot-assembly.js`, `ground-robot.js` | Keep only `setupAssemblyRenderer`; delete the rest (dead code) |
-| `assets/vendor/three/*` | Replaced by the `three` npm package |
-| `assets/*` | `src/assets/`; favicon in `public/` |
-| `tests/*` | `tests/unit/`, `tests/e2e/`, `tests/visual/` |
-| `docs/*`, `README.md` | Root `docs/`, root `README.md` |
+| Current (`chronos-website/`)                               | Target                                                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `index.html`                                               | `BaseLayout.astro`, `Header.astro`, `Footer.astro`                                   |
+| `main.js`                                                  | Routing is replaced by pages; the rest goes to `site-shell.js` and `LiveScene.astro` |
+| `site-pages.js`, `site-content.js`, `site-interactions.js` | Pages and `components/lab/*`; `src/data/*`; `src/scripts/interactions.js`            |
+| `scenes.js`, `rover-*.js`, `chronos-rover-model.js`        | `src/three/`                                                                         |
+| `robot-assembly.js`, `ground-robot.js`                     | Keep only `setupAssemblyRenderer`; delete the rest (dead code)                       |
+| `assets/vendor/three/*`                                    | Replaced by the `three` npm package                                                  |
+| `assets/*`                                                 | `src/assets/`; favicon in `public/`                                                  |
+| `tests/*`                                                  | `tests/unit/`, `tests/e2e/`, `tests/visual/`                                         |
+| `docs/*`, `README.md`                                      | Root `docs/`, root `README.md`                                                       |
 
 ## 5. Phases
 
 Merge in order. Announce a short freeze on content files only during phase 5b.
 
-| # | PR | Contents | Done when | Effort |
-|---|---|---|---|---|
-| 0 | Guardrails | The three org workflows (section 12) | A test push is reported | 1–2 h |
-| 1 | Formatting only | Prettier defaults (pinned `npx prettier@3.10.1`) on JS, CSS and MD; strip BOMs. Leave `index.html` (phase 5 replaces it). | `prettier --check` and `--debug-check` pass; `node --test` passes | 1–2 h |
-| 2 | Tooling and docs | `package.json` (private, pinned, `engines`), `.nvmrc`, Prettier, ESLint, Stylelint, `.editorconfig`, `.gitattributes`, README, `AGENTS.md`, `CLAUDE.md` | `npm run lint` is clean; every rule turned off gets an issue | 0.5–1 day |
-| 3 | Local tests and CI | Playwright smoke and visual tests, unit tests, link check, Lighthouse CI (warnings only), `npm run check`, `ci.yml` | Green locally and in CI; visual diff 0 | 1.5–2 days |
-| 4 | Previews | Cloudflare token, `wrangler.jsonc`, `preview.yml`, `deploy.yml` (off) | A PR gets a preview link | 0.5 day |
-| 5a | Astro scaffold | Current app runs unchanged inside Astro; three from npm at 0.170.0 | Visual diff 0 | 1 day |
-| 5b | Real routes | One page per route, redirect script, 404 page | Visual diff 0; old `#` URLs redirect; no-JS test passes | 2–3 days |
-| 5c | Cleanup | Remove `chronos-website/`; update the docs | No old paths remain | 0.5 day |
-| 6 | SEO | Section 6 | Lighthouse SEO score 95 or more; JSON-LD validates | 1 day |
-| 7 | GEO | Section 7 | `llms.txt` and the robots policy are live on the preview | 0.5–1 day |
-| 8 | Performance | Section 8 | Budgets are enforced, and all pass | 2–3 days |
-| 9 | Accessibility | Invisible fixes (below) | axe reports 0 serious issues; visual diff 0 | 0.5–1 day |
-| 10 | three.js upgrade | 0.170 to the current release | Diff within an approved threshold | 0.5 day |
+| #   | PR                 | Contents                                                                                                                                                | Done when                                                         | Effort     |
+| --- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------- |
+| 0   | Guardrails         | The three org workflows (section 12)                                                                                                                    | A test push is reported                                           | 1–2 h      |
+| 1   | Formatting only    | Prettier defaults (pinned `npx prettier@3.10.1`) on JS, CSS and MD; strip BOMs. Leave `index.html` (phase 5 replaces it).                               | `prettier --check` and `--debug-check` pass; `node --test` passes | 1–2 h      |
+| 2   | Tooling and docs   | `package.json` (private, pinned, `engines`), `.nvmrc`, Prettier, ESLint, Stylelint, `.editorconfig`, `.gitattributes`, README, `AGENTS.md`, `CLAUDE.md` | `npm run lint` is clean; every rule turned off gets an issue      | 0.5–1 day  |
+| 3   | Local tests and CI | Playwright smoke and visual tests, unit tests, link check, Lighthouse CI (warnings only), `npm run check`, `ci.yml`                                     | Green locally and in CI; visual diff 0                            | 1.5–2 days |
+| 4   | Previews           | Cloudflare token, `wrangler.jsonc`, `preview.yml`, `deploy.yml` (off)                                                                                   | A PR gets a preview link                                          | 0.5 day    |
+| 5a  | Astro scaffold     | Current app runs unchanged inside Astro; three from npm at 0.170.0                                                                                      | Visual diff 0                                                     | 1 day      |
+| 5b  | Real routes        | One page per route, redirect script, 404 page                                                                                                           | Visual diff 0; old `#` URLs redirect; no-JS test passes           | 2–3 days   |
+| 5c  | Cleanup            | Remove `chronos-website/`; update the docs                                                                                                              | No old paths remain                                               | 0.5 day    |
+| 6   | SEO                | Section 6                                                                                                                                               | Lighthouse SEO score 95 or more; JSON-LD validates                | 1 day      |
+| 7   | GEO                | Section 7                                                                                                                                               | `llms.txt` and the robots policy are live on the preview          | 0.5–1 day  |
+| 8   | Performance        | Section 8                                                                                                                                               | Budgets are enforced, and all pass                                | 2–3 days   |
+| 9   | Accessibility      | Invisible fixes (below)                                                                                                                                 | axe reports 0 serious issues; visual diff 0                       | 0.5–1 day  |
+| 10  | three.js upgrade   | 0.170 to the current release                                                                                                                            | Diff within an approved threshold                                 | 0.5 day    |
 
 Total: about 10 to 14 working days.
 
@@ -165,25 +165,25 @@ Google says AI Overviews need no special files or schema, and that structured da
 - [ ] **One name everywhere (NAP).** Today: "Chronos", "CHRONOS LAB", "Chronos lab", "Chronos Space". Pick one, and keep name, address, phone and email identical on the site, in JSON-LD `sameAs`, LinkedIn and Google Business Profile.
 - [ ] **AI crawler policy** (decision 3):
 
-| Option | robots.txt | Effect |
-|---|---|---|
-| A. Allow all | No AI rules | Most visibility; content may be used for training |
+| Option                     | robots.txt                                                                                                    | Effect                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Allow all               | No AI rules                                                                                                   | Most visibility; content may be used for training                                                                                                  |
 | B. Search yes, training no | Allow `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`; disallow `GPTBot`, `ClaudeBot`, `Google-Extended` | Cited in AI search, opted out of training [O1][A1][P1]. `Google-Extended` also limits some Google grounding; AI Overviews follow `Googlebot` [G2]. |
-| C. Block all | Disallow all of the above | Little or no AI citation |
+| C. Block all               | Disallow all of the above                                                                                     | Little or no AI citation                                                                                                                           |
 
 Recommendation: A or B. User-triggered fetchers (`ChatGPT-User`, `Perplexity-User`) may ignore robots.txt [O1][P1]. If the DNS is on Cloudflare, check "Block AI bots"; new domains default to Allow [C11].
 
 ## 8. Performance budget and actions
 
-| Item | Today | Budget |
-|---|---|---|
-| Logo | 640 KB PNG | 15 KB or less |
-| JS on the 8 routes without 3D | about 1 MB raw (all of three.js and every module) | 20 KB gzip or less |
-| JS on 3D routes | same | 200 KB gzip or less, three.js included |
-| CSS | 87 KB in 4 blocking files | 1 file, 25 KB gzip or less |
-| Rover GLB | 5.4 MB | 1 MB or less |
-| Lighthouse mobile performance | not measured | 90 or more (70 or more on 3D routes) |
-| CLS | not measured | 0.05 or less |
+| Item                          | Today                                             | Budget                                 |
+| ----------------------------- | ------------------------------------------------- | -------------------------------------- |
+| Logo                          | 640 KB PNG                                        | 15 KB or less                          |
+| JS on the 8 routes without 3D | about 1 MB raw (all of three.js and every module) | 20 KB gzip or less                     |
+| JS on 3D routes               | same                                              | 200 KB gzip or less, three.js included |
+| CSS                           | 87 KB in 4 blocking files                         | 1 file, 25 KB gzip or less             |
+| Rover GLB                     | 5.4 MB                                            | 1 MB or less                           |
+| Lighthouse mobile performance | not measured                                      | 90 or more (70 or more on 3D routes)   |
+| CLS                           | not measured                                      | 0.05 or less                           |
 
 Actions:
 
@@ -251,14 +251,14 @@ Caveats:
 
 ## 13. Risks
 
-| Risk | Mitigation |
-|---|---|
+| Risk                                    | Mitigation                                                                    |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
 | WebGL screenshots vary between machines | Docker image, software GL, frozen clock; baselines made only in the container |
-| Self-hosted fonts render differently | Keep Google Fonts until the visual tests pass |
-| Conflicts with ongoing content edits | Small PRs; short freeze during 5b |
-| GLB or three.js changes alter the rover | Structural test; separate PRs with an approved threshold |
-| Previews get indexed | `noindex`; optionally Cloudflare Access |
-| The Actions budget runs out | Cache npm and browsers; watch usage |
+| Self-hosted fonts render differently    | Keep Google Fonts until the visual tests pass                                 |
+| Conflicts with ongoing content edits    | Small PRs; short freeze during 5b                                             |
+| GLB or three.js changes alter the rover | Structural test; separate PRs with an approved threshold                      |
+| Previews get indexed                    | `noindex`; optionally Cloudflare Access                                       |
+| The Actions budget runs out             | Cache npm and browsers; watch usage                                           |
 
 ## 14. Open decisions for the owners
 

@@ -1,0 +1,8 @@
+# Third-party code, kept exactly as published.
+chronos-website/assets/vendor/
+# Phase 5 replaces the page shell; leave it as it is until then.
+chronos-website/index.html
+# Not ours, or not text.
+*.glb
+*.blend
+*.py
