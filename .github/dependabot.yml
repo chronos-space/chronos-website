@@ -1,0 +1,38 @@
+# Dependabot: weekly pull requests (Mondays) that update the npm packages and
+# the GitHub Actions the workflows use. They go through CI and approval like
+# any other pull request. At most 3 open at a time per ecosystem, so they
+# don't pile up or eat the shared Actions minutes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["type: dependencies"]
+    open-pull-requests-limit: 3
+    # One pull request for every minor and patch update together. Major
+    # updates aren't in the group, so each gets its own pull request.
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # three.js is upgraded by hand, in its own pull request: check the
+      # migration guide for every release in between and report how much
+      # each 3D canvas differs in the visual tests (AGENTS.md).
+      - dependency-name: three
+      # @playwright/test must match the Playwright image in ci.yml and
+      # deploy.yml (its browsers), which Dependabot doesn't update. Upgrade
+      # them together, by hand (AGENTS.md).
+      - dependency-name: "@playwright/test"
+
+  # Actions are pinned to full commit SHAs (an org rule). Dependabot keeps
+  # them pinned and updates the version comment next to each SHA.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["type: dependencies"]
+    open-pull-requests-limit: 3

@@ -24,12 +24,13 @@ into `main` in this order, one pull request each:
 | `refactor/08-performance`     | Self-hosted fonts, compressed rover, lazy 3D, headers, budgets   |
 | `refactor/09-accessibility`   | Invisible accessibility fixes, axe check                         |
 | `refactor/10-three-upgrade`   | three.js 0.170 to 0.187                                          |
+| `refactor/11-team-setup`      | Pinned Node and npm, git hooks, cheaper CI, Dependabot           |
 | `refactor/extra-logo-webp`    | Optional: lighter logo, needs approval (decision 4 below)        |
 
 How:
 
 1. **First get the team's unpushed work onto `main`.** Then rebase the stack
-   onto it: `git switch refactor/10-three-upgrade && git rebase --update-refs
+   onto it: `git switch refactor/11-team-setup && git rebase --update-refs
 origin/main` rebases every branch at once. Formatting (phase 1) conflicts
    are mechanical: take the team's version and run
    `npx prettier@3.10.1 --write .` again. Changes the team made to
@@ -39,10 +40,12 @@ origin/main` rebases every branch at once. Formatting (phase 1) conflicts
    next one with the previous branch as its base. With "Automatically delete
    head branches" on, GitHub moves the next pull request to `main` when its
    base is merged.
-3. **Approve workflow changes before merging** (phases 0, 3 and 4): main-guard
-   can't undo pushes that touch `.github/workflows/`.
+3. **Approve workflow changes before merging** (phases 0, 3, 4 and 11):
+   main-guard can't undo pushes that touch `.github/workflows/`.
 4. **Check CI before approving.** It runs `npm run check` (about 6 minutes on
    this private repo's free Actions minutes; docs-only changes skip it).
+   From phase 11 on, it runs only on pull requests that are ready for
+   review, and the same checks run on each laptop before every push.
 5. Repo settings that go with phase 0 (not in any branch): the org labels
    (`scripts/sync-labels.sh chronos-website` in `chronos-space/.github`),
    `MAIN_GUARD_MODE=report` for the first week, `MAIN_GUARD_APPROVERS`, and

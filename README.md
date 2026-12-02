@@ -6,39 +6,83 @@ static site with real three.js exhibits and a scroll-controlled 3D rover.
 The site is moving to Astro and Cloudflare in small steps, without changing
 how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 
-## Requirements
+## Setup
 
-- Node.js, the version in [`.nvmrc`](.nvmrc) (`nvm use`), and npm.
-
-## Quick start
+Once per laptop (Ubuntu, macOS, or Git Bash on Windows 11), after the org's
+[one-time setup](https://github.com/chronos-space/.github#for-everyone-one-time-setup):
 
 ```sh
-nvm use
-npm ci
-npx playwright install chromium
-npm run dev
+nvm install                      # Node 24.23.0 from .nvmrc, with npm 11
+nvm use                          # in each new terminal
+npm ci                           # the dependencies, and the git hooks below
+npx playwright install chromium  # the browser the tests use
 ```
 
-Open http://localhost:4321/. The rover experience is
+With nvm-windows, name the version: `nvm install 24.23.0`, `nvm use 24.23.0`.
+Files check out with LF line endings on every OS (`.gitattributes`), as
+Prettier expects; in a Windows clone made before that, run `npm run format`
+once.
+
+Everyone uses the same Node and npm (`.nvmrc`, and `engines` and
+`packageManager` in `package.json`). npm refuses any other (`.npmrc`), so
+`package-lock.json` doesn't change from one laptop to the next. Use `npm ci`
+to install; `npm install <package>` only to add or change a dependency.
+
+Then `npm run dev` and open http://localhost:4321/. The rover experience is
 http://localhost:4321/programs/pre-university/. To check the production build instead:
 `npm run build && npm run serve` (http://127.0.0.1:4173/).
 
+## What runs when
+
+- **`git commit`:** the `pre-commit` hook checks the staged files with
+  Prettier, ESLint and Stylelint. A few seconds.
+- **`git push`:** the `pre-push` hook runs `npm run check:fast` (about
+  2 minutes). When the pushed commits change what the site renders
+  (`src/`, `public/`, `astro.config.mjs`, `package.json`, `package-lock.json`,
+  or the visual and Lighthouse tests and their scripts), it also runs
+  `npm run test:visual` and `npm run lhci`: everything CI runs (about
+  5 minutes in all).
+- **A pull request that is ready for review:** CI
+  (`.github/workflows/ci.yml`) runs `npm run check` when it is opened,
+  reopened or marked ready, and on each push to it. Draft pull requests and
+  documentation-only changes skip it.
+- **A merge to `main`:** `deploy.yml` checks again, then deploys (once
+  Cloudflare is set up: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)).
+
+So mistakes are caught on your laptop, and CI, whose minutes are shared and
+limited, is the safety net. When a hook stops a commit or a push, it says
+which command fixes it (such as `npm run format`). Fix the cause and try
+again. Don't skip the hooks: that skips the org's guardrails too.
+
+How the hooks work: the org's guardrails are global git hooks. They stop
+commits and pushes to `main` and scan for secrets, then hand over to this
+repo's hooks in `.git/hooks`. `npm ci` puts two small shims there
+(`scripts/install-git-hooks.mjs`) that run `scripts/git-hooks/pre-commit` and
+`scripts/git-hooks/pre-push` from your checkout, so changes to those scripts
+apply at once. A hook of your own that is already there is left alone, and
+`npm ci` says how to combine them. Never set `core.hooksPath` in this repo
+(as husky does): it switches off the org's guardrails.
+
+Running the checks in two checkouts at once? Give one of them other ports:
+`SITE_PORT`, `BASELINE_PORT` and `LHCI_PORT` (4173, 4174 and 4175 by default).
+
 ## Commands
 
-| Command               | What it does                                                             |
-| --------------------- | ------------------------------------------------------------------------ |
-| `npm run serve`       | Serve the site at http://127.0.0.1:4173/                                 |
-| `npm run format`      | Format everything with Prettier                                          |
-| `npm run lint`        | ESLint (JavaScript) and Stylelint (CSS)                                  |
-| `npm run test:unit`   | Unit tests for the rover model and story (`node --test`)                 |
-| `npm run test:links`  | Every local link and asset in the HTML exists                            |
-| `npm run test:e2e`    | Browser tests: every page, menu, form, the rover and accessibility (axe) |
-| `npm run test:visual` | Every page must look exactly like the approved UI (see below)            |
-| `npm run lhci`        | Lighthouse: performance, accessibility, best practices, SEO              |
-| `npm run check:fast`  | Format, lint, unit, links and browser tests: for quick loops             |
-| `npm run check`       | Everything. **Run it before every push**; CI runs the same.              |
-
-The first time, install Playwright's browser: `npx playwright install chromium`.
+| Command                | What it does                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `npm ci`               | Install the dependencies exactly as locked, and the git hooks                               |
+| `npm run dev`          | The site with live reload at http://localhost:4321/                                         |
+| `npm run serve`        | Serve the built site at http://127.0.0.1:4173/                                              |
+| `npm run format`       | Format everything with Prettier                                                             |
+| `npm run lint`         | ESLint (JavaScript), Stylelint (CSS) and `astro check`                                      |
+| `npm run test:unit`    | Unit tests for the rover model and story (`node --test`)                                    |
+| `npm run test:links`   | Every local link and asset in the HTML exists                                               |
+| `npm run test:budgets` | Every page stays within its size budgets (see Performance)                                  |
+| `npm run test:e2e`     | Browser tests: every page, menu, form, the rover and accessibility (axe)                    |
+| `npm run test:visual`  | Every page must look exactly like the approved UI (see below)                               |
+| `npm run lhci`         | Lighthouse: performance, accessibility, best practices, SEO                                 |
+| `npm run check:fast`   | Format, lint, unit, build, links, budgets and browser tests. The `pre-push` hook runs it    |
+| `npm run check`        | Everything: `check:fast`, then the visual tests and Lighthouse. CI runs it on pull requests |
 
 ### Visual tests
 
@@ -78,7 +122,7 @@ src/styles/        the four stylesheets, in this order
 src/assets/        the logo and the rover model (hashed file names when built)
 public/            files served as they are (favicon)
 tests/             unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
-scripts/           the static server, link check, visual-test and Lighthouse runners
+scripts/           the static server, link check, visual-test and Lighthouse runners, git hooks
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
 docs/              the refactor plan and architecture decisions (docs/adr/)
 ```
@@ -128,6 +172,11 @@ or block all); it allows all until the owners decide.
 
 - Work on a branch and open a pull request. `main` only changes through
   approved pull requests; the org's guardrails undo anything else.
+- Still working on it? Open it as a draft: CI waits until you mark it ready
+  for review. Your pushes are checked on your laptop either way.
+- Dependabot opens update pull requests on Mondays
+  (`.github/dependabot.yml`): one for all minor and patch updates, one per
+  major update. three.js and Playwright are upgraded by hand (`AGENTS.md`).
 - Fill in the pull request template. An admin of this repo approves.
 - AI agents follow [`AGENTS.md`](AGENTS.md).
 - The org's guide: https://github.com/chronos-space/.github/blob/main/CONTRIBUTING.md

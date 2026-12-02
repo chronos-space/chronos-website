@@ -1,8 +1,10 @@
-# Line endings: stored as LF, checked out as each OS expects. Shell scripts
-# always keep LF so they run in Git Bash on Windows too.
-* text=auto
+# Line endings: stored as LF and checked out as LF on every OS, so Prettier
+# (which wants LF) passes on Windows too. Shell scripts and the git hooks
+# need LF to run in Git Bash. Windows-only scripts keep CRLF.
+* text=auto eol=lf
 *.sh text eol=lf
 *.bash text eol=lf
+scripts/git-hooks/* text eol=lf
 *.ps1 text eol=crlf
 *.bat text eol=crlf
 *.cmd text eol=crlf

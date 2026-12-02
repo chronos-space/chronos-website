@@ -66,7 +66,7 @@ Keep three at `0.170.0` during the migration and upgrade it in its own PR.
 
 Workflows:
 
-- `ci.yml`: `npm run check` on every PR and branch push.
+- `ci.yml`: `npm run check` on every PR and branch push. (Since phase 11: once per PR that is ready for review, not on drafts or pushes to `main`; the same checks run on each laptop before every push.)
 - `preview.yml`: for PRs from this repo. Builds with `SITE_ENV=preview` (adds `noindex`), runs `wrangler preview --name pr-<number>`, and comments the URL [C6].
 - `deploy.yml`: runs on `workflow_run` of `main-guard`, only on `success` on `main`. It checks out `head_sha`, confirms it is still the tip of `main`, runs `npm run check`, then `wrangler deploy`. It stays off until the repo variable `PRODUCTION_DEPLOY` is `on`.
 - Secrets, set by an admin: `CLOUDFLARE_API_TOKEN` (only "Edit Cloudflare Workers" [C9]) and `CLOUDFLARE_ACCOUNT_ID`.
@@ -211,6 +211,8 @@ Run `npm run check`. It stops at the first failure and runs:
 8. `lhci` (budgets)
 
 CI runs exactly `npm run check`, with the job inside that same image (so `test:visual` runs there directly). `npm run check:fast` skips steps 7 and 8 for quick loops, not before a push. The org's git hooks already run gitleaks and block `main`; add no other hooks.
+
+Update (phase 11, the owner's decision): the repo now has its own `pre-commit` and `pre-push` hooks (`scripts/git-hooks/`), so the checks run on each laptop before every push and CI runs once per ready PR. The org's hooks hand over to them through `.git/hooks`; the repo never sets `core.hooksPath`. See the README, "What runs when".
 
 Previews catch the rest: real headers and CSP, redirects and 404s on Cloudflare, WebGL on real phones, and link previews. Reviewers open the preview before approving.
 

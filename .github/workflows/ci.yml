@@ -1,17 +1,22 @@
 # Runs `npm run check` (format, lint, unit, links, browser, visual and
-# Lighthouse checks) on pull requests and on pushes to main.
+# Lighthouse checks) once per ready pull request.
 #
-# Kept cheap, as the org rules ask: one job, Linux, cancelled when a newer
-# push arrives, skipped for documentation-only changes. It runs inside the
-# Playwright image, so browsers come preinstalled.
+# The same checks run on each laptop before every push (the pre-push hook in
+# scripts/git-hooks/), so that is where mistakes get caught. CI is the shared
+# safety net, and its Actions minutes are shared and limited, so it is kept
+# cheap, as the org rules ask:
+# - pull requests only, and not while they are drafts: it runs when a pull
+#   request is opened, reopened or marked ready for review, and on each push
+#   to it after that;
+# - not on pushes to main: deploy.yml checks again before it deploys;
+# - one job, Linux, cancelled when a newer push arrives, skipped for
+#   documentation-only changes. It runs inside the Playwright image, so
+#   browsers come preinstalled.
 name: ci
 
 on:
   pull_request:
-    paths-ignore:
-      ["**/*.md", "docs/**", "rover-blender/**", ".github/ISSUE_TEMPLATE/**"]
-  push:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
       ["**/*.md", "docs/**", "rover-blender/**", ".github/ISSUE_TEMPLATE/**"]
 
@@ -24,6 +29,7 @@ concurrency:
 
 jobs:
   check:
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     container:
