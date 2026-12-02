@@ -57,9 +57,9 @@ const chapterContent = [
 
 export function roverPage() {
   return `<div class="page rover-program-page"><section class="rover-narrative rover-is-loading" aria-labelledby="rover-story-title"><div class="rover-world">
-    <div class="rover-canvas" aria-label="Chronos educational rover assembly story"></div><div class="story-shade" aria-hidden="true"></div>
+    <div class="rover-canvas" role="group" aria-label="Chronos educational rover assembly story"></div><div class="story-shade" aria-hidden="true"></div>
     <div class="story-panels">${chapterContent.map((copy, i) => `<article class="story-caption story-caption-${i}" data-chapter="${i}"${i ? ' inert aria-hidden="true"' : ""}>${copy}</article>`).join("")}</div>
-    <div class="story-annotations" aria-label="Rover system annotations">${[
+    <div class="story-annotations" role="group" aria-label="Rover system annotations">${[
       ["chassis", 0.23, 0.34, "CHASSIS", "STRUCTURAL DESIGN"],
       ["motor-1", 0.37, 0.48, "DC MOTORS", "MOTION"],
       ["wheel-1", 0.51, 0.63, "WHEEL HUBS", "AXLE ALIGNMENT"],

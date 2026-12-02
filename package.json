@@ -31,6 +31,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/sitemap": "3.7.7",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",

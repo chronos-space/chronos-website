@@ -143,6 +143,10 @@ test("the drive exhibit explodes and assembles", async ({ page }) => {
 
 test("the language button says Arabic is planned", async ({ page }) => {
   await go(page, "home");
+  // Its name keeps the visible "عربي" (WCAG 2.5.3) and says what it does.
+  await expect(page.locator("#lang-switch")).toHaveAccessibleName(
+    "عربي, Arabic version (planned)",
+  );
   await page.locator("#lang-switch").click();
   await expect(page.locator("#toast")).toContainText(
     "Arabic translation is planned",

@@ -70,16 +70,16 @@ const redirect = `(function(){var m=${JSON.stringify(hashes)};function go(){var 
 
 </head>
 <body class={rover ? "lab-chrome" : "lab-chrome lab-site"}>
-<div class="grain" aria-hidden="true"></div>
+<a class="skip-link" href="#app">Skip to content</a><div class="grain" aria-hidden="true"></div>
 <div id="progress"></div>
 <header class="header" id="header">
   <a class="brand" href="/" aria-label="Chronos homepage"><img class="brand-logo" src={logo.src} alt="CHRONOS" width="2170" height="725"></a>
   <nav class="nav" id="nav" aria-label="Main navigation">
     {navItems.map(([key, label]) => <a href={pathFor(key)} data-route={key} class={key === nav ? "active" : undefined} aria-current={key === nav ? "page" : undefined}>{label}</a>)}
   <a id="site-contact-nav" href={pathFor("contact")} data-route="contact" class={nav === "contact" ? "active" : undefined} aria-current={nav === "contact" ? "page" : undefined}>Contact</a></nav>
-  <div class="header-actions"><button id="lang-switch" class="lang" type="button" aria-label="Switch language">عربي <span>↗</span></button><a href={pathFor("contact")} class="nav-cta">Let's talk <span>↗</span></a><button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span></button></div>
+  <div class="header-actions"><button id="lang-switch" class="lang" type="button" aria-label="عربي, Arabic version (planned)"><bdi lang="ar">عربي</bdi> <span aria-hidden="true">↗</span></button><a href={pathFor("contact")} class="nav-cta">Let's talk <span aria-hidden="true">↗</span></a><button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false"><span></span><span></span></button></div>
 </header>
-<main id="app"><slot /></main>
+<main id="app" tabindex="-1"><slot /></main>
 <footer class="footer"><div class="footer-top"><div><a class="brand footer-brand" href="/"><img class="brand-logo" src={logo.src} alt="CHRONOS" width="2170" height="725"></a><p>Built for the work that lasts.<br>Made in Lebanon.</p></div><div class="footer-links"><a href={pathFor("programs")}>Programs ↗</a><a href={pathFor("projects")}>Projects ↗</a><a href={pathFor("space")}>The space ↗</a><a href={pathFor("services")}>Services ↗</a><a href={pathFor("about")}>Our story ↗</a><a href={pathFor("contact")}>Contact ↗</a></div></div><div class="footer-bottom"><span>© <span id="year">{new Date().getFullYear()}</span> CHRONOS LAB</span><span>LEBANON · 33.8547° N</span><span>DESIGNED TO BUILD, NOT JUST IMAGINE.</span></div></footer>
 <div id="toast" role="status"></div>
 <script>

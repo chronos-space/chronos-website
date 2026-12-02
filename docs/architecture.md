@@ -66,6 +66,7 @@ of renderers when they're no longer needed.
 
 ## Tests
 
-See the README: unit tests (`tests/unit/`), browser tests (`tests/e2e/`),
-visual tests against the approved UI (`tests/visual/`), link check and
-Lighthouse. `npm run check` runs them all, and CI runs the same.
+See the README: unit tests (`tests/unit/`), browser tests and the axe
+accessibility check (`tests/e2e/`), visual tests against the approved UI
+(`tests/visual/`), link check and Lighthouse. `npm run check` runs them all,
+and CI runs the same.
