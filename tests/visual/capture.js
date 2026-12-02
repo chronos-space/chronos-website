@@ -181,6 +181,12 @@ export async function open(page, url) {
       [...document.images].map((img) => img.decode().catch(() => {})),
     );
   });
+  // Exhibits may load their code after the page: wait until each has a canvas.
+  await page.waitForFunction(() =>
+    [
+      ...document.querySelectorAll("#hero-canvas, #space-visual, [data-scene]"),
+    ].every((el) => el.querySelector("canvas, .webgl-message")),
+  );
   await page.waitForTimeout(200); // resize observers
 }
 

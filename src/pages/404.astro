@@ -1,0 +1,9 @@
+---
+// Shown for any address that isn't a page (Cloudflare: not_found_handling).
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { notFoundPage } from "../components/lab/templates.js";
+---
+
+<BaseLayout>
+  <Fragment set:html={notFoundPage()} />
+</BaseLayout>

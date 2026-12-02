@@ -1,6 +1,6 @@
-# Phase 5b splits this page into components; until then it keeps the exact
-# whitespace of the original index.html.
-src/pages/index.astro
+# The page shell keeps the exact markup and whitespace of the original
+# index.html: reformatting it can move inline elements by a pixel.
+src/layouts/BaseLayout.astro
 # Not ours, or not text.
 *.glb
 *.blend
