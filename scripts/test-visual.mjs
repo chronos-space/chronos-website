@@ -28,8 +28,9 @@ function run(cmd, args, more = {}) {
 }
 const playwright = (args, more) =>
   run("npx", ["playwright", "test", ...args], more);
+// Playwright matches --grep against "project file describe title [tags]".
 const grepFor = (titles) =>
-  `^(${titles.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`;
+  `(^| )(${titles.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})( |$)`;
 
 function failedTitles() {
   const report = JSON.parse(fs.readFileSync(RESULTS, "utf8"));
