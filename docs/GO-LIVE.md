@@ -28,3 +28,10 @@ ready.
 In Cloudflare, add the domain to the account, then **Workers & Pages >
 chronos-website > Settings > Domains & Routes > Add custom domain**.
 Leave "Block AI bots" as decided (refactor plan, decision 3).
+
+## 4. After launch
+
+- Add the site to Google Search Console and Bing Webmaster Tools, and submit
+  `https://<domain>/sitemap-index.xml`.
+- Check a page with Google's Rich Results Test and a link preview (paste a
+  page link into WhatsApp or LinkedIn).

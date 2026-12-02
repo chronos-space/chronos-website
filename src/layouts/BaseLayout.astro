@@ -5,6 +5,7 @@
 // (.prettierignore).
 import logo from "../assets/chronos-logo.png";
 import { ROUTES, pathFor } from "../data/routes.js";
+import { ORGANIZATION, pageMeta, structuredData } from "../data/seo.js";
 import "../styles/styles.css";
 import "../styles/design.css";
 import "../styles/rover-experience.css";
@@ -12,12 +13,22 @@ import "../styles/laboratory.css";
 
 /**
  * @typedef {object} Props
- * @property {string} [nav] which navigation item is current ("programs", ...)
- * @property {boolean} [rover] the rover page has its own content theme
- * @property {boolean} [redirectHashes] only on the home page: send old `#`
- *   addresses to their new page
+ * @property {object} [route] the page, from src/data/routes.js. None for the
+ *   404 page.
  */
-const { nav, rover = false, redirectHashes = false } = Astro.props;
+const { route } = Astro.props;
+const nav = route?.nav;
+const rover = !!route?.rover;
+// Only on the home page: send old `#` addresses to their new page.
+const redirectHashes = route?.name === "home";
+
+// Search and sharing: title, description, canonical URL, preview image and
+// structured data, all from src/data (see seo.js).
+const meta = pageMeta(route);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = route ? new URL(route.path, site).href : undefined;
+const ogImage = new URL("/og/chronos.jpg", site).href;
+const jsonLd = JSON.stringify(structuredData({ route, site, logo: logo.src })).replace(/</g, "\\u003c");
 
 // Previews (SITE_ENV=preview) must not be indexed by search engines.
 const preview = process.env.SITE_ENV === "preview";
@@ -41,9 +52,15 @@ const redirect = `(function(){var m=${JSON.stringify(hashes)};function go(){var 
 <head>
 {redirectHashes && <script is:inline set:html={redirect} />}
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f2ed">
-{preview && <meta name="robots" content="noindex" />}
-<title>CHRONOS — Build what stays.</title>
-<meta name="description" content="Chronos is a technology and engineering laboratory in Lebanon. Develop skills. Build products. Create what stays.">
+{(preview || !route) && <meta name="robots" content="noindex" />}
+<title>{meta.title}</title>
+<meta name="description" content={meta.description}>
+{canonical && <link rel="canonical" href={canonical} />}
+<meta property="og:type" content="website"><meta property="og:site_name" content={ORGANIZATION.name}><meta property="og:locale" content="en_US">
+<meta property="og:title" content={meta.title}><meta property="og:description" content={meta.description}>{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={ogImage}><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Chronos home page: Build what stays.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={meta.title}><meta name="twitter:description" content={meta.description}><meta name="twitter:image" content={ogImage}>
+<script is:inline type="application/ld+json" set:html={jsonLd} />
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">

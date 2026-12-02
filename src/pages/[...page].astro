@@ -34,10 +34,6 @@ const html = route.rover
     : content.get(route.name)?.();
 ---
 
-<BaseLayout
-  nav={route.nav}
-  rover={route.rover}
-  redirectHashes={route.name === "home"}
->
+<BaseLayout route={route}>
   <Fragment set:html={html} />
 </BaseLayout>
