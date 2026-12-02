@@ -1,89 +1,42 @@
 ---
-// The shell shared by every page: head, header, footer and scripts.
-// The markup and its whitespace match the original index.html exactly, as
-// the visual tests require, so Prettier leaves this file alone
-// (.prettierignore).
-import logo from "../assets/chronos-logo.png";
-import { ROUTES, pathFor } from "../data/routes.js";
-import { ORGANIZATION, pageMeta, structuredData } from "../data/seo.js";
-// Self-hosted fonts first, then the four stylesheets in their original order.
-import spaceGrotesk from "../assets/fonts/space-grotesk-latin.woff2?url";
-import dmMono from "../assets/fonts/dm-mono-400-latin.woff2?url";
+// The frame of every page: head, header, footer and the global styles.
+import Footer from "../components/Footer.astro";
+import Head from "../components/Head.astro";
+import Header from "../components/Header.astro";
+import ScrollProgress from "../components/ScrollProgress.astro";
+import Toast from "../components/Toast.astro";
+// Self-hosted fonts first, then the site's stylesheets in their original
+// order. They're global: every page shares the same design.
 import "../styles/fonts.css";
 import "../styles/styles.css";
 import "../styles/design.css";
 import "../styles/rover-experience.css";
 import "../styles/laboratory.css";
 
-/**
- * @typedef {object} Props
- * @property {object} [route] the page, from src/data/routes.js. None for the
- *   404 page.
- */
+// Props: route, the page from src/data/routes.js (none for the 404 page).
 const { route } = Astro.props;
-const nav = route?.nav;
-const rover = !!route?.rover;
-// Only on the home page: send old `#` addresses to their new page.
-const redirectHashes = route?.name === "home";
-
-// Search and sharing: title, description, canonical URL, preview image and
-// structured data, all from src/data (see seo.js).
-const meta = pageMeta(route);
-const site = Astro.site ?? new URL(Astro.url.origin);
-const canonical = route ? new URL(route.path, site).href : undefined;
-const ogImage = new URL("/og/chronos.jpg", site).href;
-const jsonLd = JSON.stringify(structuredData({ route, site, logo: logo.src })).replace(/</g, "\\u003c");
-
-// Previews (SITE_ENV=preview) must not be indexed by search engines.
-const preview = process.env.SITE_ENV === "preview";
-
-const navItems = [
-  ["home", "Home"],
-  ["programs", "Programs"],
-  ["projects", "Projects"],
-  ["space", "The space"],
-  ["services", "Services"],
-  ["about", "Our story"],
-];
-
-// Old links such as /#programs/01 keep working.
-const hashes = Object.fromEntries(ROUTES.map((r) => [r.hash, r.path]));
-const redirect = `(function(){var m=${JSON.stringify(hashes)};function go(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var p=m[h];if(!p)return;if(p===location.pathname)history.replaceState(null,"",p);else location.replace(p)}go();addEventListener("hashchange",go)})();`;
 ---
 
 <!doctype html>
 <html lang="en" dir="ltr">
-<head>
-{redirectHashes && <script is:inline set:html={redirect} />}
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3f2ed">
-{(preview || !route) && <meta name="robots" content="noindex" />}
-<title>{meta.title}</title>
-<meta name="description" content={meta.description}>
-{canonical && <link rel="canonical" href={canonical} />}
-<meta property="og:type" content="website"><meta property="og:site_name" content={ORGANIZATION.name}><meta property="og:locale" content="en_US">
-<meta property="og:title" content={meta.title}><meta property="og:description" content={meta.description}>{canonical && <meta property="og:url" content={canonical} />}
-<meta property="og:image" content={ogImage}><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Chronos home page: Build what stays.">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={meta.title}><meta name="twitter:description" content={meta.description}><meta name="twitter:image" content={ogImage}>
-<script is:inline type="application/ld+json" set:html={jsonLd} />
-<link rel="preload" href={spaceGrotesk} as="font" type="font/woff2" crossorigin><link rel="preload" href={dmMono} as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-
-</head>
-<body class={rover ? "lab-chrome" : "lab-chrome lab-site"}>
-<a class="skip-link" href="#app">Skip to content</a><div class="grain" aria-hidden="true"></div>
-<div id="progress"></div>
-<header class="header" id="header">
-  <a class="brand" href="/" aria-label="Chronos homepage"><img class="brand-logo" src={logo.src} alt="CHRONOS" width="2170" height="725"></a>
-  <nav class="nav" id="nav" aria-label="Main navigation">
-    {navItems.map(([key, label]) => <a href={pathFor(key)} data-route={key} class={key === nav ? "active" : undefined} aria-current={key === nav ? "page" : undefined}>{label}</a>)}
-  <a id="site-contact-nav" href={pathFor("contact")} data-route="contact" class={nav === "contact" ? "active" : undefined} aria-current={nav === "contact" ? "page" : undefined}>Contact</a></nav>
-  <div class="header-actions"><button id="lang-switch" class="lang" type="button" aria-label="عربي, Arabic version (planned)"><bdi lang="ar">عربي</bdi> <span aria-hidden="true">↗</span></button><a href={pathFor("contact")} class="nav-cta">Let's talk <span aria-hidden="true">↗</span></a><button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false"><span></span><span></span></button></div>
-</header>
-<main id="app" tabindex="-1"><slot /></main>
-<footer class="footer"><div class="footer-top"><div><a class="brand footer-brand" href="/"><img class="brand-logo" src={logo.src} alt="CHRONOS" width="2170" height="725"></a><p>Built for the work that lasts.<br>Made in Lebanon.</p></div><div class="footer-links"><a href={pathFor("programs")}>Programs ↗</a><a href={pathFor("projects")}>Projects ↗</a><a href={pathFor("space")}>The space ↗</a><a href={pathFor("services")}>Services ↗</a><a href={pathFor("about")}>Our story ↗</a><a href={pathFor("contact")}>Contact ↗</a></div></div><div class="footer-bottom"><span>© <span id="year">{new Date().getFullYear()}</span> CHRONOS LAB</span><span>LEBANON · 33.8547° N</span><span>DESIGNED TO BUILD, NOT JUST IMAGINE.</span></div></footer>
-<div id="toast" role="status"></div>
-<script>
-  import "../scripts/site-shell.js";
-</script>
-</body>
+  <head>
+    <Head route={route} />
+  </head>
+  <body class:list={["lab-chrome", { "lab-site": !route?.rover }]}>
+    <a class="skip-link" href="#app">
+      Skip to content
+    </a>
+    <div class="grain" aria-hidden="true"></div>
+    <ScrollProgress />
+    <Header current={route?.nav} />
+    <main id="app" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <Toast />
+    <script>
+      // Every page starts at the top, as it always has.
+      history.scrollRestoration = "manual";
+    </script>
+  </body>
 </html>

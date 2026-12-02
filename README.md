@@ -112,20 +112,38 @@ small red text that is below the 4.5:1 contrast ratio) are listed in its
 ## Structure
 
 ```
-src/pages/         one page per route ([...page].astro) and the 404 page
-src/layouts/       the shared shell: head, header, footer
-src/components/    the page templates (lab/) and the rover page (rover/)
-src/scripts/       the browser code: menu, interactions, loading the 3D
-src/three/         the 3D exhibits and the rover (three.js)
-src/data/          the facts (site-content.js) and every page's URL (routes.js)
-src/styles/        the four stylesheets, in this order
-src/assets/        the logo and the rover model (hashed file names when built)
-public/            files served as they are (favicon)
-tests/             unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
-scripts/           the static server, link check, visual-test and Lighthouse runners, git hooks
-rover-blender/     the editable Blender rover, its generator and the raw GLB export
-docs/              the refactor plan and architecture decisions (docs/adr/)
+src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
+                    plus 404.astro, robots.txt.js and llms.txt.js
+src/layouts/        BaseLayout.astro: the frame of every page and the global styles
+src/components/     Head, Header, Footer, ScrollProgress, Toast
+  lab/              page sections: Masthead, SectionHead, LabLink, Media, Cta, Exhibit,
+                    ProgramRows, EquipmentFilter, ContactForm, ...
+  rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
+src/scripts/        browser code the components start: chrome.js, lab-controls.js,
+                    lab-page.js (reveals), exhibits.js (lazy 3D), toast.js
+src/three/          the 3D exhibits and the rover (three.js)
+src/data/           the facts: programs, people, equipment, services, rover; every page's
+                    URL (routes.js); titles and structured data (seo.js)
+src/styles/         fonts.css and the four global stylesheets, in this order
+src/assets/         logo, fonts and the rover model (hashed file names when built)
+public/             files served as they are: favicon, _headers, og/ preview image
+tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
+scripts/            test server, link check, budgets, model compression, test runners,
+                    and the git hooks (git-hooks/, installed by npm ci)
+rover-blender/      the editable Blender rover, its generator and the raw GLB export
+docs/               architecture, the refactor plan, going live, decisions (docs/adr/)
 ```
+
+### Changing things
+
+- **Text on a page:** the page's file in `src/pages/`, or the section's
+  component in `src/components/lab/`.
+- **Facts** (programs, team, equipment, services): `src/data/`. Every page,
+  the structured data and `llms.txt` update together.
+- **A new page:** add it to `src/data/routes.js` and create its file in
+  `src/pages/`; the navigation, sitemap and tests pick it up.
+- **Styles:** `src/styles/`. Run `npm run test:visual`: only an approved UI
+  change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
 Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).

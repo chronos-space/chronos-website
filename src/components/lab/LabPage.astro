@@ -1,0 +1,14 @@
+---
+// The frame of every lab page (all pages except the rover story), with its
+// reveal and media-drift motion (src/scripts/lab-page.js).
+const { name } = Astro.props;
+---
+
+<div class={`page lab-page lab-${name}`}>
+  <slot />
+</div>
+
+<script>
+  import { startLabPage } from "../../scripts/lab-page.js";
+  startLabPage();
+</script>

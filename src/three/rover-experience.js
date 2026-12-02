@@ -10,7 +10,7 @@ import {
   clamp01,
 } from "./rover-story-math.js";
 import { directRoverCamera } from "./rover-camera.js";
-import { PART_COPY } from "../components/rover/rover-page.js";
+import { PART_COPY } from "../data/rover.js";
 
 export class ChronosRoverExperience {
   constructor(section) {

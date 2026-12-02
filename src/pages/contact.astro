@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactForm from "../components/lab/ContactForm.astro";
+import Label from "../components/lab/Label.astro";
+import LabPage from "../components/lab/LabPage.astro";
+import Masthead from "../components/lab/Masthead.astro";
+import { route } from "../data/routes.js";
+---
+
+<BaseLayout route={route("contact")}>
+  <LabPage name="contact">
+    <Masthead index="CONTACT">
+      <Fragment slot="title">
+        START WITH
+        <br />
+        <em>A CONVERSATION.</em>
+      </Fragment>
+      A program, a project, a technical question, or a collaboration. Tell the
+      team what you have in mind.
+    </Masthead>
+    <section class="lab-section lab-contact-grid">
+      <div>
+        <Label>CHRONOS LAB / LEBANON</Label>
+        <h2>
+          THE NEXT
+          <br />
+          <em>CONNECTION.</em>
+        </h2>
+        <p>
+          Official address, public email, telephone, and social links are
+          pending confirmation.
+        </p>
+        <p class="lab-note">
+          This prototype composes an inquiry you can copy. It does not send
+          messages or confirm bookings. No contact details have been invented.
+        </p>
+      </div>
+      <ContactForm />
+    </section>
+  </LabPage>
+</BaseLayout>

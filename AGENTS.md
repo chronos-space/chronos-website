@@ -87,7 +87,7 @@ switched on yet). The planned move to Astro and Cloudflare is in
 ### Structure
 
 ```
-src/               the site: pages/, layouts/, components/, scripts/, three/, data/, styles/, assets/
+src/               the site: pages/, layouts/, components/ (lab/, rover/), scripts/, three/, data/, styles/, assets/
 public/            files served as they are
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
@@ -109,10 +109,20 @@ docs/              architecture, the refactor plan, official content, decisions 
   content" link stays the first focusable element on every page.
 - Every page is listed once, in `src/data/routes.js`. The navigation, the
   old `#` redirects and every test read it from there.
-- `src/layouts/BaseLayout.astro` keeps the original markup and whitespace
-  (Prettier skips it). Edit it by hand and run the visual tests.
-- Facts (programs, people, equipment) live in `src/data/site-content.js`;
-  titles, descriptions and structured data in `src/data/seo.js`. Structured
+- **Follow Astro's structure.** One file per page in `src/pages/`, built from
+  components in `src/components/` (`lab/` for page sections, `rover/` for the
+  rover story) with props and slots. No HTML built from strings, and no
+  `set:html` except for trusted inline data (JSON-LD). Prettier formats
+  everything.
+- **Interactive components carry their own `<script>`,** which imports and
+  starts plain-JavaScript logic from `src/scripts/` (for example
+  `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
+  Astro bundles each script once per page that uses the component.
+- New 3D exhibits use `src/components/lab/Exhibit.astro`; other scripts reach
+  a running scene with `whenScene(kind)` from `src/scripts/exhibits.js`.
+- Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
+  `services.js`, `rover.js`); titles, descriptions and structured data in
+  `src/data/seo.js`. Structured
   data only states what the page shows.
   Don't invent contact details, dates or results.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs

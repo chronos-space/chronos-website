@@ -1,0 +1,40 @@
+---
+// The Sign Language Project and a place for the next project.
+import Exhibit from "./Exhibit.astro";
+import Media from "./Media.astro";
+import { url } from "../../data/routes.js";
+---
+
+<div class="lab-project-grid">
+  <article class="lab-project" data-reveal>
+    <Exhibit kind="hand">
+      <span class="lab-live-label">
+        EXISTING 3D HAND STUDY / ILLUSTRATION ONLY
+      </span>
+    </Exhibit>
+    <a href={url("sign-language")}>
+      <span class="lab-label">PROJECT 001 / DOCUMENTATION PENDING</span>
+      <h3>
+        Sign Language Project <span>↗</span>
+      </h3>
+      <p>
+        Technical brief, team, status, and approved project media to be
+        supplied.
+      </p>
+    </a>
+  </article>
+  <article class="lab-project lab-project-next" data-reveal>
+    <Media
+      name="The next project"
+      kind="PROJECT MEDIA"
+      detail="A place for a future documented project, not a completed achievement."
+    />
+    <a href={url("contact")}>
+      <span class="lab-label">FROM AN IDEA / TO A PRODUCT</span>
+      <h3>
+        Bring a project forward. <span>↗</span>
+      </h3>
+      <p>Ask about university project incubation and technical development.</p>
+    </a>
+  </article>
+</div>

@@ -1,0 +1,26 @@
+---
+// A preview of an access request. It reserves nothing: there is no live
+// availability yet.
+---
+
+<div class="lab-reservation">
+  <label for="access-kind">What would you like to use?</label>
+  <select id="access-kind">
+    <option>Shared workspace</option>
+    <option>Equipment access</option>
+  </select>
+  <label for="access-date">Preferred date (planning only)</label>
+  <input id="access-date" type="date" aria-describedby="access-preview-note" />
+  <p class="lab-note" id="access-preview-note">
+    A date preference does not indicate availability.
+  </p>
+  <button class="lab-link" id="access-preview" type="button">
+    Preview access request <span>↗</span>
+  </button>
+  <p id="access-result" role="status" hidden></p>
+</div>
+
+<script>
+  import { startAccessPreview } from "../../scripts/lab-controls.js";
+  startAccessPreview();
+</script>

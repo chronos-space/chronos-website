@@ -7,33 +7,50 @@ that reads without JavaScript; scripts add the interactions and the 3D.
 ## Pages
 
 - `src/data/routes.js` lists every page once: its URL, its old `#` address,
-  and which navigation item it belongs to. The navigation, the redirects from
-  old `#` links and every test read this list.
-- `src/pages/[...page].astro` builds one page per route from the templates in
-  `src/components/lab/templates.js` (HTML strings, rendered at build time).
-  `src/pages/404.astro` is the page for unknown addresses.
-- `src/layouts/BaseLayout.astro` is the shell around every page: head, header,
-  navigation, footer, and the script. It keeps the original markup and
-  whitespace exactly, so Prettier skips it.
-- `src/data/site-content.js` holds the official English program and
-  founding-team content. Pages, structured data and `llms.txt` come from it.
+  and which navigation item it belongs to. Program URLs come from each
+  program's `slug` in `src/data/programs.js`. The navigation, the redirects
+  from old `#` links and every test read this list.
+- `src/pages/` has one file per page. `programs/[slug].astro` builds the
+  pages of programs 02 to 05 from the data; `programs/pre-university.astro`
+  is the rover story. `404.astro` is the page for unknown addresses;
+  `robots.txt.js` and `llms.txt.js` are generated from `src/data`.
+- `src/layouts/BaseLayout.astro` is the frame of every page: `Head` (title,
+  description, canonical URL, link previews, structured data, fonts),
+  `Header`, `ScrollProgress`, `Footer` and `Toast`, plus the global styles.
+- Page sections are components in `src/components/lab/`: `Masthead`,
+  `SectionHead`, `LabLink`, `Media`, `Cta`, `Exhibit`, `ProgramRows`,
+  `Pillars`, `ProjectPreview`, `Person`, and the interactive ones below.
+  `LabPage` frames every page except the rover story.
+- Facts live in `src/data/`: `programs.js`, `people.js`, `equipment.js`,
+  `services.js` and `rover.js` (the rover's parts and labels).
 
 `lab-chrome` gives every page the same header and footer. `lab-site` adds the
 shared content theme; the rover page doesn't get it.
 
 ## Scripts
 
-`src/scripts/site-shell.js` runs on every page: the menu, the toast, the
-scroll progress bar, and the page's interactions (`interactions.js`: reveals,
-filters, chapter links, the access-request preview, the clipboard-only contact
-form). It loads three.js only on pages with an exhibit or the rover, with
-dynamic `import()`, so the other pages never download it. Each exhibit starts
-when it comes within 400 px of the screen; the rover starts at once.
+Each interactive component has a `<script>` that imports and starts its
+logic from `src/scripts/` (plain JavaScript). Astro bundles each script once
+per page that uses the component, so a page only loads what it shows.
+
+- `chrome.js`: the header's menu and language button, the scroll progress
+  bar, the footer's year.
+- `lab-page.js` (from `LabPage`): blocks marked `data-reveal` fade in as they
+  come into view; media placeholders drift slightly with the scroll. Both
+  stay still with reduced motion.
+- `lab-controls.js`: the robot's pose buttons, the drive's explode button,
+  the equipment filter, the access-request preview, the story chapter links
+  and the clipboard-only contact form.
+- `exhibits.js` (from `Exhibit`): each 3D exhibit loads three.js and starts
+  when it comes within 400 px of the screen; `whenScene(kind)` gives other
+  scripts the running scene. The rover story (`RoverStory`) starts at once.
+- `toast.js`: short status messages.
 
 ## 3D
 
 - `src/three/scenes.js`: the arm, hand, drive and electronics exhibits.
-- The rover (Program 01): `src/components/rover/rover-page.js` is its markup.
+- The rover (Program 01): `src/components/rover/RoverStory.astro` is its
+  markup, with `RoverChapter` and `RoverFacts`; its data is `src/data/rover.js`.
   `src/three/rover-experience.js` combines the full-width canvas and the
   narrative; `rover-story-math.js` maps scroll to five deterministic stages;
   `chronos-rover-model.js` loads the GLB, records the original transforms and

@@ -1,0 +1,31 @@
+---
+// One linked row per program. `except` leaves a program out; `limit` caps
+// the count; `detailed` adds the summary and audience (the home page's list).
+import { programs } from "../../data/programs.js";
+import { programPage } from "../../data/routes.js";
+
+const { except, limit = programs.length, detailed = false } = Astro.props;
+const rows = programs.filter((p) => p.n !== except).slice(0, limit);
+---
+
+{rows.map((p) =>
+  detailed ? (
+    <a class="lab-program-row" data-reveal href={programPage(p.n).path}>
+      <span class="lab-number">{p.n}</span>
+      <div>
+        <h3>{p.title}</h3>
+        <p>{p.summary}</p>
+      </div>
+      <small>{p.aud}</small>
+      <span class="lab-arrow" aria-hidden="true">
+        ↗
+      </span>
+    </a>
+  ) : (
+    <a class="lab-program-row" href={programPage(p.n).path}>
+      <span class="lab-number">{p.n}</span>
+      <h3>{p.title}</h3>
+      <span class="lab-arrow">↗</span>
+    </a>
+  ),
+)}

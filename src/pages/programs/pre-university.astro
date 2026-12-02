@@ -1,0 +1,10 @@
+---
+// Program 01's page is the rover story.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import RoverStory from "../../components/rover/RoverStory.astro";
+import { ROVER_PROGRAM, programPage } from "../../data/routes.js";
+---
+
+<BaseLayout route={programPage(ROVER_PROGRAM)}>
+  <RoverStory />
+</BaseLayout>

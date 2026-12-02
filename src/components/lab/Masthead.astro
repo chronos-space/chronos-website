@@ -1,0 +1,26 @@
+---
+// The top of a lab page: label, big heading (slot "title"), intro text
+// (default slot) and an optional link (slot "extra").
+import Label from "./Label.astro";
+
+const { index } = Astro.props;
+---
+
+<section class="lab-masthead">
+  <Label>CHRONOS / {index}</Label>
+  <div class="lab-mast-grid">
+    <h1>
+      <slot name="title" />
+    </h1>
+    <div class="lab-mast-copy">
+      <p>
+        <slot />
+      </p>
+      <slot name="extra" />
+    </div>
+  </div>
+  <div class="lab-mast-line">
+    <span>TECHNICAL EXPERTISE. PRODUCTIVE CAPACITY.</span>
+    <span>LEBANON / CHRONOS LAB</span>
+  </div>
+</section>

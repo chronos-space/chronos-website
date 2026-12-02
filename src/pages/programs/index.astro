@@ -1,0 +1,103 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Cta from "../../components/lab/Cta.astro";
+import Label from "../../components/lab/Label.astro";
+import LabLink from "../../components/lab/LabLink.astro";
+import LabPage from "../../components/lab/LabPage.astro";
+import Masthead from "../../components/lab/Masthead.astro";
+import SectionHead from "../../components/lab/SectionHead.astro";
+import { programs } from "../../data/programs.js";
+import { ROVER_PROGRAM, programPage, route } from "../../data/routes.js";
+
+const PHASES = [
+  [
+    "01 / FIRST",
+    "Pre-University",
+    "The most immediately actionable program, requiring the lightest equipment and staffing footprint.",
+  ],
+  [
+    "02 / EXPAND",
+    "Applied skills & incubation",
+    "Roll out as funding, equipment, university students, and specialists come together.",
+  ],
+  [
+    "03 / DEVELOP",
+    "Products & services",
+    "Scale with growing expertise, equipment, and ties to productive enterprises.",
+  ],
+];
+---
+
+<BaseLayout route={route("programs")}>
+  <LabPage name="programs">
+    <Masthead index="PROGRAMS">
+      <Fragment slot="title">
+        CONNECTED SKILLS.
+        <br />
+        <em>LASTING CAPACITY.</em>
+      </Fragment>
+      Five connected programs develop expertise, advance products, and support
+      productive enterprises. Launch is phased as the laboratory’s capacity
+      grows.
+      <LabLink slot="extra" to={programPage(ROVER_PROGRAM).name}>
+        Explore the Pre-University experience
+      </LabLink>
+    </Masthead>
+    <section class="lab-section lab-program-catalog">
+      <Label>THE FIVE PROGRAMS / SELECT TO EXPLORE</Label>
+      {programs.map((p, i) => (
+        <details class="lab-program" open={i === 0}>
+          <summary>
+            <span class="lab-number">{p.n}</span>
+            <h2>{p.title}</h2>
+            <span class="lab-program-meta">
+              {p.duration}
+              <small>{p.aud}</small>
+            </span>
+            <span class="lab-plus" aria-hidden="true">
+              +
+            </span>
+          </summary>
+          <div class="lab-program-body">
+            <div>
+              <p class="lab-lead">{p.theme}</p>
+              <p>{p.detail}</p>
+              <p class="lab-note">{p.schedule}</p>
+              <LabLink to={programPage(p.n).name} primary>
+                {p.n === ROVER_PROGRAM
+                  ? "Enter the rover experience"
+                  : "Explore this program"}
+              </LabLink>
+            </div>
+            <div class="lab-program-map">
+              <span class="lab-map-number" aria-hidden="true">
+                {p.n}
+              </span>
+              <Label>CONNECTED DISCIPLINES</Label>
+              {p.subjects.map((s) => (
+                <span>{s}</span>
+              ))}
+            </div>
+          </div>
+        </details>
+      ))}
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead label="A PHASED ROLLOUT">
+        START WITH A PROJECT.
+        <br />
+        <em>GROW AN INSTITUTION.</em>
+      </SectionHead>
+      <ol class="lab-phases">
+        {PHASES.map(([step, name, text]) => (
+          <li>
+            <span>{step}</span>
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <Cta />
+  </LabPage>
+</BaseLayout>

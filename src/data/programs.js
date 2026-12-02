@@ -1,7 +1,10 @@
-// Factual copy adapted from the official English content supplied by Chronos.
+// The five programs, from the official English content supplied by Chronos.
+// `n` is the program's number on the site; `slug` is its URL
+// (/programs/<slug>/). Pages, structured data and llms.txt all read this.
 export const programs = [
   {
     n: "01",
+    slug: "pre-university",
     title: "Pre-University Program",
     aud: "Grades 11–12",
     duration: "2 months",
@@ -24,6 +27,7 @@ export const programs = [
   },
   {
     n: "02",
+    slug: "applied-skills",
     title: "Applied Skills Training",
     aud: "University students & recent graduates",
     duration: "2–3 months per module",
@@ -45,6 +49,7 @@ export const programs = [
   },
   {
     n: "03",
+    slug: "incubation",
     title: "University Project Incubation",
     aud: "University students",
     duration: "One academic year",
@@ -66,6 +71,7 @@ export const programs = [
   },
   {
     n: "04",
+    slug: "enterprise-support",
     title: "Product Development and Enterprise Support",
     aud: "New & existing productive enterprises",
     duration: "Progressive rollout",
@@ -87,6 +93,7 @@ export const programs = [
   },
   {
     n: "05",
+    slug: "consulting",
     title: "Consulting and Engineering Services",
     aud: "Businesses in Lebanon & abroad",
     duration: "Project-based",
@@ -106,59 +113,4 @@ export const programs = [
       "Applied engineering",
     ],
   },
-];
-export const people = [
-  [
-    "Razan Hmede",
-    "Engineering project development and mentoring",
-    "Electromechanical engineer working in robotics development. Mentors university projects, leads the robotics course, and co-runs the Pre-University Program.",
-  ],
-  [
-    "Rami Kronby",
-    "Engineering project development and mentoring",
-    "Electromechanical engineer working in robotics. Mentors university projects, leads the robotics course, and co-runs the Pre-University Program.",
-  ],
-  [
-    "Mohammad Younes",
-    "Mechanical design project development and mentoring",
-    "Mechanical engineer specializing in mechanical design. Mentors university projects, leads the mechanical design course, and co-runs the Pre-University Program.",
-  ],
-  [
-    "Mohammad El Hajj Hassan",
-    "Engineering project development and mentoring",
-    "Mechanical engineer. Mentors university projects and leads the robotics course.",
-  ],
-  [
-    "Hawraa Hallani",
-    "Electrical engineering project development and mentoring",
-    "Mechanical engineer working in electrical engineering. Mentors university projects and leads the electrical engineering course.",
-  ],
-  [
-    "Raghad Hmede",
-    "Software project development and mentoring",
-    "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
-  ],
-  [
-    "William Hammad",
-    "Software project development and mentoring",
-    "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
-  ],
-  [
-    "Hadi Hosni",
-    "Software project development and mentoring",
-    "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
-  ],
-  [
-    "Najib Kheireddine",
-    "Software project development and mentoring",
-    "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
-  ],
-];
-export const equipment = [
-  ["Fabrication", "3D printing"],
-  ["Fabrication", "Mechanical assembly"],
-  ["Electronics", "Electronics workstations"],
-  ["Electronics", "Components & prototyping"],
-  ["Robotics", "Robotics & control"],
-  ["Digital", "Design & programming"],
 ];
