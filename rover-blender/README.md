@@ -4,7 +4,7 @@ Authored assets are retained here so the website model can be edited and regener
 
 - `chronos_rover.blend`: editable Blender scene.
 - `build_rover.py`: procedural bpy generator, verified with Blender 5.2.4 LTS.
-- `chronos_rover.glb`: original approved export; the website keeps a byte-identical copy under `../chronos-website/assets/models/chronos/`.
+- `chronos_rover.glb`: original approved export; the website keeps a byte-identical copy at `../src/assets/models/chronos/chronos_rover.glb`.
 - `verify_rover.py`: structural/export validation after regeneration.
 
 Generated previews, reports, logs, and `.blend1` backups are not retained in the repository. The generator recreates its outputs; `.gitignore` excludes them.

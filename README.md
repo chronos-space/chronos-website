@@ -65,15 +65,14 @@ src/data/          the facts (site-content.js) and every page's URL (routes.js)
 src/styles/        the four stylesheets, in this order
 src/assets/        the logo and the rover model (hashed file names when built)
 public/            files served as they are (favicon)
-chronos-website/   the old docs, until phase 5c
 tests/             unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
 scripts/           the static server, link check, visual-test and Lighthouse runners
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
 docs/              the refactor plan and architecture decisions (docs/adr/)
 ```
 
-More detail: [`chronos-website/README.md`](chronos-website/README.md) and
-[`chronos-website/docs/architecture.md`](chronos-website/docs/architecture.md).
+More detail: [`docs/architecture.md`](docs/architecture.md). The official
+Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).
 
 ## Deploys
 
@@ -92,6 +91,20 @@ More detail: [`chronos-website/README.md`](chronos-website/README.md) and
 - Fill in the pull request template. An admin of this repo approves.
 - AI agents follow [`AGENTS.md`](AGENTS.md).
 - The org's guide: https://github.com/chronos-space/.github/blob/main/CONTRIBUTING.md
+
+## Content and its limits
+
+The site has Home, Programs and their details, Projects, The Space, Services,
+Our Story (with the team) and Contact. The official program facts, phased
+rollout and team profiles are kept as supplied. The rover is a visual example
+across disciplines: not a promise that students build this exact machine, and
+not a demonstration of autonomous AI.
+
+Still pending from Chronos: project documentation, approved photos and video,
+team portraits and LinkedIn links, the confirmed equipment inventory, opening
+hours and public contact details. Reservations and availability are
+non-working previews; the contact form only copies an inquiry and sends
+nothing. The Arabic version and real booking or messaging are future work.
 
 ## Third-party code
 
