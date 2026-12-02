@@ -82,5 +82,12 @@ docs/              architecture, the refactor plan, official content, decisions 
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.
 - Keep three.js at 0.170.0 until the planned upgrade (phase 10).
+- Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
+  Blender export in `rover-blender/` and run `npm run model:optimize`.
+- Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no
+  three.js on pages without 3D, one stylesheet, self-hosted fonts only.
+- The Content-Security-Policy (`public/_headers`) allows no inline styles and
+  only inline scripts whose hash the build adds. Don't add `style="..."`
+  attributes or `<style>` tags; use the stylesheets.
 - Lint rules are on unless `eslint.config.js` or `.stylelintrc.json` turns
   them off with a reason. Fix the code rather than turning a rule off.

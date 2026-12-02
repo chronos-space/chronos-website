@@ -74,6 +74,20 @@ docs/              the refactor plan and architecture decisions (docs/adr/)
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
 Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).
 
+## Performance
+
+- Pages without 3D load 3 KB of JavaScript (gzip). The five pages with 3D load
+  three.js only when an exhibit comes near the screen (about 174 KB gzip).
+- One stylesheet (18 KB gzip). Fonts are self-hosted and preloaded: no
+  requests to Google or any other host.
+- The rover model is meshopt-compressed: 0.96 MB instead of 5.4 MB, with the
+  same nodes, names and transforms (`npm run model:optimize`).
+- `public/_headers`: hashed files are cached for a year; every response gets
+  a strict Content-Security-Policy and other security headers. The test
+  server applies the same file, so browser tests catch policy violations.
+- `npm run test:budgets` and Lighthouse (`npm run lhci`) fail the check when
+  a page goes over budget.
+
 ## Search and sharing
 
 Each page gets its title and description from its own visible copy

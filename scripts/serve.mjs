@@ -5,7 +5,9 @@
 //
 // It serves DIR (default: dist) like the production host does: `/about/`
 // serves `about/index.html`, `/about` redirects to `/about/`, and unknown
-// paths get `404.html` with status 404 when the site has one.
+// paths get `404.html` with status 404 when the site has one. Headers from
+// DIR/_headers (Cloudflare's format) are applied too, so tests see the real
+// Content-Security-Policy. The _headers file itself isn't served.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -41,12 +43,40 @@ const TYPES = {
 
 const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
 
-function send(res, status, file, headers = {}) {
+// _headers: a URL pattern on its own line, then indented "Name: value" lines.
+// `*` matches anything. Every matching rule applies, as on Cloudflare.
+const rules = [];
+if (isFile(path.join(root, "_headers"))) {
+  let rule;
+  for (const line of fs
+    .readFileSync(path.join(root, "_headers"), "utf8")
+    .split("\n")) {
+    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      const pattern = line
+        .trim()
+        .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/\*/g, ".*");
+      rules.push((rule = { match: new RegExp(`^${pattern}$`), headers: {} }));
+    } else if (rule) {
+      const at = line.indexOf(":");
+      rule.headers[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+    }
+  }
+}
+const headersFor = (pathname) =>
+  Object.assign(
+    {},
+    ...rules.filter((r) => r.match.test(pathname)).map((r) => r.headers),
+  );
+
+function send(res, status, file, pathname) {
   res.writeHead(status, {
     "Content-Type":
       TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream",
+    ...headersFor(pathname),
+    // Tests always want the current files.
     "Cache-Control": "no-store",
-    ...headers,
   });
   fs.createReadStream(file).pipe(res);
 }
@@ -66,13 +96,17 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (pathname.endsWith("/") && isFile(path.join(file, "index.html"))) {
-    send(res, 200, path.join(file, "index.html"));
-  } else if (!pathname.endsWith("/") && isFile(file)) {
-    send(res, 200, file);
+    send(res, 200, path.join(file, "index.html"), pathname);
+  } else if (
+    !pathname.endsWith("/") &&
+    isFile(file) &&
+    pathname !== "/_headers"
+  ) {
+    send(res, 200, file, pathname);
   } else if (!pathname.endsWith("/") && isFile(path.join(file, "index.html"))) {
     res.writeHead(301, { Location: `${url.pathname}/${url.search}` }).end();
   } else if (isFile(path.join(root, "404.html"))) {
-    send(res, 404, path.join(root, "404.html"));
+    send(res, 404, path.join(root, "404.html"), pathname);
   } else {
     res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
   }

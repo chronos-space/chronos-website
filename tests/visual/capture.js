@@ -98,10 +98,12 @@ function holdResizesDuringCapture() {
 }
 
 function hideGrain() {
-  const style = document.createElement("style");
-  style.textContent = ".grain { visibility: hidden !important; }";
+  // Through the element's style, not a <style> tag: the site's
+  // Content-Security-Policy blocks inline stylesheets.
   document.addEventListener("DOMContentLoaded", () =>
-    document.head.append(style),
+    document
+      .querySelector(".grain")
+      ?.style.setProperty("visibility", "hidden", "important"),
   );
 }
 

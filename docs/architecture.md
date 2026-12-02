@@ -27,7 +27,8 @@ shared content theme; the rover page doesn't get it.
 scroll progress bar, and the page's interactions (`interactions.js`: reveals,
 filters, chapter links, the access-request preview, the clipboard-only contact
 form). It loads three.js only on pages with an exhibit or the rover, with
-dynamic `import()`, so the other pages never download it.
+dynamic `import()`, so the other pages never download it. Each exhibit starts
+when it comes within 400 px of the screen; the rover starts at once.
 
 ## 3D
 
@@ -46,11 +47,22 @@ transforms match the Blender export, and scrolling back reproduces the same
 states. The unit tests check all of this.
 
 `src/assets/models/chronos/chronos_rover.glb` is what the site loads (with a
-hashed name). Its editable source and raw export are in `rover-blender/`.
+hashed name): the Blender export in `rover-blender/`, compressed with meshopt
+by `npm run model:optimize` (0.96 MB instead of 5.4 MB). The script keeps
+every node's name, parent, extras and transform, and refuses to write the file
+otherwise; the browser decodes it with three.js's meshopt decoder.
 
 Rendering keeps natural scrolling, honours reduced motion, shows a readable
 transcript if the model can't load, supports keyboard inspection, and disposes
 of renderers when they're no longer needed.
+
+## Delivery
+
+- Fonts: Space Grotesk and DM Mono, self-hosted (`src/assets/fonts/`, OFL),
+  loaded by `src/styles/fonts.css` and preloaded.
+- Headers: `public/_headers`. After the build, `scripts/postbuild.mjs` puts the
+  hashes of the site's inline scripts (only the old-link redirect on the home
+  page) into the Content-Security-Policy.
 
 ## Tests
 
