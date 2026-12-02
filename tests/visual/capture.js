@@ -12,8 +12,13 @@
 //   visual.spec.js checks the overlay's own styles instead;
 // - while a full-page screenshot is taken, the page doesn't see resize events.
 //   Chrome fires some during the capture, and an exhibit that resizes its
-//   canvas then would show up blank.
+//   canvas then would show up blank;
+// - requests to Google Fonts get fixed copies of the two font files the site
+//   uses (tests/visual/fonts/, byte-identical to what Google usually serves).
+//   Google sometimes serves a slightly different file, which changes the text,
+//   and the tests shouldn't depend on the network.
 // None of this changes the site; it only takes timing out of the picture.
+import fs from "node:fs";
 
 const START = new Date("2026-01-01T12:00:00Z");
 const SETTLE_MS = 600;
@@ -124,8 +129,46 @@ async function shots(page, { fullPage }) {
   return { page: page_, scenes };
 }
 
+// The site's Google Fonts, as Google's CSS declares them.
+const GSTATIC = "https://fonts.gstatic.com/s";
+const FONT_FILES = {
+  [`${GSTATIC}/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2`]:
+    "space-grotesk-latin.woff2",
+  [`${GSTATIC}/dmmono/v16/aFTU7PB1QTsUX8KYthqQBA.woff2`]:
+    "dm-mono-400-latin.woff2",
+};
+const LATIN =
+  "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD";
+const face = (family, weight, url) =>
+  `@font-face { font-family: '${family}'; font-style: normal; font-weight: ${weight}; font-display: swap; src: url(${url}) format('woff2'); unicode-range: ${LATIN}; }`;
+const [spaceGrotesk, dmMono] = Object.keys(FONT_FILES);
+const GOOGLE_CSS = [
+  ...[400, 500, 600, 700].map((w) => face("Space Grotesk", w, spaceGrotesk)),
+  face("DM Mono", 400, dmMono),
+].join("\n");
+
+async function pinGoogleFonts(page) {
+  await page.route(/^https:\/\/fonts\.googleapis\.com\//, (route) =>
+    route.fulfill({
+      contentType: "text/css; charset=utf-8",
+      headers: { "access-control-allow-origin": "*" },
+      body: GOOGLE_CSS,
+    }),
+  );
+  await page.route(/^https:\/\/fonts\.gstatic\.com\//, (route) => {
+    const file = FONT_FILES[route.request().url()];
+    if (!file) return route.abort();
+    return route.fulfill({
+      contentType: "font/woff2",
+      headers: { "access-control-allow-origin": "*" },
+      body: fs.readFileSync(new URL(`./fonts/${file}`, import.meta.url)),
+    });
+  });
+}
+
 /** Open a page with a frozen clock and wait for fonts, images and layout. */
 export async function open(page, url) {
+  await pinGoogleFonts(page);
   await page.addInitScript(everythingOnScreen);
   await page.addInitScript(holdResizesDuringCapture);
   await page.addInitScript(hideGrain);

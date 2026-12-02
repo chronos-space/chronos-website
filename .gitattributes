@@ -19,3 +19,4 @@
 *.gz binary
 *.glb binary
 *.blend binary
+*.woff2 binary
