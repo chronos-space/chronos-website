@@ -83,6 +83,11 @@ by `node scripts/make-og-image.mjs`), and structured data (JSON-LD) built only
 from facts the site shows. Astro writes `sitemap-index.xml`; `robots.txt`
 points to it. Builds use `SITE_URL` for absolute URLs; deploys must set it.
 
+For AI search (GEO): every page reads without JavaScript, and `llms.txt`
+summarises the site from the same data. The policy for AI crawlers is one
+setting, `AI_CRAWLER_POLICY` in `src/data/robots.js` (allow all, search only,
+or block all); it allows all until the owners decide.
+
 ## Deploys
 
 - **Previews:** each pull request gets its own Cloudflare preview, linked in a

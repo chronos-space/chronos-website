@@ -35,3 +35,19 @@ Leave "Block AI bots" as decided (refactor plan, decision 3).
   `https://<domain>/sitemap-index.xml`.
 - Check a page with Google's Rich Results Test and a link preview (paste a
   page link into WhatsApp or LinkedIn).
+
+## Decisions still open
+
+From the refactor plan, section 14. The site works without them, but these
+need an owner:
+
+1. **Domain and official name.** Set `SITE_URL`. Today the site says
+   "Chronos", "CHRONOS LAB" and "Chronos lab": pick one and use it everywhere,
+   including LinkedIn and Google Business Profile. Structured data uses
+   "Chronos" with "CHRONOS LAB" as the alternate name.
+2. **Public contact facts** (address or city, email, phone, social profiles).
+   Showing them is a UI change; once shown, add them to `ORGANIZATION` in
+   `src/data/seo.js` so structured data and `llms.txt` carry them.
+3. **AI crawler policy:** `AI_CRAWLER_POLICY` in `src/data/robots.js`.
+   Currently "allow-all" (option A). If the DNS is on Cloudflare, also check
+   its "Block AI bots" setting matches.
