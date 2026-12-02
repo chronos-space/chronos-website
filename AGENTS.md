@@ -60,11 +60,10 @@ switched on yet). The planned move to Astro and Cloudflare is in
 ```
 src/               the site: pages/, layouts/, components/, scripts/, three/, data/, styles/, assets/
 public/            files served as they are
-chronos-website/   the old docs, until phase 5c
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
-docs/              the refactor plan and decisions (docs/adr/)
+docs/              architecture, the refactor plan, official content, decisions (docs/adr/)
 ```
 
 ### Conventions

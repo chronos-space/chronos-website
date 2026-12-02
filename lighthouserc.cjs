@@ -7,9 +7,9 @@ module.exports = {
       startServerReadyPattern: "Serving",
       url: [
         "http://127.0.0.1:4175/",
-        "http://127.0.0.1:4175/#programs",
-        "http://127.0.0.1:4175/#programs/01",
-        "http://127.0.0.1:4175/#about",
+        "http://127.0.0.1:4175/programs/",
+        "http://127.0.0.1:4175/programs/pre-university/",
+        "http://127.0.0.1:4175/about/",
       ],
       numberOfRuns: 1,
       settings: {
