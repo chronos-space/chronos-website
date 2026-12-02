@@ -2,6 +2,9 @@
 export default {
   extends: ["stylelint-config-standard"],
   ignoreFiles: [
+    ".cache/**",
+    "test-results/**",
+    "playwright-report/**",
     "chronos-website/assets/vendor/**",
     "node_modules/**",
     "dist/**",

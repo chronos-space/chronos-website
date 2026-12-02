@@ -6,6 +6,10 @@ import globals from "globals";
 export default [
   {
     ignores: [
+      ".cache/",
+      "test-results/",
+      "playwright-report/",
+      ".lighthouseci/",
       "chronos-website/assets/vendor/",
       "node_modules/",
       "dist/",

@@ -2,14 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-import { GLTFLoader } from "../assets/vendor/three/GLTFLoader.js";
-import { ChronosRover, pathOffset } from "../chronos-rover-model.js";
-import * as THREE from "../assets/vendor/three/three.module.min.js";
-import { directRoverCamera } from "../rover-camera.js";
-import { storyState } from "../rover-story-math.js";
+import { GLTFLoader } from "../../chronos-website/assets/vendor/three/GLTFLoader.js";
+import {
+  ChronosRover,
+  pathOffset,
+} from "../../chronos-website/chronos-rover-model.js";
+import * as THREE from "../../chronos-website/assets/vendor/three/three.module.min.js";
+import { directRoverCamera } from "../../chronos-website/rover-camera.js";
+import { storyState } from "../../chronos-website/rover-story-math.js";
 
 const data = fs.readFileSync(
-  new URL("../assets/models/chronos/chronos_rover.glb", import.meta.url),
+  new URL(
+    "../../chronos-website/assets/models/chronos/chronos_rover.glb",
+    import.meta.url,
+  ),
 );
 const gltf = await new GLTFLoader().parseAsync(
   data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),

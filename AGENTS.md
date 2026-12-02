@@ -56,15 +56,19 @@ yet. The planned move to Astro and Cloudflare is in
 ### Structure
 
 ```
-chronos-website/   the deployable site: index.html, page templates, styles, 3D code, assets, tests
+chronos-website/   the deployable site: index.html, page templates, styles, 3D code, assets
+tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
+scripts/           static server, link check, visual-test and Lighthouse runners
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
 docs/              the refactor plan and decisions (docs/adr/)
 ```
 
 ### Conventions
 
-- **Don't change how the site looks.** Every change keeps the UI identical
-  unless the owners approved a UI change for that pull request.
+- **Don't change how the site looks.** `npm run test:visual` compares every
+  page with the approved UI (the `ui-baseline` tag) and must pass. Only an
+  owner-approved UI change moves the tag; say so in the pull request.
+- New pages go in `tests/site.js`, so every test covers them.
 - Facts (programs, people, equipment) live in `chronos-website/site-content.js`.
   Don't invent contact details, dates or results.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs

@@ -9,31 +9,55 @@ how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 ## Requirements
 
 - Node.js, the version in [`.nvmrc`](.nvmrc) (`nvm use`), and npm.
-- Python 3 or any static file server, to run the site locally.
 
 ## Quick start
 
 ```sh
+nvm use
 npm ci
-python3 -m http.server 8000 --directory chronos-website
+npx playwright install chromium
+npm run serve
 ```
 
-Open http://localhost:8000/. The rover experience is
-http://localhost:8000/#programs/01.
+Open http://127.0.0.1:4173/. The rover experience is
+http://127.0.0.1:4173/#programs/01.
 
 ## Commands
 
-| Command             | What it does                                                |
-| ------------------- | ----------------------------------------------------------- |
-| `npm run format`    | Format everything with Prettier                             |
-| `npm run lint`      | ESLint (JavaScript) and Stylelint (CSS)                     |
-| `npm run test:unit` | Unit tests for the rover model and story (`node --test`)    |
-| `npm run check`     | Everything above, as a check. **Run it before every push.** |
+| Command               | What it does                                                             |
+| --------------------- | ------------------------------------------------------------------------ |
+| `npm run serve`       | Serve the site at http://127.0.0.1:4173/                                 |
+| `npm run format`      | Format everything with Prettier                                          |
+| `npm run lint`        | ESLint (JavaScript) and Stylelint (CSS)                                  |
+| `npm run test:unit`   | Unit tests for the rover model and story (`node --test`)                 |
+| `npm run test:links`  | Every local link and asset in the HTML exists                            |
+| `npm run test:e2e`    | Browser tests: every page, menu, filter, form and the rover (Playwright) |
+| `npm run test:visual` | Every page must look exactly like the approved UI (see below)            |
+| `npm run lhci`        | Lighthouse: performance, accessibility, best practices, SEO              |
+| `npm run check:fast`  | Format, lint, unit, links and browser tests: for quick loops             |
+| `npm run check`       | Everything. **Run it before every push**; CI runs the same.              |
+
+The first time, install Playwright's browser: `npx playwright install chromium`.
+
+### Visual tests
+
+`npm run test:visual` screenshots the approved UI (the git tag `ui-baseline`)
+and this version the same way, in the same browser, and compares them: 13
+pages at desktop and phone sizes, plus the rover at three points of its story.
+Everything outside the 3D canvases must match exactly; each 3D canvas may
+differ by under 1% of its pixels, because software WebGL leaves a few stray
+pixels that change from run to run. Differences are in
+`playwright-report/` (`npx playwright show-report`).
+
+A pull request that changes the UI on purpose needs the owners' approval, and
+then moves the tag: `git tag -f ui-baseline <commit> && git push -f origin ui-baseline`.
 
 ## Structure
 
 ```
-chronos-website/   the deployable site: index.html, page templates, styles, 3D code, assets, tests
+chronos-website/   the deployable site: index.html, page templates, styles, 3D code, assets
+tests/             unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
+scripts/           the static server, link check, visual-test and Lighthouse runners
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
 docs/              the refactor plan and architecture decisions (docs/adr/)
 ```

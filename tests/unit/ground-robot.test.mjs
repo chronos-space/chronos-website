@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GroundRobot, MOUNTS, easeAssembly } from "../ground-robot.js";
+import {
+  GroundRobot,
+  MOUNTS,
+  easeAssembly,
+} from "../../chronos-website/ground-robot.js";
 
 const snapshot = (model) =>
   model.parts.map((p) => ({

@@ -13,11 +13,19 @@
     "lint": "npm run lint:js && npm run lint:css",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"**/*.css\"",
-    "test:unit": "node --test \"chronos-website/tests/*.test.mjs\"",
-    "check": "npm run format:check && npm run lint && npm run test:unit"
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:links": "node scripts/check-links.mjs",
+    "test:e2e": "playwright test --project=e2e",
+    "test:visual": "node scripts/test-visual.mjs",
+    "lhci": "node scripts/lhci.mjs",
+    "serve": "node scripts/serve.mjs chronos-website --port 4173",
+    "check:fast": "npm run format:check && npm run lint && npm run test:unit && npm run test:links && npm run test:e2e",
+    "check": "npm run check:fast && npm run test:visual && npm run lhci"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
     "eslint": "10.16.0",
     "globals": "17.15.0",
     "prettier": "3.10.1",

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { storyState, captionOpacity, STORY_KEYS } from "../rover-story-math.js";
+import {
+  storyState,
+  captionOpacity,
+  STORY_KEYS,
+} from "../../chronos-website/rover-story-math.js";
 
 test("the story opens complete, fully explodes, and returns to the original assembly", () => {
   assert.equal(storyState(0).assembly, 1);
