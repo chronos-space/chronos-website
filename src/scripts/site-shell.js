@@ -54,23 +54,41 @@ if (rover) {
   initSiteInteractions($("#app"), toast, () => scenes);
 }
 
+// Each exhibit loads three.js and starts when it comes near the screen.
 const exhibits = [
   [$("#hero-canvas"), "robot"],
   [$("#space-visual"), "circuit"],
   ...$$("[data-scene]").map((el) => [el, el.dataset.scene]),
 ].filter(([element]) => element);
-if (exhibits.length)
-  import("../three/scenes.js").then(({ Scene3D }) => {
-    for (const [element, kind] of exhibits) {
-      try {
-        scenes.push(new Scene3D(element, kind));
-      } catch (error) {
-        console.error("Unable to initialize " + kind + " scene:", error);
-        const message = document.createElement("p");
-        message.className = "webgl-message";
-        message.textContent =
-          "The interactive exhibit needs WebGL. Please enable hardware acceleration in your browser.";
-        element.append(message);
-      }
+let scenesModule;
+function startExhibit(element, kind) {
+  scenesModule ??= import("../three/scenes.js");
+  scenesModule.then(({ Scene3D }) => {
+    try {
+      scenes.push(new Scene3D(element, kind));
+    } catch (error) {
+      console.error("Unable to initialize " + kind + " scene:", error);
+      const message = document.createElement("p");
+      message.className = "webgl-message";
+      message.textContent =
+        "The interactive exhibit needs WebGL. Please enable hardware acceleration in your browser.";
+      element.append(message);
     }
   });
+}
+if (exhibits.length && "IntersectionObserver" in window) {
+  const kinds = new Map(exhibits);
+  const nearScreen = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          nearScreen.unobserve(entry.target);
+          startExhibit(entry.target, kinds.get(entry.target));
+        }
+    },
+    { rootMargin: "400px 0px" },
+  );
+  for (const [element] of exhibits) nearScreen.observe(element);
+} else {
+  for (const [element, kind] of exhibits) startExhibit(element, kind);
+}

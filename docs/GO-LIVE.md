@@ -29,7 +29,12 @@ In Cloudflare, add the domain to the account, then **Workers & Pages >
 chronos-website > Settings > Domains & Routes > Add custom domain**.
 Leave "Block AI bots" as decided (refactor plan, decision 3).
 
-## 4. After launch
+## 4. Once the domain serves HTTPS
+
+Add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to the
+`/*` rule in `public/_headers`, in its own pull request.
+
+## 5. After launch
 
 - Add the site to Google Search Console and Bing Webmaster Tools, and submit
   `https://<domain>/sitemap-index.xml`.
@@ -51,3 +56,8 @@ need an owner:
 3. **AI crawler policy:** `AI_CRAWLER_POLICY` in `src/data/robots.js`.
    Currently "allow-all" (option A). If the DNS is on Cloudflare, also check
    its "Block AI bots" setting matches.
+4. **The logo file.** It is a 640 KB PNG; the budget is 15 KB. An SVG from the
+   original artwork would meet it. A lossless WebP (77 KB) looks the same but
+   differs from today's rendering by up to 0.9% of a screenshot's pixels, over
+   the 0.1% allowed for encoding-only changes: it's on the branch
+   `refactor/extra-logo-webp` for the owners to approve or skip.

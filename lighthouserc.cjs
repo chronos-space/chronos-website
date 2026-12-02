@@ -1,30 +1,50 @@
-// Lighthouse CI: performance, accessibility, best practices and SEO for the
-// main pages. Phase 3 only warns; phase 8 turns the budgets into errors.
+// Lighthouse CI on mobile (throttled like a mid-range phone). Fails the check
+// when a page falls under the plan's budgets (refactor plan, section 8):
+// performance 90+ (70+ on pages with 3D), accessibility, best practices and
+// SEO 95+, and layout shift (CLS) 0.05 or less. File sizes are checked by
+// scripts/check-budgets.mjs.
+const BASE = "http://127.0.0.1:4175";
+const PAGES_WITH_3D = ["/", "/programs/pre-university/"];
+const PAGES = ["/programs/", "/about/"];
+
+const common = {
+  "categories:accessibility": ["error", { minScore: 0.95 }],
+  "categories:best-practices": ["error", { minScore: 0.95 }],
+  "categories:seo": ["error", { minScore: 0.95 }],
+  "cumulative-layout-shift": ["error", { maxNumericValue: 0.05 }],
+};
+const exact = (paths) =>
+  `^${BASE}(${paths.map((p) => p.replace(/\//g, "\\/")).join("|")})$`;
+
 module.exports = {
   ci: {
     collect: {
       startServerCommand: "node scripts/serve.mjs dist --port 4175",
       startServerReadyPattern: "Serving",
-      url: [
-        "http://127.0.0.1:4175/",
-        "http://127.0.0.1:4175/programs/",
-        "http://127.0.0.1:4175/programs/pre-university/",
-        "http://127.0.0.1:4175/about/",
-      ],
+      url: [...PAGES_WITH_3D, ...PAGES].map((p) => BASE + p),
       numberOfRuns: 1,
       settings: {
         chromeFlags: "--headless=new --no-sandbox",
-        // Mobile, as Google ranks; throttled like a mid-range phone.
         formFactor: "mobile",
       },
     },
     assert: {
-      assertions: {
-        "categories:performance": ["warn", { minScore: 0.9 }],
-        "categories:accessibility": ["warn", { minScore: 0.9 }],
-        "categories:best-practices": ["warn", { minScore: 0.9 }],
-        "categories:seo": ["warn", { minScore: 0.95 }],
-      },
+      assertMatrix: [
+        {
+          matchingUrlPattern: exact(PAGES),
+          assertions: {
+            ...common,
+            "categories:performance": ["error", { minScore: 0.9 }],
+          },
+        },
+        {
+          matchingUrlPattern: exact(PAGES_WITH_3D),
+          assertions: {
+            ...common,
+            "categories:performance": ["error", { minScore: 0.7 }],
+          },
+        },
+      ],
     },
     // Reports stay on this machine (or in the CI run's artifacts).
     upload: { target: "filesystem", outputDir: ".lighthouseci/reports" },

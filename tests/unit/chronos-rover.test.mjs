@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createHash } from "node:crypto";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import {
   ChronosRover,
   pathOffset,
@@ -11,14 +11,46 @@ import * as THREE from "three";
 import { directRoverCamera } from "../../src/three/rover-camera.js";
 import { storyState } from "../../src/three/rover-story-math.js";
 
-const data = fs.readFileSync(
-  new URL("../../src/assets/models/chronos/chronos_rover.glb", import.meta.url),
+await MeshoptDecoder.ready;
+/** Parse a GLB file (path relative to this file) into a three.js scene. */
+async function loadScene(path) {
+  const data = fs.readFileSync(new URL(path, import.meta.url));
+  const gltf = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(
+      data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+      "",
+    );
+  return gltf.scene;
+}
+// The website's meshopt-compressed copy (npm run model:optimize) and the
+// approved Blender export it is made from.
+const scene = await loadScene(
+  "../../src/assets/models/chronos/chronos_rover.glb",
 );
-const gltf = await new GLTFLoader().parseAsync(
-  data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
-  "",
-);
-const rover = new ChronosRover(gltf.scene);
+const exported = await loadScene("../../rover-blender/chronos_rover.glb");
+/** Every object's name, parent and extras (userData), in scene order. */
+function structure(root) {
+  const objects = [];
+  root.traverse((o) =>
+    objects.push(
+      JSON.stringify([o.name, o.parent?.name ?? null, o.isMesh, o.userData]),
+    ),
+  );
+  return objects;
+}
+/** Each mesh's world-space bounds from its vertices, in scene order. */
+function meshBounds(root) {
+  root.updateMatrixWorld(true);
+  const boxes = [];
+  root.traverse(
+    (o) => o.isMesh && boxes.push(new THREE.Box3().setFromObject(o, true)),
+  );
+  return boxes;
+}
+// Taken before ChronosRover adds its outlines and part data to the scene.
+const optimised = { structure: structure(scene), bounds: meshBounds(scene) };
+const rover = new ChronosRover(scene);
 const matrices = () => {
   const result = {};
   rover.root.traverse((o) => {
@@ -28,14 +60,12 @@ const matrices = () => {
   return result;
 };
 
-test("public rover is byte-identical to the approved Blender export", () => {
-  const original = fs.readFileSync(
-    new URL("../../rover-blender/chronos_rover.glb", import.meta.url),
-  );
-  assert.equal(
-    createHash("sha256").update(data).digest("hex"),
-    createHash("sha256").update(original).digest("hex"),
-  );
+test("public rover has the approved Blender export's structure and geometry", () => {
+  // Same node names, parents and extras, in the same order.
+  assert.deepEqual(optimised.structure, structure(exported));
+  // Same shapes in exactly the same places: positions and node transforms
+  // are stored losslessly.
+  assert.deepEqual(optimised.bounds, meshBounds(exported));
   assert.equal(rover.stats.meshObjects, 399);
   assert.equal(rover.stats.originalTriangles, 151882);
   assert.equal(rover.parts.length, 19);

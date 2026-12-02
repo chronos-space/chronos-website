@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { smoother, clamp01 } from "./rover-story-math.js";
 import { prepareCameraHull } from "./rover-camera.js";
 
@@ -161,10 +162,10 @@ export async function loadChronosRover({ signal } = {}) {
   if (!response.ok) throw new Error(`Chronos GLB: HTTP ${response.status}`);
   const data = await response.arrayBuffer();
   signal?.throwIfAborted();
-  const gltf = await new GLTFLoader().parseAsync(
-    data,
-    new URL(".", CHRONOS_ROVER_URL).href,
-  );
+  // The GLB is meshopt-compressed (npm run model:optimize).
+  const gltf = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(data, new URL(".", CHRONOS_ROVER_URL).href);
   const model = new ChronosRover(gltf.scene);
   if (signal?.aborted) {
     model.dispose();
