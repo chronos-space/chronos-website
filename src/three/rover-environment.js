@@ -32,7 +32,9 @@ export function configureRoverEnvironment(viewer) {
       light.shadow.camera.updateProjectionMatrix();
       light.shadow.normalBias = 0.00012;
       light.shadow.bias = -0.00002;
-      light.shadow.radius = 3;
+      // Soft PCF shadows (three r182+) use the radius; 2 is closest to the
+      // fixed PCFSoftShadowMap filter the rover was approved with.
+      light.shadow.radius = 2;
     } else if (light.isDirectionalLight) {
       light.color.set(0xa8c8d9);
       light.position.set(0.4, 0.28, 0.15);

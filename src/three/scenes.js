@@ -22,7 +22,7 @@ export class Scene3D {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     const canvas = this.renderer.domElement;
     canvas.setAttribute(
       "aria-label",
@@ -63,7 +63,7 @@ export class Scene3D {
     });
     this.visibilityObserver.observe(element);
     this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    this.clock = new THREE.Clock();
+    this.timer = new THREE.Timer();
     this.resize();
     this.animate();
   }
@@ -651,7 +651,7 @@ export class Scene3D {
   animate() {
     if (!this.alive) return;
     this.frame = requestAnimationFrame(() => this.animate());
-    const t = this.clock.getElapsedTime();
+    const t = this.timer.update().getElapsed();
     if (!this.onScreen || document.hidden) return;
     const motion = this.reducedMotion.matches ? 0 : 1;
     this.root.rotation.y +=

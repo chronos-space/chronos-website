@@ -148,4 +148,4 @@ nothing. The Arabic version and real booking or messaging are future work.
 
 ## Third-party code
 
-three.js 0.170.0 (MIT) comes from npm and is bundled by Astro.
+three.js 0.187.0 (MIT) comes from npm and is bundled by Astro.
