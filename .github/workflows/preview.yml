@@ -36,6 +36,7 @@ jobs:
       - run: npm run build
         env:
           SITE_ENV: preview
+          SITE_URL: ${{ vars.SITE_URL }}
       - name: Upload the preview
         id: upload
         env:

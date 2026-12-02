@@ -74,6 +74,15 @@ docs/              the refactor plan and architecture decisions (docs/adr/)
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
 Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).
 
+## Search and sharing
+
+Each page gets its title and description from its own visible copy
+(`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
+1200×630 preview image (`public/og/chronos.jpg`, made from the real home page
+by `node scripts/make-og-image.mjs`), and structured data (JSON-LD) built only
+from facts the site shows. Astro writes `sitemap-index.xml`; `robots.txt`
+points to it. Builds use `SITE_URL` for absolute URLs; deploys must set it.
+
 ## Deploys
 
 - **Previews:** each pull request gets its own Cloudflare preview, linked in a

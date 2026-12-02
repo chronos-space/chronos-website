@@ -75,7 +75,9 @@ docs/              architecture, the refactor plan, official content, decisions 
   old `#` redirects and every test read it from there.
 - `src/layouts/BaseLayout.astro` keeps the original markup and whitespace
   (Prettier skips it). Edit it by hand and run the visual tests.
-- Facts (programs, people, equipment) live in `src/data/site-content.js`.
+- Facts (programs, people, equipment) live in `src/data/site-content.js`;
+  titles, descriptions and structured data in `src/data/seo.js`. Structured
+  data only states what the page shows.
   Don't invent contact details, dates or results.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.

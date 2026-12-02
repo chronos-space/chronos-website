@@ -5,8 +5,9 @@
 # main-guard succeeded and the commit is still the tip of main, so nothing
 # unapproved ever reaches production.
 #
-# Off until an admin sets the repo variable PRODUCTION_DEPLOY = on, plus the
-# secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (docs/GO-LIVE.md).
+# Off until an admin sets the repo variables PRODUCTION_DEPLOY = on and
+# SITE_URL (the production address), plus the secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID (docs/GO-LIVE.md).
 name: deploy
 
 on:
@@ -58,9 +59,14 @@ jobs:
       - if: steps.tip.outputs.current == 'true'
         run: npm ci --no-audit --no-fund
       - if: steps.tip.outputs.current == 'true'
-        run: npm run check:fast && npm run build
+        name: Check, then build for the real address
         env:
           CI: "true"
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          [ -n "$SITE_URL" ] || { echo "::error::Set the repo variable SITE_URL (e.g. https://example.com) first."; exit 1; }
+          SITE_URL= npm run check:fast
+          npm run build
       - if: steps.tip.outputs.current == 'true'
         name: Deploy
         env:

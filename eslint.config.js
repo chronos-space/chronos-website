@@ -25,7 +25,14 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["**/tests/**", "*.config.js", "*.config.mjs", "scripts/**"],
+    files: [
+      "**/tests/**",
+      "*.config.js",
+      "*.config.mjs",
+      "scripts/**",
+      // Endpoints such as robots.txt.js run at build time, in Node.
+      "src/pages/**/*.js",
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
   {
