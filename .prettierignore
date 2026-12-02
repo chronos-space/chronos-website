@@ -7,3 +7,7 @@ chronos-website/index.html
 *.blend
 *.py
 package-lock.json
+.cache/
+test-results/
+playwright-report/
+.lighthouseci/
