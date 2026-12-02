@@ -355,7 +355,7 @@ export class ChronosRoverExperience {
   }
   updateAnnotations() {
     const rect = this.holder.getBoundingClientRect();
-    this.annotations.forEach((label, i) => {
+    this.annotations.forEach((label) => {
       const part = this.model.parts.find(
         (p) => p.key === label.dataset.roverPart,
       );

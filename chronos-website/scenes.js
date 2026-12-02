@@ -367,7 +367,7 @@ export class Scene3D {
         m.brass,
         this.board,
       );
-      const via = this.cylinder(
+      this.cylinder(
         0.035,
         0.035,
         0.015,

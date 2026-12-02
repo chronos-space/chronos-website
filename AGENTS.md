@@ -45,13 +45,13 @@ yet. The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                                           | Command                                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Install                                        | Nothing to install for the site. Node.js runs the tests.                                   |
-| Run locally                                    | `python -m http.server 8000 --directory chronos-website`, then open http://localhost:8000/ |
-| Format and lint                                | Not set up yet (refactor plan, phases 1 and 2)                                             |
-| Test                                           | `node --test chronos-website/tests/*.test.mjs`                                             |
-| **Everything CI runs (run before every push)** | `node --test chronos-website/tests/*.test.mjs`                                             |
+| What                                           | Command                                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Install                                        | `npm ci` (Node from `.nvmrc`)                                                               |
+| Run locally                                    | `python3 -m http.server 8000 --directory chronos-website`, then open http://localhost:8000/ |
+| Format and lint                                | `npm run format`, `npm run lint`                                                            |
+| Test                                           | `npm run test:unit`                                                                         |
+| **Everything CI runs (run before every push)** | `npm run check`                                                                             |
 
 ### Structure
 
@@ -70,3 +70,5 @@ docs/              the refactor plan and decisions (docs/adr/)
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.
 - Keep three.js at 0.170.0 until the planned upgrade (phase 10).
+- Lint rules are on unless `eslint.config.js` or `.stylelintrc.json` turns
+  them off with a reason. Fix the code rather than turning a rule off.
