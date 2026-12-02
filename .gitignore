@@ -24,3 +24,10 @@ Desktop.ini
 /test-results/
 /playwright-report/
 /.lighthouseci/
+
+# Build output
+/dist/
+/.wrangler/
+
+# Claude Code worktrees (agents working in parallel)
+/.claude/worktrees/

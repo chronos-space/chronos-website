@@ -7,6 +7,7 @@ export default [
   {
     ignores: [
       ".cache/",
+      ".claude/worktrees/",
       "test-results/",
       "playwright-report/",
       ".lighthouseci/",

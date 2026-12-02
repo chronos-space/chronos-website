@@ -65,6 +65,16 @@ docs/              the refactor plan and architecture decisions (docs/adr/)
 More detail: [`chronos-website/README.md`](chronos-website/README.md) and
 [`chronos-website/docs/architecture.md`](chronos-website/docs/architecture.md).
 
+## Deploys
+
+- **Previews:** each pull request gets its own Cloudflare preview, linked in a
+  comment (`.github/workflows/preview.yml`). Search engines are told to skip
+  previews. Open the preview, on a phone too, before approving.
+- **Production:** `.github/workflows/deploy.yml` deploys `main` to Cloudflare,
+  only after `main-guard` has confirmed the push was an approved pull request.
+- Both are off until an admin sets up Cloudflare: see
+  [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
+
 ## How we work
 
 - Work on a branch and open a pull request. `main` only changes through

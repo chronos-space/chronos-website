@@ -11,3 +11,6 @@ package-lock.json
 test-results/
 playwright-report/
 .lighthouseci/
+dist/
+.wrangler/
+.claude/worktrees/
