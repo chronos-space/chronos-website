@@ -45,17 +45,17 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                       | Command                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------- |
-| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                          |
-| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once         |
-| Add or change a dependency | `npm install <package>` (saves the exact version)                                           |
-| Run locally                | `npm run dev` (http://localhost:4321/)                                                      |
-| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                   |
-| Format and lint            | `npm run format`, `npm run lint`                                                            |
-| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`              |
-| Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                          |
-| **Everything CI runs**     | `npm run check` (the `pre-push` hook adds the visual and Lighthouse checks when they apply) |
+| What                       | Command                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                  |
+| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once |
+| Add or change a dependency | `npm install <package>` (saves the exact version)                                   |
+| Run locally                | `npm run dev` (http://localhost:4321/)                                              |
+| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                           |
+| Format and lint            | `npm run format`, `npm run lint`                                                    |
+| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`      |
+| Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                  |
+| **What CI runs**           | `npm run check:ci`; everything, with the visual test: `npm run check`               |
 
 ### First-time setup (agents: do this before any work)
 
@@ -95,7 +95,9 @@ If a step fails, stop and tell the human what happened; don't work around it.
   hooks hand over. **Never set `core.hooksPath`** (no husky or similar): a
   repo-level `core.hooksPath` overrides the org's global one and silently
   switches the guardrails off.
-- CI runs `npm run check` on pull requests that are ready for review, not on
+- CI runs `npm run check:ci` (everything except the visual test, which runs
+  on your laptop in the pre-push hook) on pull requests that are ready for
+  review, not on
   drafts. Its minutes are shared and limited: push work in progress to a
   draft pull request.
 - Two checkouts running checks at once need different ports: `SITE_PORT`,

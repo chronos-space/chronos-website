@@ -40,10 +40,10 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   2 minutes). When the pushed commits change what the site renders
   (`src/`, `public/`, `astro.config.mjs`, `package.json`, `package-lock.json`,
   or the visual and Lighthouse tests and their scripts), it also runs
-  `npm run test:visual` and `npm run lhci`: everything CI runs (about
-  5 minutes in all).
+  `npm run test:visual` and `npm run lhci` (about 5 minutes in all).
 - **A pull request that is ready for review:** CI
-  (`.github/workflows/ci.yml`) runs `npm run check` when it is opened,
+  (`.github/workflows/ci.yml`) runs `npm run check:ci` (everything except
+  the visual test) when it is opened,
   reopened or marked ready, and on each push to it. Draft pull requests and
   documentation-only changes skip it.
 - **A merge to `main`:** `deploy.yml` checks again, then deploys (once
@@ -68,21 +68,22 @@ Running the checks in two checkouts at once? Give one of them other ports:
 
 ## Commands
 
-| Command                | What it does                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `npm ci`               | Install the dependencies exactly as locked, and the git hooks                               |
-| `npm run dev`          | The site with live reload at http://localhost:4321/                                         |
-| `npm run serve`        | Serve the built site at http://127.0.0.1:4173/                                              |
-| `npm run format`       | Format everything with Prettier                                                             |
-| `npm run lint`         | ESLint (JavaScript), Stylelint (CSS) and `astro check`                                      |
-| `npm run test:unit`    | Unit tests for the rover model and story (`node --test`)                                    |
-| `npm run test:links`   | Every local link and asset in the HTML exists                                               |
-| `npm run test:budgets` | Every page stays within its size budgets (see Performance)                                  |
-| `npm run test:e2e`     | Browser tests: every page, menu, form, the rover and accessibility (axe)                    |
-| `npm run test:visual`  | Every page must look exactly like the approved UI (see below)                               |
-| `npm run lhci`         | Lighthouse: performance, accessibility, best practices, SEO                                 |
-| `npm run check:fast`   | Format, lint, unit, build, links, budgets and browser tests. The `pre-push` hook runs it    |
-| `npm run check`        | Everything: `check:fast`, then the visual tests and Lighthouse. CI runs it on pull requests |
+| Command                | What it does                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `npm ci`               | Install the dependencies exactly as locked, and the git hooks                            |
+| `npm run dev`          | The site with live reload at http://localhost:4321/                                      |
+| `npm run serve`        | Serve the built site at http://127.0.0.1:4173/                                           |
+| `npm run format`       | Format everything with Prettier                                                          |
+| `npm run lint`         | ESLint (JavaScript), Stylelint (CSS) and `astro check`                                   |
+| `npm run test:unit`    | Unit tests for the rover model and story (`node --test`)                                 |
+| `npm run test:links`   | Every local link and asset in the HTML exists                                            |
+| `npm run test:budgets` | Every page stays within its size budgets (see Performance)                               |
+| `npm run test:e2e`     | Browser tests: every page, menu, form, the rover and accessibility (axe)                 |
+| `npm run test:visual`  | Every page must look exactly like the approved UI (see below)                            |
+| `npm run lhci`         | Lighthouse: performance, accessibility, best practices, SEO                              |
+| `npm run check:fast`   | Format, lint, unit, build, links, budgets and browser tests. The `pre-push` hook runs it |
+| `npm run check`        | Everything: `check:fast`, then the visual tests and Lighthouse                           |
+| `npm run check:ci`     | What CI runs on pull requests: `check:fast` and Lighthouse (no visual test)              |
 
 ### Visual tests
 

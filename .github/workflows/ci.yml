@@ -1,5 +1,8 @@
-# Runs `npm run check` (format, lint, unit, links, browser, visual and
-# Lighthouse checks) once per ready pull request.
+# Runs `npm run check:ci` (format, lint, unit, links, budgets, browser and
+# Lighthouse checks) once per ready pull request. The visual test (pixel
+# comparison with the approved UI) is left to laptops: it takes most of the
+# run time here, and the pre-push hook already runs it when a push changes
+# what the site renders.
 #
 # The same checks run on each laptop before every push (the pre-push hook in
 # scripts/git-hooks/), so that is where mistakes get caught. CI is the shared
@@ -37,14 +40,12 @@ jobs:
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # the visual tests compare with the ui-baseline tag
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run check
+      - run: npm run check:ci
         env:
           CI: "true"
       - if: failure()
