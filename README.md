@@ -20,7 +20,7 @@ npm run dev
 ```
 
 Open http://localhost:4321/. The rover experience is
-http://localhost:4321/#programs/01. To check the production build instead:
+http://localhost:4321/programs/pre-university/. To check the production build instead:
 `npm run build && npm run serve` (http://127.0.0.1:4173/).
 
 ## Commands
@@ -56,10 +56,12 @@ then moves the tag: `git tag -f ui-baseline <commit> && git push -f origin ui-ba
 ## Structure
 
 ```
-src/pages/         the pages (Astro)
-src/scripts/       the browser code: routing, menu, interactions
+src/pages/         one page per route ([...page].astro) and the 404 page
+src/layouts/       the shared shell: head, header, footer
+src/components/    the page templates (lab/) and the rover page (rover/)
+src/scripts/       the browser code: menu, interactions, loading the 3D
 src/three/         the 3D exhibits and the rover (three.js)
-src/data/          the facts: programs, people, equipment
+src/data/          the facts (site-content.js) and every page's URL (routes.js)
 src/styles/        the four stylesheets, in this order
 src/assets/        the logo and the rover model (hashed file names when built)
 public/            files served as they are (favicon)

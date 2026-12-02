@@ -10,6 +10,8 @@
     "directory": "./dist",
     // /about serves about/index.html; /about/ is the canonical address.
     "html_handling": "auto-trailing-slash",
+    // Unknown addresses get dist/404.html with status 404.
+    "not_found_handling": "404-page",
   },
   // Each pull request gets its own preview URL (pr-<number>-chronos-website...).
   "preview_urls": true,

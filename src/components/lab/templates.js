@@ -1,7 +1,9 @@
-import { programs, people, equipment } from "../data/site-content.js";
+// Page templates (HTML strings), rendered at build time by src/pages.
+import { programs, people, equipment } from "../../data/site-content.js";
+import { pathFor } from "../../data/routes.js";
 const label = (text) => `<div class="lab-label">${text}</div>`;
 const link = (text, to, primary = false) =>
-  `<a class="lab-link${primary ? " lab-link-primary" : ""}" href="#${to}">${text}<span aria-hidden="true">↗</span></a>`;
+  `<a class="lab-link${primary ? " lab-link-primary" : ""}" href="${pathFor(to)}">${text}<span aria-hidden="true">↗</span></a>`;
 const wrap = (name, content) =>
   `<div class="page lab-page lab-${name}">${content}</div>`;
 const head = (index, title, copy, extra = "") =>
@@ -18,24 +20,24 @@ const cta = (
   title = "WHAT WILL<br>YOU <em>BUILD?</em>",
   copy = "A program. A project. A productive collaboration.",
 ) =>
-  `<section class="lab-cta">${label("THE NEXT STEP")}<a href="#contact"><h2 data-reveal>${title}</h2><span aria-hidden="true">↗</span></a><div><p>${copy}</p>${link("Start a conversation", "contact")}</div></section>`;
+  `<section class="lab-cta">${label("THE NEXT STEP")}<a href="${pathFor("contact")}"><h2 data-reveal>${title}</h2><span aria-hidden="true">↗</span></a><div><p>${copy}</p>${link("Start a conversation", "contact")}</div></section>`;
 const programRows = () =>
   programs
     .map(
       (p) =>
-        `<a class="lab-program-row" data-reveal href="#programs/${p.n}"><span class="lab-number">${p.n}</span><div><h3>${p.title}</h3><p>${p.summary}</p></div><small>${p.aud}</small><span class="lab-arrow" aria-hidden="true">↗</span></a>`,
+        `<a class="lab-program-row" data-reveal href="${pathFor(`programs/${p.n}`)}"><span class="lab-number">${p.n}</span><div><h3>${p.title}</h3><p>${p.summary}</p></div><small>${p.aud}</small><span class="lab-arrow" aria-hidden="true">↗</span></a>`,
     )
     .join("");
 const pillars = () =>
   `<div class="lab-pillars"><article data-reveal>${label("01 / BUILDING EXPERTISE")}<h3>KNOWLEDGE<br>THAT <em>COMPOUNDS.</em></h3><p>Develop and deepen technical skills rooted in the country’s realities, existing know-how, and the needs of future productive enterprises.</p>${link("Explore our programs", "programs")}</article><article data-reveal>${label("02 / DEVELOPING PRODUCTS")}<h3>IDEAS THAT<br>CAN BE <em>MADE HERE.</em></h3><p>Connect engineering development with feasibility and market research to turn prototypes into products viable for manufacturing in Lebanon.</p>${link("Inside the incubator", "projects")}</article></div>`;
 const projectPreview = () =>
-  `<div class="lab-project-grid"><article class="lab-project" data-reveal><div class="lab-live-media" data-scene="hand"><span class="lab-live-label">EXISTING 3D HAND STUDY / ILLUSTRATION ONLY</span></div><a href="#projects/sign-language"><span class="lab-label">PROJECT 001 / DOCUMENTATION PENDING</span><h3>Sign Language Project <span>↗</span></h3><p>Technical brief, team, status, and approved project media to be supplied.</p></a></article><article class="lab-project lab-project-next" data-reveal>${media("The next project", "PROJECT MEDIA", "A place for a future documented project, not a completed achievement.")}<a href="#contact"><span class="lab-label">FROM AN IDEA / TO A PRODUCT</span><h3>Bring a project forward. <span>↗</span></h3><p>Ask about university project incubation and technical development.</p></a></article></div>`;
+  `<div class="lab-project-grid"><article class="lab-project" data-reveal><div class="lab-live-media" data-scene="hand"><span class="lab-live-label">EXISTING 3D HAND STUDY / ILLUSTRATION ONLY</span></div><a href="${pathFor("projects/sign-language")}"><span class="lab-label">PROJECT 001 / DOCUMENTATION PENDING</span><h3>Sign Language Project <span>↗</span></h3><p>Technical brief, team, status, and approved project media to be supplied.</p></a></article><article class="lab-project lab-project-next" data-reveal>${media("The next project", "PROJECT MEDIA", "A place for a future documented project, not a completed achievement.")}<a href="${pathFor("contact")}"><span class="lab-label">FROM AN IDEA / TO A PRODUCT</span><h3>Bring a project forward. <span>↗</span></h3><p>Ask about university project incubation and technical development.</p></a></article></div>`;
 
 export const home = () =>
   wrap(
     "home",
     `
-<section class="lab-home-hero"><div class="lab-home-copy">${label("INDEPENDENT ENGINEERING LABORATORY / LEBANON")}<h1>BUILD WHAT<br><em>STAYS.</em></h1><p>Technical expertise that accumulates.<br>Products that can be made here.</p><div class="lab-actions">${link("Discover Chronos", "about", true)}${link("Explore programs", "programs")}</div></div><div class="lab-hero-exhibit"><div class="lab-exhibit-label">CH / 001 — EXISTING ROBOTICS STUDY</div><div id="hero-canvas" class="lab-hero-scene"></div><div class="lab-hero-controls"><span>DRAG TO ROTATE</span><div>${["build", "reach", "inspect"].map((p, i) => `<button class="robot-btn${i === 0 ? " selected" : ""}" data-pose="${p}" aria-pressed="${i === 0}">${String(i + 1).padStart(2, "0")} ${p}</button>`).join("")}</div></div></div><div class="lab-home-bottom"><span>BUILT FOR THE WORK THAT LASTS.</span><a href="#about">WHY CHRONOS? ↗</a><span>01 / EXPERTISE → PRODUCTION</span></div></section>
+<section class="lab-home-hero"><div class="lab-home-copy">${label("INDEPENDENT ENGINEERING LABORATORY / LEBANON")}<h1>BUILD WHAT<br><em>STAYS.</em></h1><p>Technical expertise that accumulates.<br>Products that can be made here.</p><div class="lab-actions">${link("Discover Chronos", "about", true)}${link("Explore programs", "programs")}</div></div><div class="lab-hero-exhibit"><div class="lab-exhibit-label">CH / 001 — EXISTING ROBOTICS STUDY</div><div id="hero-canvas" class="lab-hero-scene"></div><div class="lab-hero-controls"><span>DRAG TO ROTATE</span><div>${["build", "reach", "inspect"].map((p, i) => `<button class="robot-btn${i === 0 ? " selected" : ""}" data-pose="${p}" aria-pressed="${i === 0}">${String(i + 1).padStart(2, "0")} ${p}</button>`).join("")}</div></div></div><div class="lab-home-bottom"><span>BUILT FOR THE WORK THAT LASTS.</span><a href="${pathFor("about")}">WHY CHRONOS? ↗</a><span>01 / EXPERTISE → PRODUCTION</span></div></section>
 <div class="lab-discipline-band"><span>ENGINEERING</span><b>+</b><span>RESEARCH</span><b>+</b><span>FABRICATION</span><b>+</b><span>SOFTWARE</span><b>+</b><span>PRODUCT DEVELOPMENT</span></div>
 <section class="lab-section lab-editorial">${label("01 / WHY CHRONOS?")}<div class="lab-editorial-grid"><h2 data-reveal>TALENT IS HERE.<br>BUILD THE<br><em>STRUCTURES FOR IT.</em></h2><div><p class="lab-lead">Production begins with a society’s ability to organize its resources.</p><p>Lebanon does not lack human talent or funds. It lacks institutions capable of mobilizing them, accumulating expertise, and investing over the long term.</p><p>When young people leave, knowledge leaves with them. Chronos is building an infrastructure that gives students and their generation a real opportunity to stay and produce here.</p>${link("Why the lab exists", "about")}</div></div></section>
 <section class="lab-section lab-tone">${sectionHead("02 / WHAT WE’RE BUILDING", "TWO FOUNDATIONS.<br><em>ONE LONG HORIZON.</em>", "Chronos is more than a training center. Its work builds the technical and product development capacity productive enterprises need to endure.")}${pillars()}</section>
@@ -59,7 +61,7 @@ export function programDetail(id) {
       .slice(0, 3)
       .map(
         (x) =>
-          `<a class="lab-program-row" href="#programs/${x.n}"><span class="lab-number">${x.n}</span><h3>${x.title}</h3><span class="lab-arrow">↗</span></a>`,
+          `<a class="lab-program-row" href="${pathFor(`programs/${x.n}`)}"><span class="lab-number">${x.n}</span><h3>${x.title}</h3><span class="lab-arrow">↗</span></a>`,
       )
       .join("")}</div></section>`,
   );
@@ -112,7 +114,7 @@ export const aboutPage = () =>
       ["difference", "Our approach"],
       ["people", "Our people"],
     ]
-      .map(([id, name]) => `<a href="#about" data-jump="${id}">${name}</a>`)
+      .map(([id, name]) => `<a href="#${id}" data-jump="${id}">${name}</a>`)
       .join(
         "",
       )}</nav><section class="lab-section lab-editorial" id="why">${label("01 / WHY CHRONOS?")}<div class="lab-editorial-grid"><h2 data-reveal>PRODUCTION<br>REQUIRES<br><em>INSTITUTIONS.</em></h2><div><p class="lab-lead">The problem is not a lack of human talent or funds, but the absence of frameworks capable of organizing them for the long haul.</p><p>Lebanon’s prevailing economic and social model drives young people abroad and consumes the remittances they send back. Expertise accumulates in universities, then leaves with graduates. Money fuels consumption and imports instead of compounding productive capacity.</p><p>Academic programs often prepare students for economies abroad. Families fund departure, and young people inherit a narrow idea of success. Meanwhile, local productive enterprises face high costs, shortages of skilled talent, and inadequate technical and R&D infrastructure.</p><p>Before capital or labor, production is a society’s ability to organize its resources, accumulate expertise, and build institutions that can confront and reshape reality.</p></div></div></section><section class="lab-section lab-tone" id="building">${sectionHead("02 / WHAT WE’RE BUILDING", "AN INSTITUTION<br><em>THAT CAN ENDURE.</em>", "Chronos is part of a broader initiative to establish and strengthen productive enterprises in Lebanon. Long-term commitment by the people building it allows knowledge to compound and work to continue.")}${pillars()}</section><section class="lab-section lab-editorial" id="expertise">${label("03 / BUILDING EXPERTISE")}<div class="lab-editorial-grid"><h2 data-reveal>WHAT KIND<br>OF ECONOMY<br><em>DO WE WANT?</em></h2><div><p class="lab-lead">A curriculum is never merely a collection of technical facts.</p><p>Chronos develops expertise rooted in the realities of Lebanon: existing pockets of know-how, factors of production, viable export opportunities, and the needs of tomorrow’s productive enterprises.</p><p>Where knowledge exists, structured hands-on programs deepen it. Where vital expertise is missing, the lab works to develop it so it can later be taught.</p>${link("The five programs", "programs")}</div></div></section><section class="lab-section lab-tone lab-editorial" id="products">${label("04 / DEVELOPING PRODUCTS")}<div class="lab-editorial-grid"><h2 data-reveal>DESIGN FOR<br><em>THE REAL WORLD.</em></h2><div><p class="lab-lead">Technical development and economic feasibility begin together.</p><p>University projects are developed with energy costs, production costs, materials, local industrial capacity, and accessible markets in mind from day one.</p><p>Mentorship and equipment are only part of the infrastructure. Feasibility and market studies, support for company formation, and connections to markets and investors help guide the transition from prototype to product. Continued applied research reduces R&D costs for productive enterprises.</p>${link("Project incubation", "programs/03")}</div></div></section><section class="lab-section lab-difference" id="difference">${sectionHead("05 / WHAT MAKES CHRONOS DIFFERENT", "EXPERTISE TIED<br><em>TO REAL POSSIBILITIES.</em>")}<p class="lab-lead" data-reveal>The lab is not simply a technical space or training center. It connects the development of expertise to the country’s real needs and what is practically achievable.</p><div class="lab-three-notes"><p>Work from existing resources and real constraints.</p><p>Develop products that can be manufactured locally.</p><p>Build productive capacity that lasts beyond a single project.</p></div></section><section class="lab-section lab-tone" id="people">${sectionHead("06 / OUR PEOPLE", "DIFFERENT DISCIPLINES.<br><em>A SHARED COMMITMENT.</em>", "The founding team brings engineering and software work into one institution. Portraits and verified LinkedIn links will be added when supplied.")}<div class="lab-people">${people
@@ -135,4 +137,15 @@ export const contactPage = () =>
   wrap(
     "contact",
     `${head("CONTACT", "START WITH<br><em>A CONVERSATION.</em>", "A program, a project, a technical question, or a collaboration. Tell the team what you have in mind.")}<section class="lab-section lab-contact-grid"><div>${label("CHRONOS LAB / LEBANON")}<h2>THE NEXT<br><em>CONNECTION.</em></h2><p>Official address, public email, telephone, and social links are pending confirmation.</p><p class="lab-note">This prototype composes an inquiry you can copy. It does not send messages or confirm bookings. No contact details have been invented.</p></div><form id="contact-form" class="lab-form"><div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required placeholder="Full name"></div><div><label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="lab-full"><label for="topic">What would you like to discuss?</label><select id="topic" name="topic"><option>General inquiry</option><option>Academic programs</option><option>Project incubation</option><option>Using the lab / reservation</option><option>Business / technical services</option></select></div><div class="lab-full"><label for="message">Your message</label><textarea id="message" name="message" rows="5" required placeholder="Describe your question, project, or technical need."></textarea></div><div class="lab-full"><button class="lab-link lab-link-primary" type="submit">Copy inquiry <span>↗</span></button><p class="lab-note">Copies to your clipboard. Nothing is sent.</p></div></form></section>`,
+  );
+
+export const notFoundPage = () =>
+  wrap(
+    "not-found",
+    head(
+      "404",
+      "PAGE NOT<br><em>FOUND.</em>",
+      "The page you asked for doesn’t exist, or it has moved.",
+      link("Back to the home page", "home", true),
+    ),
   );

@@ -58,7 +58,7 @@ switched on yet). The planned move to Astro and Cloudflare is in
 ### Structure
 
 ```
-src/               the site: pages/, scripts/, three/, data/, styles/, assets/
+src/               the site: pages/, layouts/, components/, scripts/, three/, data/, styles/, assets/
 public/            files served as they are
 chronos-website/   the old docs, until phase 5c
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
@@ -72,7 +72,10 @@ docs/              the refactor plan and decisions (docs/adr/)
 - **Don't change how the site looks.** `npm run test:visual` compares every
   page with the approved UI (the `ui-baseline` tag) and must pass. Only an
   owner-approved UI change moves the tag; say so in the pull request.
-- New pages go in `tests/site.js`, so every test covers them.
+- Every page is listed once, in `src/data/routes.js`. The navigation, the
+  old `#` redirects and every test read it from there.
+- `src/layouts/BaseLayout.astro` keeps the original markup and whitespace
+  (Prettier skips it). Edit it by hand and run the visual tests.
 - Facts (programs, people, equipment) live in `src/data/site-content.js`.
   Don't invent contact details, dates or results.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs

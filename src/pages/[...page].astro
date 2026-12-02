@@ -1,0 +1,43 @@
+---
+// One HTML page per route in src/data/routes.js. The content comes from the
+// same templates the single-page app used, rendered at build time, so each
+// page is real HTML that works without JavaScript.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ROUTES } from "../data/routes.js";
+import * as lab from "../components/lab/templates.js";
+import { roverPage } from "../components/rover/rover-page.js";
+
+export function getStaticPaths() {
+  return ROUTES.map((route) => ({
+    params: { page: route.path.slice(1, -1) || undefined },
+    props: { route },
+  }));
+}
+
+const { route } = Astro.props;
+const content = new Map(
+  Object.entries({
+    home: lab.home,
+    programs: lab.programsPage,
+    projects: () => lab.projectsPage(false),
+    "sign-language": () => lab.projectsPage(true),
+    space: lab.spacePage,
+    services: lab.servicesPage,
+    about: lab.aboutPage,
+    contact: lab.contactPage,
+  }),
+);
+const html = route.rover
+  ? roverPage()
+  : route.program
+    ? lab.programDetail(route.program)
+    : content.get(route.name)?.();
+---
+
+<BaseLayout
+  nav={route.nav}
+  rover={route.rover}
+  redirectHashes={route.name === "home"}
+>
+  <Fragment set:html={html} />
+</BaseLayout>

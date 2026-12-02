@@ -1,0 +1,53 @@
+// Real pages: old `#` links redirect, unknown addresses get the 404 page, and
+// every page is readable without JavaScript.
+import { programs } from "../../src/data/site-content.js";
+import { ROUTES } from "../site.js";
+import { expect, newContext, test } from "./helpers.js";
+
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+
+test("old # addresses redirect to the new pages", async ({ page }) => {
+  for (const route of ROUTES) {
+    await page.goto("about:blank");
+    await page.goto(`/#${route.hash}`);
+    await expect(page, `#${route.hash}`).toHaveURL(
+      new RegExp(`^http://127\\.0\\.0\\.1:\\d+${escape(route.path)}$`),
+    );
+  }
+});
+
+test("an old # link followed on the home page redirects too", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => (location.hash = "programs/01"));
+  await expect(page).toHaveURL(/\/programs\/pre-university\/$/);
+});
+
+test("an unknown address shows the 404 page", async ({ page, errors }) => {
+  const response = await page.goto("/no-such-page/");
+  expect(response.status()).toBe(404);
+  // The browser logs the 404 itself; that one is expected.
+  errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("404")));
+  await expect(page.locator("h1")).toHaveText(/NOT\s*FOUND/);
+  await expect(page.locator(".footer")).toBeVisible();
+});
+
+test("every page is readable without JavaScript", async ({ browser }) => {
+  const context = await newContext(browser, { javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const route of ROUTES) {
+    await page.goto(route.path);
+    const text = await page.locator("#app").innerText();
+    expect(text.length, route.path).toBeGreaterThan(300);
+    await expect(page.locator("h1").first(), route.path).toBeVisible();
+    const program = programs.find((p) => p.n === route.program);
+    if (program) {
+      expect(text, route.path).toContain(program.aud);
+      expect(text.toLowerCase(), route.path).toContain(
+        program.title.toLowerCase().replace(" program", ""),
+      );
+    }
+  }
+  await context.close();
+});
