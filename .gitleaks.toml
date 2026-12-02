@@ -1,0 +1,13 @@
+# Secret-scanning rules for this repo, used by the secret-scan workflow and
+# by the Chronos git hooks. Starts from gitleaks' built-in rules.
+# Docs: https://github.com/gitleaks/gitleaks#configuration
+
+[extend]
+useDefault = true
+
+# To ignore a false positive, add its Fingerprint (shown in the scan output)
+# as a line in .gitleaksignore. To skip whole paths, add an allowlist, e.g.:
+#
+# [[allowlists]]
+# description = "Test fixtures with fake keys"
+# paths = ['''^tests/fixtures/''']
