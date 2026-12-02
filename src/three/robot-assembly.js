@@ -18,7 +18,7 @@ export function setupAssemblyRenderer(viewer) {
   viewer.renderer.toneMapping = THREE.ACESFilmicToneMapping;
   viewer.renderer.toneMappingExposure = 1.08;
   viewer.renderer.shadowMap.enabled = true;
-  viewer.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  viewer.renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = viewer.renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute(

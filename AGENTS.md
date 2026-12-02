@@ -38,7 +38,7 @@ The essentials:
 **What it is:** the Chronos website: a static engineering-laboratory site with
 real three.js exhibits and a scroll-controlled 3D rover.
 
-**Stack:** Astro 7 (static output), plain JavaScript, three.js 0.170.0 from
+**Stack:** Astro 7 (static output), plain JavaScript, three.js 0.187.0 from
 npm, Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
 switched on yet). The planned move to Astro and Cloudflare is in
 [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
@@ -88,7 +88,10 @@ docs/              architecture, the refactor plan, official content, decisions 
   Don't invent contact details, dates or results.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.
-- Keep three.js at 0.170.0 until the planned upgrade (phase 10).
+- three.js is pinned to an exact version. Upgrade it in its own pull request:
+  check the three.js migration guide for every release in between, keep the
+  exhibits and the rover looking the same (set changed defaults back in code),
+  and report how much each 3D canvas differs in `npm run test:visual`.
 - Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
   Blender export in `rover-blender/` and run `npm run model:optimize`.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no

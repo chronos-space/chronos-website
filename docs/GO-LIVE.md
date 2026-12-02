@@ -3,6 +3,51 @@
 What an admin does, once, to turn on previews and production deploys. Until
 then, both workflows skip themselves and cost nothing.
 
+## 0. Merging the refactor
+
+The refactor is a stack of branches, each built on the one before. Merge them
+into `main` in this order, one pull request each:
+
+| Branch                        | What it does                                                     |
+| ----------------------------- | ---------------------------------------------------------------- |
+| `docs/refactor-plan`          | The plan (`docs/REFACTOR-PLAN.md`)                               |
+| `refactor/00-guardrails`      | Org guardrail workflows, `AGENTS.md`, `CLAUDE.md`                |
+| `refactor/01-format`          | Prettier formatting only                                         |
+| `refactor/02-tooling`         | `package.json`, ESLint, Stylelint, `npm run check`               |
+| `refactor/03-tests-ci`        | Browser, visual, link and Lighthouse tests; `ci.yml`             |
+| `refactor/04-previews`        | Cloudflare config, `preview.yml`, `deploy.yml` (both off)        |
+| `refactor/05a-astro-scaffold` | Astro builds the site, unchanged                                 |
+| `refactor/05b-real-routes`    | One URL and real HTML per page; old `#` links redirect; 404 page |
+| `refactor/05c-cleanup`        | Removes `chronos-website/`; docs                                 |
+| `refactor/06-seo`             | Titles, descriptions, canonical URLs, previews, JSON-LD, sitemap |
+| `refactor/07-geo`             | `llms.txt`, AI crawler policy                                    |
+| `refactor/08-performance`     | Self-hosted fonts, compressed rover, lazy 3D, headers, budgets   |
+| `refactor/09-accessibility`   | Invisible accessibility fixes, axe check                         |
+| `refactor/10-three-upgrade`   | three.js 0.170 to 0.187                                          |
+| `refactor/extra-logo-webp`    | Optional: lighter logo, needs approval (decision 4 below)        |
+
+How:
+
+1. **First get the team's unpushed work onto `main`.** Then rebase the stack
+   onto it: `git switch refactor/10-three-upgrade && git rebase --update-refs
+origin/main` rebases every branch at once. Formatting (phase 1) conflicts
+   are mechanical: take the team's version and run
+   `npx prettier@3.10.1 --write .` again. Changes the team made to
+   `chronos-website/*.js` after the moves need copying into `src/` by hand
+   (phases 5a and 5b say where each file went).
+2. **Open the first pull request** (`docs/refactor-plan` into `main`), and each
+   next one with the previous branch as its base. With "Automatically delete
+   head branches" on, GitHub moves the next pull request to `main` when its
+   base is merged.
+3. **Approve workflow changes before merging** (phases 0, 3 and 4): main-guard
+   can't undo pushes that touch `.github/workflows/`.
+4. **Check CI before approving.** It runs `npm run check` (about 6 minutes on
+   this private repo's free Actions minutes; docs-only changes skip it).
+5. Repo settings that go with phase 0 (not in any branch): the org labels
+   (`scripts/sync-labels.sh chronos-website` in `chronos-space/.github`),
+   `MAIN_GUARD_MODE=report` for the first week, `MAIN_GUARD_APPROVERS`, and
+   "Automatically delete head branches".
+
 ## 1. Cloudflare
 
 1. Create (or pick) the Cloudflare account that will own the site. Decide who
