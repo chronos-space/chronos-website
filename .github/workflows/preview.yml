@@ -1,0 +1,67 @@
+# A preview of each pull request on Cloudflare, linked in a comment.
+#
+# Off until an admin sets up Cloudflare (see docs/GO-LIVE.md):
+#   - repo secrets CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" only) and
+#     CLOUDFLARE_ACCOUNT_ID;
+#   - repo variable CLOUDFLARE_PREVIEWS = on.
+# Pull requests from forks never get previews: they can't see the secrets.
+# Previews are built with SITE_ENV=preview, so search engines skip them.
+name: preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths-ignore: ["**/*.md", "docs/**", "rover-blender/**"]
+
+permissions:
+  contents: read
+  pull-requests: write # the comment with the link
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: vars.CLOUDFLARE_PREVIEWS == 'on' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+        env:
+          SITE_ENV: preview
+      - name: Upload the preview
+        id: upload
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ALIAS: pr-${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          npx wrangler versions upload --preview-alias "$ALIAS" --message "Preview of $SHA" | tee upload.log
+          url=$(grep -oE "https://$ALIAS-[^ ]+\.workers\.dev" upload.log | head -n1)
+          [ -n "$url" ] || { echo "::error::No preview URL in Wrangler's output."; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Link it in the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.upload.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker="<!-- chronos:preview -->"
+          body="$marker
+          **Preview:** $URL (commit ${SHA:0:7}). Check it on a phone too before approving."
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
+          fi
