@@ -1,4 +1,4 @@
-import { programs, people, equipment } from "./site-content.js";
+import { programs, people, equipment } from "../data/site-content.js";
 const label = (text) => `<div class="lab-label">${text}</div>`;
 const link = (text, to, primary = false) =>
   `<a class="lab-link${primary ? " lab-link-primary" : ""}" href="#${to}">${text}<span aria-hidden="true">↗</span></a>`;

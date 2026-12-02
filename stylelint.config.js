@@ -6,7 +6,7 @@ export default {
     ".claude/worktrees/**",
     "test-results/**",
     "playwright-report/**",
-    "chronos-website/assets/vendor/**",
+
     "node_modules/**",
     "dist/**",
   ],

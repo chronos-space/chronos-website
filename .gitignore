@@ -28,6 +28,7 @@ Desktop.ini
 # Build output
 /dist/
 /.wrangler/
+/.astro/
 
 # Claude Code worktrees (agents working in parallel)
 /.claude/worktrees/

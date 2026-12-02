@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three/three.module.min.js";
+import * as THREE from "three";
 
 // All exhibits are modeled from real mesh geometry and rendered live in WebGL.
 export class Scene3D {

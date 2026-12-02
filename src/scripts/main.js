@@ -1,5 +1,8 @@
-import { Scene3D } from "./scenes.js";
-import { ChronosRoverExperience, roverPage } from "./rover-experience.js";
+import { Scene3D } from "../three/scenes.js";
+import {
+  ChronosRoverExperience,
+  roverPage,
+} from "../three/rover-experience.js";
 import * as pages from "./site-pages.js";
 import { initSiteInteractions } from "./site-interactions.js";
 

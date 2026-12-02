@@ -1,10 +1,10 @@
-import * as THREE from "./assets/vendor/three/three.module.min.js";
-import { GLTFLoader } from "./assets/vendor/three/GLTFLoader.js";
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { smoother, clamp01 } from "./rover-story-math.js";
 import { prepareCameraHull } from "./rover-camera.js";
 
 export const CHRONOS_ROVER_URL = new URL(
-  "./assets/models/chronos/chronos_rover.glb",
+  "../assets/models/chronos/chronos_rover.glb",
   import.meta.url,
 );
 const v = (a) => new THREE.Vector3(...a);

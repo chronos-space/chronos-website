@@ -2,6 +2,7 @@
 // globals for tests, scripts and config files.
 import js from "@eslint/js";
 import globals from "globals";
+import astro from "eslint-plugin-astro";
 
 export default [
   {
@@ -11,13 +12,14 @@ export default [
       "test-results/",
       "playwright-report/",
       ".lighthouseci/",
-      "chronos-website/assets/vendor/",
+
       "node_modules/",
       "dist/",
       ".astro/",
     ],
   },
   js.configs.recommended,
+  ...astro.configs.recommended,
   {
     files: ["**/*.js", "**/*.mjs"],
     languageOptions: { globals: globals.browser },

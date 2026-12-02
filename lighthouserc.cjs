@@ -3,7 +3,7 @@
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: "node scripts/serve.mjs chronos-website --port 4175",
+      startServerCommand: "node scripts/serve.mjs dist --port 4175",
       startServerReadyPattern: "Serving",
       url: [
         "http://127.0.0.1:4175/",

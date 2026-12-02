@@ -4,7 +4,7 @@ import {
   storyState,
   captionOpacity,
   STORY_KEYS,
-} from "../../chronos-website/rover-story-math.js";
+} from "../../src/three/rover-story-math.js";
 
 test("the story opens complete, fully explodes, and returns to the original assembly", () => {
   assert.equal(storyState(0).assembly, 1);
