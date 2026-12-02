@@ -197,6 +197,12 @@ or block all); it allows all until the owners decide.
   approved pull requests; the org's guardrails undo anything else.
 - Still working on it? Open it as a draft: CI waits until you mark it ready
   for review. Your pushes are checked on your laptop either way.
+- **CodeRabbit** (an AI reviewer) comments on every pull request into `main`
+  or `development` once it's ready for review: a summary, then line comments.
+  Treat it as a helpful extra reviewer: fix what's right, reply to what isn't.
+  Approval still comes from the repo's admins. Ask it things in a comment,
+  for example `@coderabbitai review` or `@coderabbitai summary`. Its settings
+  are in `.coderabbit.yaml`.
 - Dependabot opens update pull requests on Mondays
   (`.github/dependabot.yml`): one for all minor and patch updates, one per
   major update. three.js and Playwright are upgraded by hand (`AGENTS.md`).

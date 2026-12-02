@@ -74,6 +74,12 @@ If a step fails, stop and tell the human what happened; don't work around it.
    points at `chronos-guardrails`. If not, ask the human to run the
    one-line setup (https://github.com/chronos-space/.github#for-everyone-one-time-setup).
 
+### Reviews
+
+- CodeRabbit, an AI reviewer, comments on ready pull requests
+  (`.coderabbit.yaml`). Address its comments: fix what's right, and reply
+  with the reason when you disagree. It never counts as an approval.
+
 ### Installs, the lockfile and the git hooks
 
 - Use `npm ci` for everyday installs. Use `npm install <package>` only to add,

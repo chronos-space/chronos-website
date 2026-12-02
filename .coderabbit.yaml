@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit: an AI reviewer that comments on every pull request. It's an
+# extra pair of eyes, not a gatekeeper: approvals still come from the repo's
+# admins (the `approval` check and the "Protect main" ruleset ignore bots).
+# Talk to it in a pull request comment, e.g. `@coderabbitai review`.
+# Settings: https://docs.coderabbit.ai/reference/configuration
+
+language: en-US
+tone_instructions: >-
+  Be brief and concrete. Point out real bugs, security problems, broken
+  accessibility and changes to how the site looks; skip style nitpicks that
+  Prettier, ESLint and Stylelint already enforce.
+
+reviews:
+  # Fewer, more important comments.
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  poem: false
+
+  auto_review:
+    enabled: true
+    # Like CI: wait until a pull request is ready for review.
+    drafts: false
+    # The default branch (main) is always reviewed; also review pull requests
+    # into development, where work collects before it goes to main.
+    base_branches:
+      - development
+
+  # Generated or binary files: nothing useful to review.
+  path_filters:
+    - "!package-lock.json"
+    - "!dist/**"
+    - "!.astro/**"
+    - "!**/*.glb"
+    - "!**/*.blend"
+    - "!**/*.woff2"
+    - "!src/assets/**/*.png"
+    - "!src/assets/**/*.webp"
+    - "!public/og/**"
+
+  path_instructions:
+    - path: "src/**/*.astro"
+      instructions: >-
+        Astro components and pages. Markup belongs in components with props
+        and slots, not HTML strings or set:html (JSON-LD excepted). No inline
+        styles or <style> tags: the Content-Security-Policy blocks them.
+        Interactive components start their logic from src/scripts/.
+    - path: "src/styles/**"
+      instructions: >-
+        Global stylesheets. Any change here changes how the site looks: flag it
+        unless the pull request says the owners approved a UI change.
+    - path: "src/data/**"
+      instructions: >-
+        Official facts about Chronos. Flag invented contact details, dates,
+        prices or results, and structured data that states anything the pages
+        don't show.
+    - path: "src/three/**"
+      instructions: >-
+        three.js exhibits and the scroll-driven rover. Keep the GLB's node
+        names and extras, dispose of renderers, and respect reduced motion.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Actions must be pinned to full commit SHAs (org policy). Don't edit the
+        org guard workflows (main-guard, pr-approval, secret-scan, dco,
+        scorecard); they're managed by chronos-space/.github.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    # AGENTS.md (this repo's rules) is read by default; add the org's rules.
+    filePatterns:
+      - "**/AGENTS.md"
+      - ".github:guardrails/agent/RULES.md"
+
+chat:
+  auto_reply: true
