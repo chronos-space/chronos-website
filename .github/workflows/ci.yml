@@ -1,8 +1,7 @@
 # Runs `npm run check:ci` (format, lint, unit, links, budgets, browser and
 # Lighthouse checks) once per ready pull request. The visual test (pixel
-# comparison with the approved UI) is left to laptops: it takes most of the
-# run time here, and the pre-push hook already runs it when a push changes
-# what the site renders.
+# comparison with the approved UI) is slow, so it runs only by hand:
+# `npm run test:visual`.
 #
 # The same checks run on each laptop before every push (the pre-push hook in
 # scripts/git-hooks/), so that is where mistakes get caught. CI is the shared

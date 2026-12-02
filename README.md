@@ -40,7 +40,9 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   2 minutes). When the pushed commits change what the site renders
   (`src/`, `public/`, `astro.config.mjs`, `package.json`, `package-lock.json`,
   or the visual and Lighthouse tests and their scripts), it also runs
-  `npm run test:visual` and `npm run lhci` (about 5 minutes in all).
+  `npm run lhci` (about 2 minutes in all). The visual test isn't run
+  automatically: run `npm run test:visual` yourself before a change that
+  could alter how pages look.
 - **A pull request that is ready for review:** CI
   (`.github/workflows/ci.yml`) runs `npm run check:ci` (everything except
   the visual test) when it is opened,

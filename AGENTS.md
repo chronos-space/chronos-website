@@ -86,8 +86,8 @@ If a step fails, stop and tell the human what happened; don't work around it.
   main's version, run `npm install`, and commit the result:
   `git checkout origin/main -- package-lock.json && npm install`.
 - The git hooks run by themselves: `pre-commit` checks the staged files
-  (seconds), `pre-push` runs `npm run check:fast`, plus `npm run test:visual`
-  and `npm run lhci` when the push changes what the site renders. When one
+  (seconds), `pre-push` runs `npm run check:fast`, plus `npm run lhci` when
+  the push changes what the site renders. When one
   fails, fix what it reports and try again; never skip them.
 - The hooks live in `scripts/git-hooks/` (POSIX `sh`: they must run in Git
   Bash on Windows, macOS and Linux). `npm ci` links them in through
@@ -95,9 +95,8 @@ If a step fails, stop and tell the human what happened; don't work around it.
   hooks hand over. **Never set `core.hooksPath`** (no husky or similar): a
   repo-level `core.hooksPath` overrides the org's global one and silently
   switches the guardrails off.
-- CI runs `npm run check:ci` (everything except the visual test, which runs
-  on your laptop in the pre-push hook) on pull requests that are ready for
-  review, not on
+- CI runs `npm run check:ci` (everything except the visual test) on pull
+  requests that are ready for review, not on
   drafts. Its minutes are shared and limited: push work in progress to a
   draft pull request.
 - Two checkouts running checks at once need different ports: `SITE_PORT`,
@@ -117,7 +116,9 @@ docs/              architecture, the refactor plan, official content, decisions 
 ### Conventions
 
 - **Don't change how the site looks.** `npm run test:visual` compares every
-  page with the approved UI (the `ui-baseline` tag) and must pass. Only an
+  page with the approved UI (the `ui-baseline` tag). It's slow, so no hook or
+  CI runs it: run it yourself before pushing a change to markup, styles or
+  3D code, and it must pass. Only an
   owner-approved UI change moves the tag; say so in the pull request.
 - **Keep it accessible.** `tests/e2e/a11y.spec.js` (part of
   `npm run test:e2e`) runs axe with the WCAG 2.2 A and AA rules on every page
