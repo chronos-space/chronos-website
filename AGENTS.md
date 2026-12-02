@@ -38,25 +38,29 @@ The essentials:
 **What it is:** the Chronos website: a static engineering-laboratory site with
 real three.js exhibits and a scroll-controlled 3D rover.
 
-**Stack:** buildless HTML, CSS and native ES modules; three.js 0.170.0
-vendored under `chronos-website/assets/vendor/three/`. No hosting is set up
-yet. The planned move to Astro and Cloudflare is in
+**Stack:** Astro 7 (static output), plain JavaScript, three.js 0.170.0 from
+npm, Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
+switched on yet). The planned move to Astro and Cloudflare is in
 [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 
 ### Commands
 
-| What                                           | Command                                                                                     |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Install                                        | `npm ci` (Node from `.nvmrc`)                                                               |
-| Run locally                                    | `python3 -m http.server 8000 --directory chronos-website`, then open http://localhost:8000/ |
-| Format and lint                                | `npm run format`, `npm run lint`                                                            |
-| Test                                           | `npm run test:unit`                                                                         |
-| **Everything CI runs (run before every push)** | `npm run check`                                                                             |
+| What                                           | Command                                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------- |
+| Install                                        | `npm ci` (Node from `.nvmrc`), then `npx playwright install chromium` once |
+| Run locally                                    | `npm run dev` (http://localhost:4321/)                                     |
+| The built site                                 | `npm run build && npm run serve` (http://127.0.0.1:4173/)                  |
+| Format and lint                                | `npm run format`, `npm run lint`                                           |
+| Test                                           | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`             |
+| Quick loop                                     | `npm run check:fast`                                                       |
+| **Everything CI runs (run before every push)** | `npm run check`                                                            |
 
 ### Structure
 
 ```
-chronos-website/   the deployable site: index.html, page templates, styles, 3D code, assets
+src/               the site: pages/, scripts/, three/, data/, styles/, assets/
+public/            files served as they are
+chronos-website/   the old docs, until phase 5c
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
@@ -69,7 +73,7 @@ docs/              the refactor plan and decisions (docs/adr/)
   page with the approved UI (the `ui-baseline` tag) and must pass. Only an
   owner-approved UI change moves the tag; say so in the pull request.
 - New pages go in `tests/site.js`, so every test covers them.
-- Facts (programs, people, equipment) live in `chronos-website/site-content.js`.
+- Facts (programs, people, equipment) live in `src/data/site-content.js`.
   Don't invent contact details, dates or results.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.

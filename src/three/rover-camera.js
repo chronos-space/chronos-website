@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three/three.module.min.js";
+import * as THREE from "three";
 
 // Fit the authored component geometry, not the empty corners of one scene AABB.
 // Points are cached in assembly-local space; only 19 parent matrices animate.

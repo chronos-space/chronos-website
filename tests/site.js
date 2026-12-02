@@ -3,7 +3,7 @@
 // the site moves from hash routes (#programs/01) to real pages.
 
 /** Folder that holds the site, ready to serve. */
-export const SITE_DIR = "chronos-website";
+export const SITE_DIR = "dist";
 
 /** "hash" (`/#programs`) or "path" (`/programs/`). */
 export const ROUTING = "hash";

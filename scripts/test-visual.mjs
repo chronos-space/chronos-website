@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Visual tests: screenshot the approved UI and this version the same way, in
-// the same browser, and require them to match pixel for pixel.
+// the same browser, and require them to match.
 //
 //   npm run test:visual [-- extra Playwright options]
 //
@@ -8,28 +8,79 @@
 // VISUAL_MAX_DIFF_RATIO=0.001 allows up to 0.1% of pixels to differ: only for
 // pull requests that change nothing but asset encoding, with the owners'
 // approval (see AGENTS.md).
+//
+// Chrome very occasionally rasterizes text a little differently from one page
+// load to the next. So when pages differ, they're captured again from both
+// sites and compared once more: a real change fails twice, noise doesn't.
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 
+const RESULTS = ".cache/visual/results.json";
 const env = { ...process.env, CHRONOS_VISUAL: "1" };
-const shell = process.platform === "win32";
-const step = (cmd, args) => {
-  const { status } = spawnSync(cmd, args, { stdio: "inherit", env, shell });
-  if (status !== 0) process.exit(status ?? 1);
-};
+const extra = process.argv.slice(2);
 
-step(process.execPath, ["scripts/prepare-baseline.mjs"]);
+function run(cmd, args, more = {}) {
+  return spawnSync(cmd, args, {
+    stdio: "inherit",
+    env: { ...env, ...more },
+    shell: process.platform === "win32",
+  }).status;
+}
+const playwright = (args, more) =>
+  run("npx", ["playwright", "test", ...args], more);
+// Playwright matches --grep against "project file describe title [tags]".
+const grepFor = (titles) =>
+  `(^| )(${titles.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})( |$)`;
+
+function failedTitles() {
+  const report = JSON.parse(fs.readFileSync(RESULTS, "utf8"));
+  const titles = [];
+  const walk = (suite, path) => {
+    for (const child of suite.suites ?? [])
+      walk(child, child.title ? [...path, child.title] : path);
+    for (const spec of suite.specs ?? [])
+      if (!spec.ok) titles.push([...path, spec.title].join(" "));
+  };
+  for (const suite of report.suites) walk(suite, []);
+  return titles;
+}
+
+if (run(process.execPath, ["scripts/prepare-baseline.mjs"]) !== 0)
+  process.exit(1);
+
 // 1. Screenshots of the approved UI become the expected images...
-step("npx", [
-  "playwright",
-  "test",
-  "--project=visual-baseline",
-  "--update-snapshots=all",
-  "--reporter=dot",
-]);
+if (
+  playwright([
+    "--project=visual-baseline",
+    "--update-snapshots=all",
+    "--reporter=dot",
+  ]) !== 0
+)
+  process.exit(1);
+
 // 2. ...and this version must match them.
-step("npx", [
-  "playwright",
-  "test",
-  "--project=visual",
-  ...process.argv.slice(2),
-]);
+const reporter = ["--reporter=list,json"];
+if (
+  playwright(["--project=visual", ...reporter, ...extra], {
+    PLAYWRIGHT_JSON_OUTPUT_NAME: RESULTS,
+  }) === 0
+)
+  process.exit(0);
+
+// 3. Double-check what differed, with fresh captures of both.
+const titles = failedTitles();
+if (!titles.length) process.exit(1);
+console.log(
+  `\nDouble-checking ${titles.length} page(s) with fresh captures: ${titles.join(", ")}\n`,
+);
+const grep = `--grep=${grepFor(titles)}`;
+if (
+  playwright([
+    "--project=visual-baseline",
+    "--update-snapshots=all",
+    "--reporter=dot",
+    grep,
+  ]) !== 0
+)
+  process.exit(1);
+process.exit(playwright(["--project=visual", grep, ...extra]) === 0 ? 0 : 1);

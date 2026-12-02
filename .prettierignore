@@ -1,7 +1,6 @@
-# Third-party code, kept exactly as published.
-chronos-website/assets/vendor/
-# Phase 5 replaces the page shell; leave it as it is until then.
-chronos-website/index.html
+# Phase 5b splits this page into components; until then it keeps the exact
+# whitespace of the original index.html.
+src/pages/index.astro
 # Not ours, or not text.
 *.glb
 *.blend
@@ -14,3 +13,4 @@ playwright-report/
 dist/
 .wrangler/
 .claude/worktrees/
+.astro/

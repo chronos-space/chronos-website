@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three/three.module.min.js";
+import * as THREE from "three";
 
 // Studio lighting in metres, sized for the educational rover rather than Mars.
 export function configureRoverEnvironment(viewer) {

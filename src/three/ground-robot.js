@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three/three.module.min.js";
+import * as THREE from "three";
 
 const clamp = THREE.MathUtils.clamp;
 export const easeAssembly = (progress, start, end) => {

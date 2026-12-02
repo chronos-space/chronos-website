@@ -16,11 +16,12 @@ how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 nvm use
 npm ci
 npx playwright install chromium
-npm run serve
+npm run dev
 ```
 
-Open http://127.0.0.1:4173/. The rover experience is
-http://127.0.0.1:4173/#programs/01.
+Open http://localhost:4321/. The rover experience is
+http://localhost:4321/#programs/01. To check the production build instead:
+`npm run build && npm run serve` (http://127.0.0.1:4173/).
 
 ## Commands
 
@@ -55,7 +56,14 @@ then moves the tag: `git tag -f ui-baseline <commit> && git push -f origin ui-ba
 ## Structure
 
 ```
-chronos-website/   the deployable site: index.html, page templates, styles, 3D code, assets
+src/pages/         the pages (Astro)
+src/scripts/       the browser code: routing, menu, interactions
+src/three/         the 3D exhibits and the rover (three.js)
+src/data/          the facts: programs, people, equipment
+src/styles/        the four stylesheets, in this order
+src/assets/        the logo and the rover model (hashed file names when built)
+public/            files served as they are (favicon)
+chronos-website/   the old docs, until phase 5c
 tests/             unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
 scripts/           the static server, link check, visual-test and Lighthouse runners
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
@@ -85,5 +93,4 @@ More detail: [`chronos-website/README.md`](chronos-website/README.md) and
 
 ## Third-party code
 
-three.js 0.170.0 (MIT) is vendored under `chronos-website/assets/vendor/three/`
-with its licence.
+three.js 0.170.0 (MIT) comes from npm and is bundled by Astro.

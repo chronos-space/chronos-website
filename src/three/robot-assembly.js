@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three/three.module.min.js";
+import * as THREE from "three";
 import { GroundRobot, easeAssembly } from "./ground-robot.js";
 
 export const ASSEMBLY_STAGES = [

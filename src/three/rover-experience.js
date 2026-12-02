@@ -1,4 +1,4 @@
-import * as THREE from "./assets/vendor/three/three.module.min.js";
+import * as THREE from "three";
 import { setupAssemblyRenderer } from "./robot-assembly.js";
 import { loadChronosRover } from "./chronos-rover-model.js";
 import { configureRoverEnvironment } from "./rover-environment.js";

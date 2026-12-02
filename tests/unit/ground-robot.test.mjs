@@ -4,7 +4,7 @@ import {
   GroundRobot,
   MOUNTS,
   easeAssembly,
-} from "../../chronos-website/ground-robot.js";
+} from "../../src/three/ground-robot.js";
 
 const snapshot = (model) =>
   model.parts.map((p) => ({
