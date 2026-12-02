@@ -32,7 +32,7 @@ http://localhost:4321/programs/pre-university/. To check the production build in
 | `npm run lint`        | ESLint (JavaScript) and Stylelint (CSS)                                  |
 | `npm run test:unit`   | Unit tests for the rover model and story (`node --test`)                 |
 | `npm run test:links`  | Every local link and asset in the HTML exists                            |
-| `npm run test:e2e`    | Browser tests: every page, menu, filter, form and the rover (Playwright) |
+| `npm run test:e2e`    | Browser tests: every page, menu, form, the rover and accessibility (axe) |
 | `npm run test:visual` | Every page must look exactly like the approved UI (see below)            |
 | `npm run lhci`        | Lighthouse: performance, accessibility, best practices, SEO              |
 | `npm run check:fast`  | Format, lint, unit, links and browser tests: for quick loops             |
@@ -52,6 +52,18 @@ pixels that change from run to run. Differences are in
 
 A pull request that changes the UI on purpose needs the owners' approval, and
 then moves the tag: `git tag -f ui-baseline <commit> && git push -f origin ui-baseline`.
+
+### Accessibility tests
+
+`tests/e2e/a11y.spec.js` runs [axe](https://github.com/dequelabs/axe-core)
+with the WCAG 2.2 A and AA rules on every page and the 404 page, at desktop
+and phone sizes, and on the rover's inspection mode. Any serious or critical
+issue fails it. It also checks the "Skip to content" link. Run it alone with
+`npx playwright test --project=e2e tests/e2e/a11y.spec.js`.
+
+Issues that can only be fixed by changing how the site looks (for now, some
+small red text that is below the 4.5:1 contrast ratio) are listed in its
+`KNOWN` list, with the elements and the reason, until the owners decide.
 
 ## Structure
 

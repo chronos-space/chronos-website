@@ -71,6 +71,13 @@ docs/              architecture, the refactor plan, official content, decisions 
 - **Don't change how the site looks.** `npm run test:visual` compares every
   page with the approved UI (the `ui-baseline` tag) and must pass. Only an
   owner-approved UI change moves the tag; say so in the pull request.
+- **Keep it accessible.** `tests/e2e/a11y.spec.js` (part of
+  `npm run test:e2e`) runs axe with the WCAG 2.2 A and AA rules on every page
+  and the 404 page, at desktop and phone sizes, and fails on any serious or
+  critical issue. Fix the markup (ARIA, labels, `lang`) rather than skipping a
+  rule. Only an issue that needs a visible change goes in its `KNOWN` list,
+  with the elements and the reason, for the owners to decide. The "Skip to
+  content" link stays the first focusable element on every page.
 - Every page is listed once, in `src/data/routes.js`. The navigation, the
   old `#` redirects and every test read it from there.
 - `src/layouts/BaseLayout.astro` keeps the original markup and whitespace
