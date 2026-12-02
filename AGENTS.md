@@ -57,6 +57,23 @@ switched on yet). The planned move to Astro and Cloudflare is in
 | Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                          |
 | **Everything CI runs**     | `npm run check` (the `pre-push` hook adds the visual and Lighthouse checks when they apply) |
 
+### First-time setup (agents: do this before any work)
+
+On a new machine or a fresh clone, do these in order and confirm each one.
+If a step fails, stop and tell the human what happened; don't work around it.
+
+1. `node -v` prints the version in `.nvmrc`. If not: `nvm install && nvm use`
+   (on Windows, `nvm-windows` or `fnm` read `.nvmrc` too).
+2. `npm ci`. It also installs the git hooks: check that
+   `.git/hooks/pre-commit` and `.git/hooks/pre-push` exist and mention
+   `scripts/git-hooks`. If npm says EBADENGINE, go back to step 1.
+3. `npx playwright install chromium` (the browser tests need it once).
+4. `npm run check:fast` passes **before you change anything**. If it fails
+   on an untouched checkout, report it instead of fixing unrelated code.
+5. The org guardrails are installed: `git config --global core.hooksPath`
+   points at `chronos-guardrails`. If not, ask the human to run the
+   one-line setup (https://github.com/chronos-space/.github#for-everyone-one-time-setup).
+
 ### Installs, the lockfile and the git hooks
 
 - Use `npm ci` for everyday installs. Use `npm install <package>` only to add,
