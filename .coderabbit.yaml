@@ -25,6 +25,8 @@ reviews:
     enabled: true
     # Like CI: wait until a pull request is ready for review.
     drafts: false
+    # Review every push: by default it pauses after 5 reviewed commits.
+    auto_pause_after_reviewed_commits: 0
     # The default branch (main) is always reviewed; also review pull requests
     # into development, where work collects before it goes to main.
     base_branches:
