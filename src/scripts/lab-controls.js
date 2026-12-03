@@ -66,6 +66,11 @@ export function startChapterNav() {
       event.preventDefault();
       const target = document.getElementById(link.dataset.jump);
       if (!target) return;
+      // Move keyboard focus to the chapter too, as a normal # link would, so
+      // the next Tab continues from there.
+      if (!target.hasAttribute("tabindex"))
+        target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
       const header =
         document.querySelector(".header")?.getBoundingClientRect().height || 72;
       window.scrollTo({
@@ -89,4 +94,5 @@ export function startContactForm() {
       toast("Clipboard unavailable. Please copy your inquiry manually.");
     }
   });
+  form.querySelector('button[type="submit"]').disabled = false;
 }

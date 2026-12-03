@@ -4,10 +4,11 @@
 import { spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
 
-const env = {
-  ...process.env,
-  CHROME_PATH: process.env.CHROME_PATH || chromium.executablePath(),
-};
+// PLAYWRIGHT_CHANNEL=chrome (tests with the installed Chrome, no downloaded
+// Chromium): let Lighthouse find the installed Chrome too.
+const env = { ...process.env };
+if (!env.CHROME_PATH && !env.PLAYWRIGHT_CHANNEL)
+  env.CHROME_PATH = chromium.executablePath();
 const { status } = spawnSync("npx", ["lhci", "autorun"], {
   stdio: "inherit",
   env,

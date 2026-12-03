@@ -600,6 +600,32 @@
   visibility: visible !important;
 }
 
+/* Without JavaScript the story never starts: lay it out like the fallback
+   above, so the first chapter and the transcript can be read. */
+@media (scripting: none) {
+  .rover-narrative {
+    height: auto !important;
+  }
+
+  .rover-narrative .rover-world {
+    position: relative;
+    top: auto;
+  }
+
+  .rover-narrative .story-transcript {
+    display: block;
+  }
+
+  .rover-narrative .story-caption-0 {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .rover-narrative .story-loading {
+    display: none;
+  }
+}
+
 .story-after {
   padding: 100px 5.5vw;
   background: #08151e;

@@ -57,11 +57,14 @@ export class Scene3D {
     this.bindInput();
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(element);
+    // Pause while off screen. Without IntersectionObserver, keep running.
     this.onScreen = true;
-    this.visibilityObserver = new IntersectionObserver((entries) => {
-      this.onScreen = entries[0].isIntersecting;
-    });
-    this.visibilityObserver.observe(element);
+    if ("IntersectionObserver" in window) {
+      this.visibilityObserver = new IntersectionObserver((entries) => {
+        this.onScreen = entries[0].isIntersecting;
+      });
+      this.visibilityObserver.observe(element);
+    }
     this.reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     this.timer = new THREE.Timer();
     this.resize();
@@ -699,7 +702,7 @@ export class Scene3D {
     this.alive = false;
     cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
-    this.visibilityObserver.disconnect();
+    this.visibilityObserver?.disconnect();
     const canvas = this.renderer.domElement;
     for (const [name, fn] of [
       ["pointerdown", this.down],

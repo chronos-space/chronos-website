@@ -153,7 +153,9 @@ for (const [size, viewport] of Object.entries(SIZES))
     await page.setViewportSize(viewport);
     await page.goto(urlFor("program-01"));
     await roverReady(page);
-    await roverScroll(page, 0.95);
+    // settle() scrolls back to the top, so it comes first.
     await settle(page);
+    await roverScroll(page, 0.95);
+    await expect(page.locator(".story-inspection")).toBeVisible();
     expect(await seriousViolations(page), `rover at ${size}`).toEqual([]);
   });

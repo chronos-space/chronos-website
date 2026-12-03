@@ -55,7 +55,7 @@ switched on yet). The planned move to Astro and Cloudflare is in
 | Format and lint            | `npm run format`, `npm run lint`                                                    |
 | Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`      |
 | Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                  |
-| **What CI runs**           | `npm run check:ci`; everything, with the visual test: `npm run check`               |
+| **What CI runs**           | `npm run check:ci` (the same as `npm run check`); the visual test only by hand      |
 
 ### First-time setup (agents: do this before any work)
 

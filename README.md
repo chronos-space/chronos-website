@@ -83,8 +83,8 @@ Running the checks in two checkouts at once? Give one of them other ports:
 | `npm run test:visual`  | Deprecated for now, not run by any check: pixel comparison with the approved UI (see below) |
 | `npm run lhci`         | Lighthouse: performance, accessibility, best practices, SEO                                 |
 | `npm run check:fast`   | Format, lint, unit, build, links, budgets and browser tests. The `pre-push` hook runs it    |
-| `npm run check`        | Everything: `check:fast`, then the visual tests and Lighthouse                              |
-| `npm run check:ci`     | What CI runs on pull requests: `check:fast` and Lighthouse (no visual test)                 |
+| `npm run check`        | Everything except the visual test: `check:fast`, then Lighthouse                            |
+| `npm run check:ci`     | What CI runs on pull requests: the same as `npm run check`                                  |
 
 ### Visual tests (deprecated for now)
 
@@ -185,7 +185,10 @@ or block all); it allows all until the owners decide.
 
 - **Previews:** each pull request gets its own Cloudflare preview, linked in a
   comment (`.github/workflows/preview.yml`). Search engines are told to skip
-  previews. Open the preview, on a phone too, before approving.
+  previews. Open the preview, on a phone too, before approving. Pull
+  requests from forks, and those that only change docs (`*.md`, `docs/`,
+  `rover-blender/`), get no preview: check those out and run
+  `npm run build && npm run serve`.
 - **Production:** `.github/workflows/deploy.yml` deploys `main` to Cloudflare,
   only after `main-guard` has confirmed the push was an approved pull request.
 - Both are off until an admin sets up Cloudflare: see

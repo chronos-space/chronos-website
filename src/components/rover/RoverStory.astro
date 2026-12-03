@@ -208,9 +208,6 @@ import { CHAPTERS } from "../../three/rover-story-math.js";
 </div>
 
 <script>
-  const story = document.querySelector(".rover-narrative");
-  if (story)
-    import("../../three/rover-experience.js").then(
-      ({ ChronosRoverExperience }) => new ChronosRoverExperience(story),
-    );
+  import { startRoverStory } from "../../scripts/rover-story.js";
+  startRoverStory();
 </script>
