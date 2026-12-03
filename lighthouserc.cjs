@@ -16,8 +16,10 @@ const common = {
   "categories:seo": ["error", { minScore: 0.95 }],
   "cumulative-layout-shift": ["error", { maxNumericValue: 0.05 }],
 };
-const exact = (paths) =>
-  `^${BASE}(${paths.map((p) => p.replace(/\//g, "\\/")).join("|")})$`;
+// A pattern that matches exactly these addresses: every character with a
+// special meaning in regular expressions is escaped.
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+const exact = (paths) => `^${escape(BASE)}(${paths.map(escape).join("|")})$`;
 
 module.exports = {
   ci: {

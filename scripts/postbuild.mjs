@@ -19,10 +19,15 @@ const htmlFiles = fs
 const hashes = new Set();
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
+  // Case-insensitive, and allowing anything in the end tag (`</SCRIPT >`):
+  // an inline script this misses would be blocked by the policy.
   for (const [, attrs, body] of html.matchAll(
-    /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
+    /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi,
   )) {
-    if (/\bsrc=/.test(attrs) || /type="application\/ld\+json"/.test(attrs))
+    if (
+      /\bsrc\s*=/i.test(attrs) ||
+      /type\s*=\s*["']?application\/ld\+json/i.test(attrs)
+    )
       continue;
     hashes.add(
       `'sha256-${crypto.createHash("sha256").update(body).digest("base64")}'`,
