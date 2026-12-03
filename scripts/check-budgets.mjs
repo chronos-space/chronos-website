@@ -14,7 +14,8 @@ import zlib from "node:zlib";
 
 const DIST = "dist";
 const KB = 1000;
-const gz = (file) => zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length;
+const gzText = (data) => zlib.gzipSync(data, { level: 9 }).length;
+const gz = (file) => gzText(fs.readFileSync(file));
 const fmt = (bytes) => `${(bytes / KB).toFixed(1)} KB`;
 
 const problems = [];
@@ -57,7 +58,14 @@ for (const page of pages) {
   );
   const js = new Set();
   for (const s of scripts) for (const c of chunks(s, has3D)) js.add(c);
-  const jsBytes = [...js].reduce((sum, f) => sum + gz(path.join(DIST, f)), 0);
+  // Scripts Astro inlined into the page count too (not JSON-LD data).
+  const inline = [
+    ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi),
+  ]
+    .filter(([, attrs, body]) => body.trim() && !/\bsrc\s*=|json/i.test(attrs))
+    .reduce((sum, [, , body]) => sum + gzText(body), 0);
+  const jsBytes =
+    inline + [...js].reduce((sum, f) => sum + gz(path.join(DIST, f)), 0);
   const css = [
     ...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+)"/g),
   ].map((m) => m[1]);

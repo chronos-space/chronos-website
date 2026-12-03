@@ -1,6 +1,9 @@
 ---
 // The contact form. It sends nothing: it copies the inquiry to the
 // clipboard, because no contact details or messaging are connected yet.
+// The button stays disabled until the script takes over, so without
+// JavaScript the browser never submits the fields (method="post" too, so
+// they'd never land in a URL).
 const TOPICS = [
   "General inquiry",
   "Academic programs",
@@ -10,7 +13,7 @@ const TOPICS = [
 ];
 ---
 
-<form id="contact-form" class="lab-form">
+<form id="contact-form" class="lab-form" method="post">
   <div>
     <label for="name">Your name</label>
     <input
@@ -51,7 +54,7 @@ const TOPICS = [
     ></textarea>
   </div>
   <div class="lab-full">
-    <button class="lab-link lab-link-primary" type="submit">
+    <button class="lab-link lab-link-primary" type="submit" disabled>
       Copy inquiry <span>↗</span>
     </button>
     <p class="lab-note">Copies to your clipboard. Nothing is sent.</p>

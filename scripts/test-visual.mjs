@@ -14,20 +14,28 @@
 // sites and compared once more: a real change fails twice, noise doesn't.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
 
 const RESULTS = ".cache/visual/results.json";
 const env = { ...process.env, CHRONOS_VISUAL: "1" };
 const extra = process.argv.slice(2);
 
+// No shell, on Windows too: a shell would split the --grep pattern below.
+// Node scripts and Playwright's CLI run with this same Node.
 function run(cmd, args, more = {}) {
   return spawnSync(cmd, args, {
     stdio: "inherit",
     env: { ...env, ...more },
-    shell: process.platform === "win32",
   }).status;
 }
+const PLAYWRIGHT_CLI = path.join(
+  "node_modules",
+  "@playwright",
+  "test",
+  "cli.js",
+);
 const playwright = (args, more) =>
-  run("npx", ["playwright", "test", ...args], more);
+  run(process.execPath, [PLAYWRIGHT_CLI, "test", ...args], more);
 // Playwright matches --grep against "project file describe title [tags]".
 const grepFor = (titles) =>
   `(^| )(${titles.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})( |$)`;

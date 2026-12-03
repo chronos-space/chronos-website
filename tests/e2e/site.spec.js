@@ -114,6 +114,27 @@ test("the contact form copies the inquiry and sends nothing", async ({
   );
 });
 
+test("without JavaScript: the contact form can't send, the rover story reads", async ({
+  browser,
+}) => {
+  const context = await newContext(browser, { javaScriptEnabled: false });
+  const page = await context.newPage();
+  await go(page, "contact");
+  await page.fill("#name", "Browser QA");
+  await page.fill("#email", "qa@example.com");
+  await page.fill("#message", "Test inquiry, not sent.");
+  await expect(
+    page.getByRole("button", { name: "Copy inquiry" }),
+  ).toBeDisabled();
+  await page.press("#name", "Enter");
+  expect(page.url()).not.toContain("qa%40example.com");
+  await go(page, "program-01");
+  await expect(page.locator(".story-caption-0")).toBeVisible();
+  await expect(page.locator(".story-transcript")).toBeVisible();
+  await expect(page.locator(".story-loading")).toBeHidden();
+  await context.close();
+});
+
 test("the home exhibit and its pose buttons", async ({ page }) => {
   await go(page, "home");
   const canvas = page.locator("#hero-canvas canvas");

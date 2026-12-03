@@ -61,12 +61,18 @@ origin/main` rebases every branch at once. Formatting (phase 1) conflicts
 
 ## 2. GitHub (repo Settings > Secrets and variables > Actions)
 
-| Kind     | Name                    | Value                                   |
-| -------- | ----------------------- | --------------------------------------- |
-| Secret   | `CLOUDFLARE_API_TOKEN`  | the token from step 1.2                 |
-| Secret   | `CLOUDFLARE_ACCOUNT_ID` | the account ID                          |
-| Variable | `CLOUDFLARE_PREVIEWS`   | `on`: every pull request gets a preview |
-| Variable | `PRODUCTION_DEPLOY`     | `on`: approved merges to `main` deploy  |
+| Kind     | Name                    | Value                                                                                  |
+| -------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| Secret   | `CLOUDFLARE_API_TOKEN`  | the token from step 1.2                                                                |
+| Secret   | `CLOUDFLARE_ACCOUNT_ID` | the account ID                                                                         |
+| Variable | `CLOUDFLARE_PREVIEWS`   | `on`: every pull request gets a preview                                                |
+| Variable | `PRODUCTION_DEPLOY`     | `on`: approved merges to `main` deploy                                                 |
+| Variable | `SITE_URL`              | the production address, e.g. `https://example.com`; production won't deploy without it |
+
+Before turning previews on, create the Worker once: in Cloudflare, **Workers &
+Pages > Create > Worker**, named `chronos-website` (the name in
+`wrangler.jsonc`). Previews upload new versions of that Worker, and fail if it
+doesn't exist yet.
 
 Turn previews on first and check one. Turn production on when the domain is
 ready.

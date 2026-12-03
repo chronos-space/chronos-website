@@ -23,19 +23,38 @@ function start(element) {
   if (started.has(element)) return;
   started.add(element);
   const kind = element.dataset.scene;
-  scenesModule ??= import("../three/scenes.js");
-  scenesModule.then(({ Scene3D }) => {
-    try {
-      entry(kind).resolve(new Scene3D(element, kind));
-    } catch (error) {
-      console.error("Unable to initialize " + kind + " scene:", error);
-      const message = document.createElement("p");
-      message.className = "webgl-message";
-      message.textContent =
-        "The interactive exhibit needs WebGL. Please enable hardware acceleration in your browser.";
-      element.append(message);
-    }
+  // A failed download is shared by every exhibit, so retry it next time.
+  scenesModule ??= import("../three/scenes.js").catch((error) => {
+    scenesModule = undefined;
+    throw error;
   });
+  scenesModule.then(
+    ({ Scene3D }) => {
+      try {
+        entry(kind).resolve(new Scene3D(element, kind));
+      } catch (error) {
+        console.error("Unable to initialize " + kind + " scene:", error);
+        showMessage(
+          element,
+          "The interactive exhibit needs WebGL. Please enable hardware acceleration in your browser.",
+        );
+      }
+    },
+    (error) => {
+      console.error("Unable to load the " + kind + " scene:", error);
+      showMessage(
+        element,
+        "The interactive exhibit couldn't load. Check your connection and reload the page.",
+      );
+    },
+  );
+}
+
+function showMessage(element, text) {
+  const message = document.createElement("p");
+  message.className = "webgl-message";
+  message.textContent = text;
+  element.append(message);
 }
 
 /** Start every exhibit on the page when it comes near the screen. */
