@@ -3,9 +3,12 @@
 # comparison with the approved UI) is deprecated for now and not run.
 #
 # The same checks run on each laptop before every push (the pre-push hook in
-# scripts/git-hooks/), so that is where mistakes get caught. CI is the shared
-# safety net, and its Actions minutes are shared and limited, so it is kept
-# cheap, as the org rules ask:
+# scripts/git-hooks/), but the hook only warns: a push goes ahead even when
+# they fail. This job is what stops a failing change, so `check` must be a
+# required status check for main and development.
+#
+# Its Actions minutes are shared and limited, so it is kept cheap, as the org
+# rules ask:
 # - pull requests only, and not while they are drafts: it runs when a pull
 #   request is opened, reopened or marked ready for review, and on each push
 #   to it after that;
@@ -13,13 +16,15 @@
 # - one job, Linux, cancelled when a newer push arrives, skipped for
 #   documentation-only changes. It runs inside the Playwright image, so
 #   browsers come preinstalled.
+#
+# Drafts and documentation-only changes skip `check` through its `if:`, not
+# through the workflow's trigger. A skipped job still reports, and counts as
+# passed, so a required `check` never waits forever for a run that won't come.
 name: ci
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore:
-      ["**/*.md", "docs/**", "rover-blender/**", ".github/ISSUE_TEMPLATE/**"]
 
 permissions:
   contents: read
@@ -29,8 +34,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # Is there anything to check? Lists the pull request's files and ignores
+  # documentation: Markdown, docs/, rover-blender/ and the issue templates.
+  changes:
     if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          code=$(printf '%s\n' "$files" \
+            | grep -Ev '\.md$|^docs/|^rover-blender/|^\.github/ISSUE_TEMPLATE/' \
+            | grep -c . || true)
+          echo "Files that need the checks: $code"
+          if [ "$code" -gt 0 ]; then
+            echo "code=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "code=false" >>"$GITHUB_OUTPUT"
+          fi
+
+  # Runs the checks, also when `changes` itself failed: then it can't tell.
+  check:
+    needs: changes
+    if: >-
+      !cancelled() && github.event.pull_request.draft == false &&
+      (needs.changes.result != 'success' || needs.changes.outputs.code == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     container:
