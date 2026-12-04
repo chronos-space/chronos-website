@@ -45,17 +45,17 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                       | Command                                                                             |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                  |
-| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once |
-| Add or change a dependency | `npm install <package>` (saves the exact version)                                   |
-| Run locally                | `npm run dev` (http://localhost:4321/)                                              |
-| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                           |
-| Format and lint            | `npm run format`, `npm run lint`                                                    |
-| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`      |
-| Quick loop                 | `npm run check:fast` (the `pre-push` hook runs it)                                  |
-| **What CI runs**           | `npm run check:ci` (the same as `npm run check`); the visual test only by hand      |
+| What                       | Command                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
+| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
+| Add or change a dependency | `npm install <package>` (saves the exact version)                                             |
+| Run locally                | `npm run dev` (http://localhost:4321/)                                                        |
+| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
+| Format and lint            | `npm run format`, `npm run lint`                                                              |
+| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
+| Quick loop                 | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
+| **What CI runs**           | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
 
 ### First-time setup (agents: do this before any work)
 
@@ -92,11 +92,11 @@ If a step fails, stop and tell the human what happened; don't work around it.
   main's version, run `npm install`, and commit the result:
   `git checkout origin/main -- package-lock.json && npm install`.
 - The git hooks run by themselves: `pre-commit` checks the staged files
-  (seconds), `pre-push` runs `npm run check:fast`, plus `npm run lhci` when
-  the push changes what the site renders. When `pre-commit` fails, fix what
-  it reports and try again. `pre-push` only warns, so the push goes ahead,
-  but CI's required `check` fails the same way: fix what it reports before
-  you ask for a review. Never skip the hooks.
+  (seconds), and `pre-push` runs `npm run check:quick` (about a minute). The
+  browser tests and Lighthouse run on the pull request. When `pre-commit`
+  fails, fix what it reports and try again. `pre-push` only warns, so the
+  push goes ahead, but CI's required `check` fails the same way: fix what it
+  reports before you ask for a review. Never skip the hooks.
 - The hooks live in `scripts/git-hooks/` (POSIX `sh`: they must run in Git
   Bash on Windows, macOS and Linux). `npm ci` links them in through
   `.git/hooks` (`scripts/install-git-hooks.mjs`), where the org's guardrail

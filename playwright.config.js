@@ -35,6 +35,12 @@ const launchOptions = {
 };
 
 export default defineConfig({
+  // How many browsers run at once. Each one draws the 3D on the processor
+  // (software WebGL, above), so on a laptop Playwright's default (half the
+  // processor's threads) starves them, and the 3D pages time out. A quarter
+  // leaves each browser enough. CI keeps the default. E2E_WORKERS overrides
+  // both, e.g. E2E_WORKERS=1 on a slow laptop.
+  workers: process.env.E2E_WORKERS || (process.env.CI ? undefined : "25%"),
   timeout: 60_000,
   expect: { timeout: 10_000 },
   forbidOnly: !!process.env.CI,

@@ -3,7 +3,7 @@
 // "prepare" script), and running it again changes nothing.
 //
 //   pre-commit  scripts/git-hooks/pre-commit  (staged files only, seconds)
-//   pre-push    scripts/git-hooks/pre-push    (the CI checks)
+//   pre-push    scripts/git-hooks/pre-push    (the quick checks)
 //
 // It writes a small shim into the repo's hooks folder,
 // $(git rev-parse --git-common-dir)/hooks, which every worktree shares. The

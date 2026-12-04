@@ -36,13 +36,12 @@ http://localhost:4321/programs/pre-university/. To check the production build in
 
 - **`git commit`:** the `pre-commit` hook checks the staged files with
   Prettier, ESLint and Stylelint. A few seconds.
-- **`git push`:** the `pre-push` hook runs `npm run check:fast` (about
-  2 minutes). When the pushed commits change what the site renders
-  (`src/`, `public/`, `astro.config.mjs`, `package.json`, `package-lock.json`,
-  or the visual and Lighthouse tests and their scripts), it also runs
-  `npm run lhci` (about 2 minutes in all). The visual test is deprecated for
-  now and isn't run. The hook only warns: if a check fails, or can't run on
-  your laptop, it says so and the push goes ahead.
+- **`git push`:** the `pre-push` hook runs `npm run check:quick`: format,
+  lint, unit tests, build, links and budgets. About a minute. The browser
+  tests and Lighthouse take several minutes on a laptop, so they run on the
+  pull request instead (or by hand: `npm run check:fast`, `npm run check`).
+  The hook only warns: if a check fails, or can't run on your laptop, it says
+  so and the push goes ahead.
 - **A pull request that is ready for review:** CI
   (`.github/workflows/ci.yml`) runs `npm run check:ci` (everything except
   the visual test) when it is opened,
@@ -52,13 +51,16 @@ http://localhost:4321/programs/pre-university/. To check the production build in
 - **A merge to `main`:** `deploy.yml` checks again, then deploys (once
   Cloudflare is set up: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)).
 
-So most mistakes show up on your laptop, and CI, whose minutes are shared and
-limited, is what stops them. When the `pre-commit` hook stops a commit, it
-says which command fixes it (such as `npm run format`). Fix the cause and try
-again. When `pre-push` reports a failure, fix it before you ask for a review:
-the pull request's checks will fail the same way. If only browser tests time
-out, and only on your laptop, it may be the laptop's speed: say so in the
-pull request. Don't skip the hooks: that skips the org's guardrails too.
+So the usual mistakes show up on your laptop within a minute, and CI, whose
+minutes are shared and limited, is what stops them. When the `pre-commit`
+hook stops a commit, it says which command fixes it (such as
+`npm run format`). Fix the cause and try again. When `pre-push` reports a
+failure, fix it before you ask for a review: the pull request's checks will
+fail the same way. Don't skip the hooks: that skips the org's guardrails too.
+
+Running the browser tests by hand on a slower laptop? They run a quarter as
+many browsers as the processor has threads; if they still time out, try
+`E2E_WORKERS=1 npm run test:e2e`.
 
 How the hooks work: the org's guardrails are global git hooks. They stop
 commits and pushes to `main` and scan for secrets, then hand over to this
@@ -87,7 +89,8 @@ Running the checks in two checkouts at once? Give one of them other ports:
 | `npm run test:e2e`     | Browser tests: every page, menu, form, the rover and accessibility (axe)                    |
 | `npm run test:visual`  | Deprecated for now, not run by any check: pixel comparison with the approved UI (see below) |
 | `npm run lhci`         | Lighthouse: performance, accessibility, best practices, SEO                                 |
-| `npm run check:fast`   | Format, lint, unit, build, links, budgets and browser tests. The `pre-push` hook runs it    |
+| `npm run check:quick`  | Format, lint, unit, build, links and budgets. The `pre-push` hook runs it                   |
+| `npm run check:fast`   | `check:quick`, then the browser tests                                                       |
 | `npm run check`        | Everything except the visual test: `check:fast`, then Lighthouse                            |
 | `npm run check:ci`     | What CI runs on pull requests: the same as `npm run check`                                  |
 

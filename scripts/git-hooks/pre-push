@@ -1,22 +1,21 @@
 #!/bin/sh
-# Runs before every push: the checks CI runs, here on this laptop, so mistakes
-# are caught before they spend the shared GitHub Actions minutes.
+# Runs before every push: the quick checks, so the usual mistakes show up in
+# about a minute, on any laptop.
 #
-#   always                              npm run check:fast
-#                                       (format, lint, unit, build, links,
-#                                       budgets, browser tests)
-#   when the pushed commits change      npm run lhci
-#   what the site renders
+#   npm run check:quick   format, lint, unit tests, build, links, budgets
 #
-# The visual test (npm run test:visual) is deprecated for now and not run.
+# The browser tests and Lighthouse are slow on a laptop (several minutes, and
+# they time out on slower machines), so they run on the pull request instead:
+# CI runs everything (npm run check:ci), and its `check` is required, so a
+# pull request whose checks fail can't be merged. To run them here anyway:
+# npm run check:fast (with the browser tests) or npm run check (everything).
+#
+# It never stops the push. When a check fails, or the checks can't run, it
+# says so and the push goes ahead. Fix the failure before you ask for a review:
+# the pull request's checks will fail the same way.
 #
 # It checks this checkout's files as they are now. Pushes that only delete
 # branches or push tags check nothing.
-#
-# It never stops the push. When a check fails, or the checks can't run, it
-# says so and the push goes ahead: CI runs the same checks on the pull
-# request, and a pull request whose checks fail can't be merged. Fix the
-# failure before you ask for a review.
 #
 # Installed by `npm ci` (scripts/install-git-hooks.mjs). The org's guardrail
 # hook (no pushes to main, secret scan) runs first, then hands over to this
@@ -44,28 +43,10 @@ since() {
   printf '%dm%02ds' $((s / 60)) $((s % 60))
 }
 
-# Files that change what the site renders, or how the visual and Lighthouse
-# checks see it.
-renders() {
-  case $1 in
-    src/* | public/* | astro.config.mjs | package.json | package-lock.json | \
-      tests/visual/* | tests/site.js | playwright.config.js | lighthouserc.cjs | \
-      scripts/test-visual.mjs | scripts/prepare-baseline.mjs | \
-      scripts/postbuild.mjs | scripts/serve.mjs | scripts/lhci.mjs)
-      return 0
-      ;;
-  esac
-  return 1
-}
+cd "$(git rev-parse --show-toplevel)" || exit 0
 
-cd "$(git rev-parse --show-toplevel)" || exit 1
-input=$(cat)
-
-# The files changed by the pushed commits: since the branch's current tip on
-# the remote, or for a new branch since it left origin/main.
+# Is a branch being pushed? (Not only tags or deletions.)
 pushing=
-changed=
-unknown=
 head=$(git rev-parse --verify --quiet HEAD)
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ -n "$local_ref" ] || continue
@@ -78,21 +59,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$local_sha" != "$head" ]; then
     say "Note: you're pushing $local_ref, but the checks run on what's checked out here ($(git rev-parse --abbrev-ref HEAD))."
   fi
-  base=
-  if ! is_zero "$remote_sha" && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
-    base=$remote_sha
-  else
-    base=$(git merge-base origin/main "$local_sha" 2>/dev/null)
-  fi
-  if [ -n "$base" ]; then
-    changed="$changed
-$(git diff --name-only "$base" "$local_sha")"
-  else
-    unknown=1
-  fi
-done <<EOF
-$input
-EOF
+done
 
 if [ -z "$pushing" ]; then
   say "Only tags or deletions: nothing to check."
@@ -114,68 +81,18 @@ fi
 if [ ! -d node_modules ]; then
   cant_check "node_modules is missing. Run  npm ci  so the checks can run."
 fi
-if [ -z "${PLAYWRIGHT_CHANNEL:-}" ] && ! node -e '
-  const { chromium } = require("@playwright/test");
-  process.exit(require("node:fs").existsSync(chromium.executablePath()) ? 0 : 1);
-' 2>/dev/null; then
-  cant_check "Playwright's Chromium isn't installed. Run once, so the checks can run:" \
-    "  npx playwright install chromium"
-fi
 
 if [ -n "$(git status --porcelain)" ]; then
   say "Note: this checkout has uncommitted changes; the checks include them."
 fi
 
-# What to run, and why.
-visual=
-if [ -n "$unknown" ]; then
-  visual="can't tell which files the push changes (no origin/main: run  git fetch origin)"
-else
-  hits=0
-  examples=
-  while IFS= read -r file; do
-    [ -n "$file" ] || continue
-    renders "$file" || continue
-    hits=$((hits + 1))
-    [ "$hits" -le 3 ] && examples="$examples${examples:+, }$file"
-  done <<EOF
-$changed
-EOF
-  if [ "$hits" -gt 0 ]; then
-    [ "$hits" -gt 3 ] && examples="$examples and $((hits - 3)) more"
-    visual="the push changes what the site renders: $examples"
-  fi
-fi
-
+say "Running  npm run check:quick  (the browser tests and Lighthouse run on the pull request)"
 start=$(date +%s)
-failed=
-run() {
-  say "Running  npm run $1  ($2)"
-  t=$(date +%s)
-  if npm run "$1" </dev/null; then
-    say "npm run $1 passed in $(since "$t")."
-  else
-    say "npm run $1 failed after $(since "$t")."
-    failed="$failed${failed:+, }npm run $1"
-  fi
-}
-
-run check:fast "always"
-if [ -n "$failed" ]; then
-  say "Skipping lhci: check:fast already failed."
-elif [ -n "$visual" ]; then
-  run lhci "$visual"
+if npm run check:quick </dev/null; then
+  say "Quick checks passed in $(since "$start")."
 else
-  say "Skipping lhci: the push changes nothing the site renders."
-fi
-
-if [ -n "$failed" ]; then
-  say "FAILED: $failed (the output above says what failed)."
+  say "FAILED: npm run check:quick, after $(since "$start") (the output above says what failed)."
   say "Pushing anyway. CI runs the same checks on the pull request, and it"
   say "can't be merged until they pass: fix this before you ask for a review."
-  say "Only a timeout, and only on this laptop? Tell the team: it may be the"
-  say "laptop's speed, not your change."
-else
-  say "All checks passed in $(since "$start")."
 fi
 exit 0
