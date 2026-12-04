@@ -2,10 +2,11 @@
 # Lighthouse checks) once per ready pull request. The visual test (pixel
 # comparison with the approved UI) is deprecated for now and not run.
 #
-# The same checks run on each laptop before every push (the pre-push hook in
-# scripts/git-hooks/), but the hook only warns: a push goes ahead even when
-# they fail. This job is what stops a failing change, so `check` must be a
-# required status check for main and development.
+# Before every push, each laptop runs only the quick checks (the pre-push hook
+# in scripts/git-hooks/), and only warns: a push goes ahead even when they
+# fail. The browser tests and Lighthouse run only here. This job is what
+# stops a failing change, so `check` must be a required status check for
+# main and development.
 #
 # Its Actions minutes are shared and limited, so it is kept cheap, as the org
 # rules ask:
