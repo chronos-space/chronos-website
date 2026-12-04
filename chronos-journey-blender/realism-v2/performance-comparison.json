@@ -1,0 +1,95 @@
+{
+  "profile": "1440x900 headless Chrome on this machine, lower-power profile / 24 Hz target; indicative comparison, not a physical device or high-end desktop benchmark.",
+  "before_glb_bytes": 10480732,
+  "after_glb_bytes": 6410596,
+  "reduction_percent": 38.83,
+  "before_initial_glb_bytes": 7206136,
+  "after_initial_glb_bytes": 4397708,
+  "wasm_and_wrapper_first_use_bytes": 250876,
+  "before": [
+    {
+      "chapter": 0,
+      "triangles": 75762,
+      "calls": 79,
+      "geometries": 59,
+      "textures": 40,
+      "observedFps": 23.2777254335324
+    },
+    {
+      "chapter": 1,
+      "triangles": 71692,
+      "calls": 56,
+      "geometries": 112,
+      "textures": 40,
+      "observedFps": 22.773982113941294
+    },
+    {
+      "chapter": 2,
+      "triangles": 89514,
+      "calls": 98,
+      "geometries": 166,
+      "textures": 54,
+      "observedFps": 22.762602709455557
+    },
+    {
+      "chapter": 3,
+      "triangles": 112736,
+      "calls": 210,
+      "geometries": 228,
+      "textures": 80,
+      "observedFps": 23.099769002082798
+    },
+    {
+      "chapter": 4,
+      "triangles": 224856,
+      "calls": 338,
+      "geometries": 266,
+      "textures": 102,
+      "observedFps": 22.72979265978991
+    }
+  ],
+  "after": [
+    {
+      "chapter": 0,
+      "triangles": 125454,
+      "calls": 88,
+      "geometries": 64,
+      "textures": 103,
+      "observedFps": 22.731052835612097
+    },
+    {
+      "chapter": 1,
+      "triangles": 118908,
+      "calls": 61,
+      "geometries": 128,
+      "textures": 112,
+      "observedFps": 22.765130483064965
+    },
+    {
+      "chapter": 2,
+      "triangles": 164974,
+      "calls": 114,
+      "geometries": 219,
+      "textures": 157,
+      "observedFps": 22.736094936909534
+    },
+    {
+      "chapter": 3,
+      "triangles": 170328,
+      "calls": 229,
+      "geometries": 351,
+      "textures": 194,
+      "observedFps": 22.7373558116645
+    },
+    {
+      "chapter": 4,
+      "triangles": 371464,
+      "calls": 374,
+      "geometries": 417,
+      "textures": 217,
+      "observedFps": 23.77661045064971
+    }
+  ],
+  "before_errors": [],
+  "after_errors": []
+}

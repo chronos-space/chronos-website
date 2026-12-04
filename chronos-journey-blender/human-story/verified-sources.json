@@ -1,0 +1,42 @@
+[
+  {
+    "character": "hero",
+    "bones": 37,
+    "clips": [
+      "Hero_Collaborate",
+      "Hero_HandlePrototype",
+      "Hero_Idle",
+      "Hero_PauseTurn",
+      "Hero_PushCart",
+      "Hero_Walk",
+      "Hero_Workstation"
+    ],
+    "editable_meshes": 63,
+    "runtime_meshes": 19,
+    "bytes": 598092,
+    "sha256": "a404c7f553f2f2c3771ff00935158096c590e4be8f6db37c1fb6a23cecde0a21",
+    "normalized_skin_weights": true
+  },
+  {
+    "character": "colleague",
+    "bones": 37,
+    "clips": [
+      "Colleague_Collaborate",
+      "Colleague_HandlePrototype",
+      "Colleague_Idle",
+      "Colleague_PauseTurn",
+      "Colleague_PushCart",
+      "Colleague_Walk",
+      "Colleague_Workstation"
+    ],
+    "editable_meshes": 64,
+    "runtime_meshes": 19,
+    "bytes": 603500,
+    "sha256": "38f3a4ad8ac97dce294eb615ea667ab81316d0e5f8202d7b49f656edf4abe4ba",
+    "normalized_skin_weights": true
+  },
+  {
+    "environment_opens": true,
+    "separate_airport_and_work_props": true
+  }
+]

@@ -16,6 +16,8 @@ export default [
       "node_modules/",
       "dist/",
       ".astro/",
+      // Blender projects: generators, verifiers and their own preview tooling.
+      "*-blender/",
     ],
   },
   js.configs.recommended,
