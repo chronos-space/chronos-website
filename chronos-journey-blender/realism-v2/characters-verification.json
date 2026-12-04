@@ -1,0 +1,30 @@
+[
+  {
+    "character": "Hero",
+    "bones": 37,
+    "clips": [
+      "Hero_Idle",
+      "Hero_Walk",
+      "Hero_PauseTurn",
+      "Hero_Workstation",
+      "Hero_HandlePrototype",
+      "Hero_Collaborate",
+      "Hero_PushCart"
+    ],
+    "bytes": 645168
+  },
+  {
+    "character": "Colleague",
+    "bones": 37,
+    "clips": [
+      "Colleague_Idle",
+      "Colleague_Walk",
+      "Colleague_PauseTurn",
+      "Colleague_Workstation",
+      "Colleague_HandlePrototype",
+      "Colleague_Collaborate",
+      "Colleague_PushCart"
+    ],
+    "bytes": 646556
+  }
+]

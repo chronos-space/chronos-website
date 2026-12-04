@@ -1,6 +1,8 @@
+import {initProgramsExplorer} from './programs-page.js?v=20261121-workspace';
 export function initSiteInteractions(root,notify,getScenes){
  const removers=[],listen=(el,name,fn,options)=>{el.addEventListener(name,fn,options);removers.push(()=>el.removeEventListener(name,fn,options));};
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const disposePrograms=initProgramsExplorer(root);
  root.querySelectorAll('.robot-btn').forEach(button=>listen(button,'click',()=>{
   const scene=getScenes().find(s=>s.kind==='robot');if(scene)scene.pose=button.dataset.pose;
   root.querySelectorAll('.robot-btn').forEach(b=>{b.classList.toggle('selected',b===button);b.setAttribute('aria-pressed',String(b===button));});
@@ -26,5 +28,5 @@ export function initSiteInteractions(root,notify,getScenes){
  let frame=0;const media=[...root.querySelectorAll('.lab-media')];
  const updateDepth=()=>{frame=0;for(const element of media){const r=element.getBoundingClientRect();if(r.bottom>=0&&r.top<=innerHeight)element.style.setProperty('--lab-media-drift',motion.matches?'0px':`${Math.max(-10,Math.min(10,(r.top+r.height/2-innerHeight/2)*.025))}px`);}};
  if(media.length){listen(window,'scroll',()=>{if(!motion.matches&&!frame)frame=requestAnimationFrame(updateDepth);},{passive:true});updateDepth();}
- return ()=>{cancelAnimationFrame(frame);observer?.disconnect();removers.forEach(remove=>remove());};
+ return ()=>{disposePrograms();cancelAnimationFrame(frame);observer?.disconnect();removers.forEach(remove=>remove());};
 }

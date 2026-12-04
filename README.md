@@ -18,6 +18,10 @@ No website dependency installation or build step is required. Three.js is bundle
 
 - [`chronos-website/`](chronos-website/README.md): the deployable website, required assets, documentation, and tests.
 - [`rover-blender/`](rover-blender/README.md): editable Blender project, generator, original GLB export, and structural verifier.
+- [`chronos-journey-blender/realism-v2/`](chronos-journey-blender/realism-v2/README.md): current detailed homepage characters, airport, coastal/lab/workshop assets, PBR maps, compressed exports, source projects, verification and credits. The previous assets remain in `chronos-journey-blender/human-story/`.
+- [`chronos-journey-blender/`](chronos-journey-blender/): retained coastal world supporting the continuous homepage journey.
+- [`productive-system-blender/`](productive-system-blender/README.md): production workcell used inside the journey, editable project, generator, GLB, verifier, and studio previews.
+- [`chronos-core-blender/`](chronos-core-blender/README.md): retained previous homepage sculpture.
 
 The website's publish directory is `chronos-website`, not the outer repository root. No hosting or automatic deployment is configured.
 

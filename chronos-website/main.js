@@ -1,7 +1,8 @@
-﻿import { Scene3D } from './scenes.js';
-import { ChronosRoverExperience, roverPage } from './rover-experience.js';
-import * as pages from './site-pages.js';
-import { initSiteInteractions } from './site-interactions.js';
+import { ChronosJourney } from './chronos-journey.js?v=20261203-realism';
+import { Scene3D } from './scenes.js';
+import { ChronosRoverExperience, roverPage } from './rover-experience.js?v=20261119-cta';
+import * as pages from './site-pages.js?v=20261203-realism';
+import { initSiteInteractions } from './site-interactions.js?v=20261121-workspace';
 
 history.scrollRestoration='manual';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -10,6 +11,10 @@ function toast(message){const el=$('#toast');el.textContent=message;el.classList
 function route(){
  cleanup();scenes.forEach(scene=>scene.dispose());scenes=[];
  let path;try{path=decodeURIComponent(location.hash.replace(/^#/,'')||'home');}catch{path='home';}
+ // Number 04 now means consulting. Its old product-development meaning is
+ // explained on that page; ambiguous numeric links cannot be auto-detected.
+ const aliases={'programs/05':'programs/04','programs/product-development':'programs/03','programs/product-development-and-enterprise-support':'programs/03'};
+ if(aliases[path]){path=aliases[path];history.replaceState(history.state,'','#'+path);}
  const [page,sub]=path.split('/'),isRover=page==='programs'&&sub==='01';
  document.body.classList.add('lab-chrome');
  document.body.classList.toggle('lab-site',!isRover);
@@ -21,8 +26,9 @@ function route(){
  $$('.nav a').forEach(a=>{const active=a.dataset.route===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  $('#nav').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');window.scrollTo({top:0,behavior:'instant'});
  cleanup=isRover?()=>{}:initSiteInteractions($('#app'),toast,()=>scenes);
+ if($('.chronos-journey'))scenes.push(new ChronosJourney($('.chronos-journey')));
  if(isRover)scenes.push(new ChronosRoverExperience($('.rover-narrative')));
- for(const [element,kind] of [[$('#hero-canvas'),'robot'],[$('#space-visual'),'circuit'],...$$('[data-scene]').map(el=>[el,el.dataset.scene])]){
+ for(const [element,kind] of [[$('#space-visual'),'circuit'],...$$('[data-scene]').map(el=>[el,el.dataset.scene])]){
   if(!element)continue;try{scenes.push(new Scene3D(element,kind));}catch(error){console.error('Unable to initialize '+kind+' scene:',error);const message=document.createElement('p');message.className='webgl-message';message.textContent='The interactive exhibit needs WebGL. Please enable hardware acceleration in your browser.';element.append(message);}
  }
 }
