@@ -1,0 +1,12 @@
+# Weekly dependency updates, grouped per ecosystem. Add any ecosystem the
+# project starts using: https://docs.github.com/code-security/dependabot
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["type: dependencies"]
+    groups:
+      github-actions:
+        patterns: ["*"]
