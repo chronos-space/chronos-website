@@ -1,0 +1,30 @@
+# Chronos guardrails: show on each pull request whether it may be merged.
+#
+# This file only switches the guard on. What it does lives in
+# chronos-space/.github (.github/workflows/pr-approval.yml) and updates there for
+# every repo at once. Don't edit or delete this file: scripts/audit.sh flags
+# copies that differ from chronos-space/project-template.
+#
+# pull_request_target runs this file as it is on main (a pull request can't
+# change it), and gives pull requests from forks a token that can set the
+# status. It never checks out or runs the pull request's code.
+name: pr-approval
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+    branches: [main]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  statuses: write # set the approval status
+  pull-requests: read # read the reviews
+
+concurrency:
+  group: pr-approval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  approval:
+    uses: chronos-space/.github/.github/workflows/pr-approval.yml@main
