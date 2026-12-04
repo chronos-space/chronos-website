@@ -43,7 +43,12 @@ test("the navigation marks the current page", async ({ page }) => {
 
 test("the programs exhibition scrolls to each program and links to its page", async ({
   page,
+  errors,
 }) => {
+  // Only the scrolling and links: without the 3D exhibits, which have their
+  // own test below and would make this one depend on how fast the machine
+  // draws WebGL.
+  await page.route("**/programs-exhibits.*.js", (route) => route.abort());
   await go(page, "programs");
   await expect(page.locator(".pe-scene")).toHaveCount(4);
   const buttons = page.locator(".pe-navigation [data-program-go]");
@@ -68,6 +73,14 @@ test("the programs exhibition scrolls to each program and links to its page", as
   await expectAt(page, "program-04");
   await page.reload();
   expect(await page.evaluate(() => scrollY)).toBe(0);
+  // The blocked exhibits log that they couldn't load; that's expected here.
+  errors.splice(
+    0,
+    errors.length,
+    ...errors.filter(
+      (e) => !/program exhibits|ERR_FAILED|Failed to fetch/i.test(e),
+    ),
+  );
 });
 
 test("each program's 3D exhibit loads", async ({ page }) => {
@@ -81,7 +94,10 @@ test("each program's 3D exhibit loads", async ({ page }) => {
   ].entries()) {
     // Each exhibit starts when its program is on screen.
     await buttons.nth(i).click();
-    await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step");
+    // Slow in CI, as in the test above.
+    await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step", {
+      timeout: 30_000,
+    });
     const exhibit = page.locator(`.pe-${kind}`);
     await expect(exhibit, kind).toHaveAttribute(`data-${kind}-ready`, "true", {
       timeout: 30_000,
