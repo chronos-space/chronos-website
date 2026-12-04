@@ -24,17 +24,17 @@ const PAGES = {
   programs: {
     title: "Programs",
     description:
-      "Five connected programs develop expertise, advance products, and support productive enterprises. Launch is phased as the laboratory’s capacity grows.",
+      "Four connected programs develop expertise, advance products, and support productive enterprises. Launch is phased as the laboratory’s capacity grows.",
   },
   projects: {
-    title: "Projects and incubation",
+    title: "Projects and product development",
     description:
-      "Research, technical development, and feasibility studies help student projects move toward products that can be manufactured locally.",
+      "University-initiated and Chronos-initiated projects connect research, technical development and economic feasibility. Project origin is identified only when verified.",
   },
   "sign-language": {
     title: "Sign Language Project",
     description:
-      "A project identified in the existing Chronos content. Its technical brief, development stage, team information, and approved media remain to be supplied.",
+      "A project identified in the existing Chronos content. Its origin, technical brief, development stage, team information, and approved media remain to be supplied.",
   },
   space: {
     title: "The space",
@@ -68,11 +68,14 @@ const fullTitle = (title) =>
 /** Title and description of a route from src/data/routes.js (or "not-found"). */
 export function pageMeta(route) {
   const program = programs.find((p) => p.n === route?.program);
-  if (program)
+  if (program) {
+    // Search engines cut descriptions at about 200 characters.
+    const full = `${program.summary} ${program.aud}. ${program.duration}.`;
     return {
       title: fullTitle(program.title),
-      description: `${program.summary} ${program.aud}. ${program.duration}.`,
+      description: full.length <= 200 ? full : program.summary,
     };
+  }
   const page = PAGES[route?.name ?? "not-found"];
   return { title: fullTitle(page.title), description: page.description };
 }
@@ -114,8 +117,9 @@ export function structuredData({ route, site, logo }) {
 
   const program = programs.find((p) => p.n === route?.program);
   if (program) {
-    // Programs 01–03 are courses. 04 and 05 are services to businesses.
-    const isCourse = ["01", "02", "03"].includes(program.n);
+    // Programs 01 and 02 are courses. 03 (product development) and 04
+    // (consulting) are services.
+    const isCourse = ["01", "02"].includes(program.n);
     graph.push({
       "@type": isCourse ? "Course" : "Service",
       name: program.title,

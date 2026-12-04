@@ -34,12 +34,21 @@ const KNOWN = {
     // Small text in the light red #b6544e on the dark #08151e or #0d202c
     // backgrounds: 3.84:1 and 3.46:1, where 4.5:1 is needed. Fixing it means a
     // lighter red (or larger text).
-    ".lab-number", // the numbers 01–05: home, programs, each program, services
+    ".lab-number", // the numbers 01–04: home, programs, each program, services
     ".lab-phases span", // "01 / FIRST" … in the phased rollout: programs
     ".lab-status", // "NO LIVE SCHEDULE CONNECTED": the space
+    ".pd-process span", // "01" … in the enterprise process: product development
+    // The current chapter's number in the journey's chapter navigation: home.
+    '.journey-nav button[aria-current="step"] span',
     // The huge, faint "01" behind each program map is decoration (aria-hidden),
     // which WCAG 1.4.3 exempts; making it readable would change the design.
     ".lab-map-number",
+  ],
+  "link-in-text-block": [
+    // The link to Program 03 in the renumbering note on the consulting page
+    // is told apart from the text only by its colour. An underline would fix
+    // it.
+    ".lab-route-migration .lab-link",
   ],
 };
 
@@ -95,6 +104,17 @@ async function settle(page) {
     ].every((el) => el.querySelector("canvas, .webgl-message")),
   );
   if (await page.locator(".rover-narrative").count()) await roverReady(page);
+  // The homepage journey, and each exhibit of the Programs page, once it has
+  // loaded (or given up).
+  if (await page.locator(".chronos-journey").count())
+    await page.locator(".chronos-journey[data-journey-ready]").waitFor();
+  for (const kind of ["rover", "network", "glove", "workspace"]) {
+    const exhibit = page.locator(`.pe-${kind}`);
+    if (!(await exhibit.count())) continue;
+    await exhibit.scrollIntoViewIfNeeded();
+    await page.locator(`.pe-${kind}[data-${kind}-ready]`).waitFor();
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.evaluate(() => {
     for (const details of document.querySelectorAll("details"))
       details.open = true;

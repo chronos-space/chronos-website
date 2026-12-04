@@ -36,6 +36,19 @@ export const ROUTES = [
   page("contact", "/contact/"),
 ];
 
+/**
+ * Older `#` addresses that still lead somewhere, by the page they open. The
+ * programs were renumbered from five to four (docs/content/
+ * program-route-migration.md): the old 05 is now 04, and the old 04's
+ * program is part of 03. `#programs/04` itself opens the new 04, which says
+ * where the old one went.
+ */
+export const OLD_HASHES = {
+  "programs/05": "program-04",
+  "programs/product-development": "program-03",
+  "programs/product-development-and-enterprise-support": "program-03",
+};
+
 /** A page by name ("about", "program-03", ...). */
 export function route(name) {
   const found = ROUTES.find((r) => r.name === name);
@@ -46,5 +59,5 @@ export function route(name) {
 /** The URL of a page by name. */
 export const url = (name) => route(name).path;
 
-/** The page of a program, by its number ("01" … "05"). */
+/** The page of a program, by its number ("01" … "04"). */
 export const programPage = (n) => route(`program-${n}`);

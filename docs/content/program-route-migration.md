@@ -1,24 +1,53 @@
 # Four-program website organization
 
-The current website structure supersedes the historical five-program brief:
+The current website structure supersedes the historical five-program brief.
+It comes from the restructuring brief supplied by Chronos (Raghad's PR #27):
 
-| Current route  | Program                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------- |
-| `#programs/01` | Pre-University Program — unchanged                                                                |
-| `#programs/02` | Applied Skills Training — unchanged                                                               |
-| `#programs/03` | Product Development — University Project Incubation and Development of New Productive Enterprises |
-| `#programs/04` | Consulting and Engineering Services                                                               |
+| Program | Page                             | What it is                                                                                       |
+| ------- | -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 01      | `/programs/pre-university/`      | Pre-University Program, unchanged                                                                |
+| 02      | `/programs/applied-skills/`      | Applied Skills Training, unchanged                                                               |
+| 03      | `/programs/product-development/` | Product Development: University Project Incubation and Development of New Productive Enterprises |
+| 04      | `/programs/consulting/`          | Consulting and Engineering Services                                                              |
 
-`#programs/05` is replaced in place with `#programs/04` using `history.replaceState`. It does not add a redirect entry or create a back-button loop. Refresh and hash navigation both apply the same mapping.
+The old program 03 (University Project Incubation) and 04 (Product
+Development and Enterprise Support) are now the two streams of Product
+Development. The old 05 (Consulting) is now 04.
 
-The old numeric `#programs/04` is ambiguous: it formerly meant Product Development and Enterprise Support, while the required new numbering assigns it to Consulting. The router cannot infer which meaning an external link intended. It therefore always renders the current Consulting page and displays an explicit numbering-update note linking the former program to Product Development at `#programs/03`. This avoids silently sending current Consulting links to the wrong program. Existing internal links are generated from the new shared program data.
+## Old links
 
-Semantic aliases `#programs/product-development` and `#programs/product-development-and-enterprise-support` resolve in place to `#programs/03`. Existing `#programs/03` incubation links now open the merged page, where the student-initiated stream is prominent and directly reachable from its two-path navigation.
+Old `#` addresses still work: the home page sends them to the new pages
+(`src/data/routes.js`, `ROUTES` and `OLD_HASHES`).
 
-The original official content documents and the Pre-University program excerpt are historical sources and have not been rewritten. The current two-stream descriptions come from the subsequent restructuring brief supplied by Chronos.
+- `#programs/05` opens consulting (`/programs/consulting/`).
+- `#programs/product-development` and
+  `#programs/product-development-and-enterprise-support` open Product
+  Development.
+- `#programs/03` opens Product Development, where the student-initiated
+  stream is first and reachable from its two-path navigation.
+- `#programs/04` is ambiguous: it used to mean Product Development and
+  Enterprise Support, and now means consulting. Nothing can tell which one an
+  outside link meant, so it opens the consulting page, which shows a note
+  that links the former program to Product Development. This avoids silently
+  sending current consulting links to the wrong program.
+
+Internal links are generated from the program data, so they always use the
+new numbering.
+
+The original official content documents and the Pre-University program
+excerpt are historical sources and have not been rewritten.
 
 ## Project origin
 
-University-Initiated Projects and Chronos-Initiated Projects are separate categories. A record can be placed in a category only when its origin is verified. The existing Sign Language Project remains under **Origin awaiting verification**; neither the project's name, its academic context nor the conceptual glove asset establishes an origin. No projects or companies have been fabricated to populate the two categories.
+University-Initiated Projects and Chronos-Initiated Projects are separate
+categories (`projectOrigins` in `src/data/programs.js`). A record can be
+placed in a category only when its origin is verified. The existing Sign
+Language Project remains under **Origin awaiting verification**; neither the
+project's name, its academic context nor the conceptual glove asset
+establishes an origin. No projects or companies have been fabricated to
+populate the two categories.
 
-Future records should include name, description, verified origin, technical disciplines, development stage, approved media, technical challenges and production considerations. Public contact functionality remains a copy-only inquiry form; no application, booking or message backend is implied.
+Future records should include name, description, verified origin, technical
+disciplines, development stage, approved media, technical challenges and
+production considerations. Public contact functionality remains a copy-only
+inquiry form; no application, booking or message backend is implied.

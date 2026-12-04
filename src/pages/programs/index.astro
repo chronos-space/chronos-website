@@ -1,103 +1,120 @@
 ---
+// The Programs exhibition: one scene per program, each with its own 3D
+// exhibit (src/scripts/programs-explorer.js). On a large screen the scenes
+// slide past a sticky stage as the visitor scrolls; on phones, short screens,
+// with reduced motion or without JavaScript they're ordinary sections.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Cta from "../../components/lab/Cta.astro";
-import Label from "../../components/lab/Label.astro";
-import LabLink from "../../components/lab/LabLink.astro";
 import LabPage from "../../components/lab/LabPage.astro";
-import Masthead from "../../components/lab/Masthead.astro";
-import SectionHead from "../../components/lab/SectionHead.astro";
 import { programs } from "../../data/programs.js";
-import { ROVER_PROGRAM, programPage, route } from "../../data/routes.js";
+import { programPage, route, url } from "../../data/routes.js";
 
-const PHASES = [
-  [
-    "01 / FIRST",
-    "Pre-University",
-    "The most immediately actionable program, requiring the lightest equipment and staffing footprint.",
-  ],
-  [
-    "02 / EXPAND",
-    "Applied skills & incubation",
-    "Roll out as funding, equipment, university students, and specialists come together.",
-  ],
-  [
-    "03 / DEVELOP",
-    "Products & services",
-    "Scale with growing expertise, equipment, and ties to productive enterprises.",
-  ],
+// The exhibit of each program, in order: its class and accessible name.
+const EXHIBITS = [
+  { kind: "rover", label: "Chronos educational rover" },
+  {
+    kind: "network",
+    label:
+      "Illustrative map of potential fields of expertise, not current course availability: computer science, cybersecurity, networks, software engineering, AI and data, electronics, mechanical design, architecture, robotics, and product development.",
+  },
+  {
+    kind: "glove",
+    label:
+      "Conceptual sensor-equipped glove with five articulated fingers, flex sensors, routed wiring, and wrist electronics. This is a concept visualization, not the exact current Chronos hardware or a demonstrated sign-language recognition system.",
+    caption: "SIGN-LANGUAGE GLOVE / CONCEPT VISUALIZATION",
+  },
+  {
+    kind: "workspace",
+    label:
+      "Digital engineering concept: a physical display showing independent business software development beside a working twin-rail lead-screw positioning assembly.",
+  },
 ];
 ---
 
 <BaseLayout route={route("programs")}>
   <LabPage name="programs">
-    <Masthead index="PROGRAMS">
-      <Fragment slot="title">
-        CONNECTED SKILLS.
-        <br />
-        <em>LASTING CAPACITY.</em>
-      </Fragment>
-      Five connected programs develop expertise, advance products, and support
-      productive enterprises. Launch is phased as the laboratory’s capacity
-      grows.
-      <LabLink slot="extra" to={programPage(ROVER_PROGRAM).name}>
-        Explore the Pre-University experience
-      </LabLink>
-    </Masthead>
-    <section class="lab-section lab-program-catalog">
-      <Label>THE FIVE PROGRAMS / SELECT TO EXPLORE</Label>
-      {programs.map((p, i) => (
-        <details class="lab-program" open={i === 0}>
-          <summary>
-            <span class="lab-number">{p.n}</span>
-            <h2>{p.title}</h2>
-            <span class="lab-program-meta">
-              {p.duration}
-              <small>{p.aud}</small>
-            </span>
-            <span class="lab-plus" aria-hidden="true">
-              +
-            </span>
-          </summary>
-          <div class="lab-program-body">
-            <div>
-              <p class="lab-lead">{p.theme}</p>
-              <p>{p.detail}</p>
-              <p class="lab-note">{p.schedule}</p>
-              <LabLink to={programPage(p.n).name} primary>
-                {p.n === ROVER_PROGRAM
-                  ? "Enter the rover experience"
-                  : "Explore this program"}
-              </LabLink>
-            </div>
-            <div class="lab-program-map">
-              <span class="lab-map-number" aria-hidden="true">
-                {p.n}
-              </span>
-              <Label>CONNECTED DISCIPLINES</Label>
-              {p.subjects.map((s) => (
-                <span>{s}</span>
-              ))}
-            </div>
-          </div>
-        </details>
-      ))}
+    <section class="pe-sequence" aria-label="The four Chronos programs">
+      <div class="pe-stage">
+        <div class="pe-heading">
+          <span>CHRONOS / PROGRAMS</span>
+          <span>KNOWLEDGE INTO PRACTICE</span>
+        </div>
+        <div class="pe-scenes">
+          {programs.map((p, i) => {
+            const scene = p.exhibition;
+            const exhibit = EXHIBITS[i];
+            const Heading = i ? "h2" : "h1";
+            return (
+              <article
+                class="pe-scene"
+                id={`program-scene-${p.n}`}
+                aria-labelledby={`program-heading-${p.n}`}
+              >
+                <div class="pe-copy">
+                  <span class="pe-label">
+                    PROGRAM {p.n} / {scene.verb}
+                  </span>
+                  <Heading id={`program-heading-${p.n}`}>
+                    {scene.headline.map((line, n) => (
+                      <span class:list={{ "pe-accent": n > 0 }}>{line}</span>
+                    ))}
+                  </Heading>
+                  <h3>{p.title}</h3>
+                  <p>{scene.text}</p>
+                  <span class="pe-meta">{scene.meta}</span>
+                  <a class="pe-action" href={programPage(p.n).path}>
+                    Explore Program <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <figure
+                  class={`pe-visual pe-${exhibit.kind}`}
+                  data-program-media={p.n}
+                  aria-label={exhibit.label}
+                >
+                  {exhibit.caption && (
+                    <figcaption>{exhibit.caption}</figcaption>
+                  )}
+                </figure>
+              </article>
+            );
+          })}
+        </div>
+        <nav class="pe-navigation" aria-label="Choose a program">
+          {programs.map((p) => (
+            <button
+              type="button"
+              data-program-go={p.n}
+              aria-controls={`program-scene-${p.n}`}
+              aria-label={`Program ${p.n}: ${p.title}`}
+            >
+              {p.n}
+            </button>
+          ))}
+          <span class="pe-scroll-hint">SCROLL TO EXPLORE ↓</span>
+          <span class="pe-progress" aria-hidden="true">
+            <i></i>
+          </span>
+        </nav>
+      </div>
     </section>
-    <section class="lab-section lab-tone">
-      <SectionHead label="A PHASED ROLLOUT">
-        START WITH A PROJECT.
+    <section class="pe-outro">
+      <span class="pe-label">FOUR PROGRAMS. ONE DIRECTION.</span>
+      <h2>
+        Build expertise.
         <br />
-        <em>GROW AN INSTITUTION.</em>
-      </SectionHead>
-      <ol class="lab-phases">
-        {PHASES.map(([step, name, text]) => (
-          <li>
-            <span>{step}</span>
-            <h3>{name}</h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
+        <em>Build here.</em>
+      </h2>
+      <p>
+        Programs launch gradually as the lab’s people, equipment, and expertise
+        grow. Ask the team about current availability.
+      </p>
+      <a class="pe-action" href={url("contact")}>
+        Talk to Chronos <span aria-hidden="true">↗</span>
+      </a>
     </section>
-    <Cta />
   </LabPage>
 </BaseLayout>
+
+<script>
+  import { startProgramsExplorer } from "../../scripts/programs-explorer.js";
+  startProgramsExplorer();
+</script>

@@ -5,7 +5,7 @@
 import logo from "../assets/chronos-logo.webp";
 import spaceGrotesk from "../assets/fonts/space-grotesk-latin.woff2?url";
 import dmMono from "../assets/fonts/dm-mono-400-latin.woff2?url";
-import { ROUTES } from "../data/routes.js";
+import { OLD_HASHES, ROUTES, route as pageNamed } from "../data/routes.js";
 import { ORGANIZATION, pageMeta, structuredData } from "../data/seo.js";
 
 // Props: route, the page from src/data/routes.js (none for the 404 page).
@@ -23,10 +23,16 @@ const noindex = process.env.SITE_ENV === "preview" || !route;
 
 // The redirect runs before anything renders, so it's inline. Its hash is
 // added to the Content-Security-Policy at build time (scripts/postbuild.mjs).
-const hashes = Object.fromEntries(ROUTES.map((r) => [r.hash, r.path]));
+const hashes = Object.fromEntries([
+  ...ROUTES.map((r) => [r.hash, r.path]),
+  ...Object.entries(OLD_HASHES).map(([hash, name]) => [
+    hash,
+    pageNamed(name).path,
+  ]),
+]);
 const redirect =
   route?.name === "home" &&
-  `(function(){var m=${JSON.stringify(hashes)};function go(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var p=m[h];if(!p)return;if(p===location.pathname)history.replaceState(null,"",p);else location.replace(p)}go();addEventListener("hashchange",go)})();`;
+  `(function(){var m=${JSON.stringify(hashes)};function go(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}if(!Object.prototype.hasOwnProperty.call(m,h))return;var p=m[h];if(p===location.pathname)history.replaceState(null,"",p);else location.replace(p)}go();addEventListener("hashchange",go)})();`;
 ---
 
 {redirect && <script is:inline set:html={redirect} />}

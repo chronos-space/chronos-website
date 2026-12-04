@@ -9,9 +9,13 @@ import Media from "../../components/lab/Media.astro";
 import { route } from "../../data/routes.js";
 
 const PENDING = [
+  "Project origin",
   "Development stage",
   "Technical description",
+  "Technical disciplines",
   "Team",
+  "Technical challenges",
+  "Production considerations",
   "Demonstration media",
 ];
 ---
@@ -24,9 +28,10 @@ const PENDING = [
         <br />
         <em>PROJECT.</em>
       </Fragment>
-      A project identified in the existing Chronos content. Its technical brief,
-      development stage, team information, and approved media remain to be
-      supplied.
+      A project identified in the existing Chronos content. Its origin,
+      technical brief, development stage, team information, and approved media
+      remain to be supplied. It is not assigned to either Product Development
+      stream until its origin is verified.
     </Masthead>
     <section class="lab-section lab-project-profile">
       <Exhibit kind="hand">

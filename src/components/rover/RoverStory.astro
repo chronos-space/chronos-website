@@ -6,7 +6,6 @@
 import RoverChapter from "./RoverChapter.astro";
 import RoverFacts from "./RoverFacts.astro";
 import { ANNOTATIONS, PART_COPY } from "../../data/rover.js";
-import { url } from "../../data/routes.js";
 import { CHAPTERS } from "../../three/rover-story-math.js";
 ---
 
@@ -189,21 +188,6 @@ import { CHAPTERS } from "../../three/rover-story-math.js";
         </p>
       </div>
     </div>
-  </section>
-  <section class="story-after story-finale">
-    <div class="story-section-label">YOUR NEXT STEP</div>
-    <a class="story-final-link" href={url("contact")}>
-      <h2>
-        WHAT WILL
-        <br />
-        YOU <em>BUILD?</em>
-      </h2>
-      <span>↗</span>
-    </a>
-    <p>Ask about the Pre-University Program.</p>
-    <a href={url("programs")} class="story-back-link">
-      Explore all Chronos programs ↗
-    </a>
   </section>
 </div>
 
