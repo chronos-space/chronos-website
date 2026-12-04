@@ -46,7 +46,8 @@ async function hitPoint(page){return page.evaluate(()=>{
  await scroll(page,.16);await page.screenshot({path:path.join(out,'chronos-rover-exploded.png')});
  for(const [name,progress] of [['mechanical',.53],['electronics',.76],['final',.95]]){await scroll(page,progress);await page.screenshot({path:path.join(out,`chronos-rover-${name}.png`)});}
  await page.locator('.story-outcomes').scrollIntoViewIfNeeded();await page.waitForTimeout(200);await page.screenshot({path:path.join(out,'chronos-rover-outcomes.png')});
- await page.locator('.story-finale').scrollIntoViewIfNeeded();await page.waitForTimeout(200);await page.screenshot({path:path.join(out,'chronos-rover-cta.png')});
+ assert.equal(await page.locator('.story-finale').count(),0);
+ assert(await page.evaluate(()=>Math.abs(document.querySelector('.story-program-information').getBoundingClientRect().bottom-document.querySelector('.footer').getBoundingClientRect().top)<1));
  await scroll(page,.72);assert(await page.locator('[data-rover-part="controller"]').isVisible());await page.locator('[data-rover-part="controller"]').click();assert.equal(await page.locator('.story-selection strong').textContent(),'Microcontroller');await page.locator('.story-selection button').click();
  const frames=await page.evaluate(async()=>{
   const e=document.querySelector('.rover-narrative').roverExperience,intervals=[];let last;
@@ -58,7 +59,7 @@ async function hitPoint(page){return page.evaluate(()=>{
  for(const route of ['home','programs','programs/02','services','contact']){
   await page.evaluate(route=>location.hash=route,route);await page.waitForTimeout(150);otherRoutes[route]=await page.locator('#app').innerText();assert(otherRoutes[route].length>50);assert.equal(await page.locator('.rover-canvas').count(),0);
  }
- await page.locator('.nav a[href="#programs"]').click();await page.locator('a[href="#programs/01"]').click();await ready(page);
+ await page.locator('.nav a[href="#programs"]').click();await page.locator('.pe-scene[aria-hidden="false"] a[href="#programs/01"]').click();await ready(page);
  await scroll(page,.95);const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,300);await page.waitForTimeout(200);assert(await page.evaluate(()=>scrollY)>before);
  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}),mp=await mobile.newPage();
  mp.on('pageerror',e=>errors.push(String(e)));mp.on('console',m=>{if(m.type()==='error')errors.push(m.text());});

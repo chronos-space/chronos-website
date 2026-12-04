@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "saved_blend_reopened": true,
+  "assembly_hierarchy_verified": true,
+  "swept_body_clearances_positive": true,
+  "axle_seating_verified": true,
+  "glb_bytes": 1481180,
+  "mesh_instances": 184,
+  "shared_mesh_definitions": 42,
+  "presentation_excluded": true
+}

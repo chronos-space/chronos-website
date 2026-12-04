@@ -1,0 +1,17 @@
+{
+  "blender_version": "5.2.4 LTS",
+  "meshes": 184,
+  "triangles": 89844,
+  "materials": 5,
+  "moving_assemblies": [
+    "Outer_Gimbal_X",
+    "Inner_Gimbal_Z",
+    "Productive_Cassette_Y"
+  ],
+  "radial_clearances_m": {
+    "outer_to_inner": 0.10499999999999998,
+    "inner_to_cassette": 0.2174335456035169
+  },
+  "external_assets": false,
+  "glb_bytes": 1481180
+}
