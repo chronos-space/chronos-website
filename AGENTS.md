@@ -118,6 +118,8 @@ public/            files served as they are
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
+*-blender/         the other Blender projects (journey, glove, earlier heroes); the site
+                   loads copies of their exports from src/assets/models/
 docs/              architecture, the refactor plan, official content, decisions (docs/adr/)
 ```
 

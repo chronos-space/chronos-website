@@ -73,7 +73,7 @@ test("structured data describes the organisation, programs and breadcrumbs", asy
     if (program) {
       const item = data["@graph"].find((n) => n.name === program.title);
       expect(item?.["@type"], route.path).toBe(
-        ["01", "02", "03"].includes(program.n) ? "Course" : "Service",
+        ["01", "02"].includes(program.n) ? "Course" : "Service",
       );
       expect(item.provider["@id"]).toBe(org["@id"]);
       const crumbs = data["@graph"].find(

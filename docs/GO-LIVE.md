@@ -61,13 +61,13 @@ origin/main` rebases every branch at once. Formatting (phase 1) conflicts
 
 ## 2. GitHub (repo Settings > Secrets and variables > Actions)
 
-| Kind     | Name                    | Value                                                                                  |
-| -------- | ----------------------- | -------------------------------------------------------------------------------------- |
-| Secret   | `CLOUDFLARE_API_TOKEN`  | the token from step 1.2                                                                |
-| Secret   | `CLOUDFLARE_ACCOUNT_ID` | the account ID                                                                         |
-| Variable | `CLOUDFLARE_PREVIEWS`   | `on`: every pull request gets a preview                                                |
-| Variable | `PRODUCTION_DEPLOY`     | `on`: approved merges to `main` deploy                                                 |
-| Variable | `SITE_URL`              | the production address, e.g. `https://example.com`; production won't deploy without it |
+| Kind     | Name                    | Value                                                                                |
+| -------- | ----------------------- | ------------------------------------------------------------------------------------ |
+| Secret   | `CLOUDFLARE_API_TOKEN`  | the token from step 1.2                                                              |
+| Secret   | `CLOUDFLARE_ACCOUNT_ID` | the account ID                                                                       |
+| Variable | `CLOUDFLARE_PREVIEWS`   | `on`: every pull request gets a preview                                              |
+| Variable | `PRODUCTION_DEPLOY`     | `on`: approved merges to `main` deploy                                               |
+| Variable | `SITE_URL`              | `https://chronosleb.com`, the production address; production won't deploy without it |
 
 Before turning previews on, create the Worker once: in Cloudflare, **Workers &
 Pages > Create > Worker**, named `chronos-website` (the name in
@@ -79,8 +79,10 @@ ready.
 
 ## 3. Domain
 
-In Cloudflare, add the domain to the account, then **Workers & Pages >
-chronos-website > Settings > Domains & Routes > Add custom domain**.
+The domain is **chronosleb.com**. In Cloudflare, add it to the account, then
+**Workers & Pages > chronos-website > Settings > Domains & Routes > Add custom
+domain**: `chronosleb.com`, plus `www.chronosleb.com` redirecting to it, so
+the site has one address (the canonical URLs use `SITE_URL`).
 Leave "Block AI bots" as decided (refactor plan, decision 3).
 
 ## 4. Once the domain serves HTTPS
@@ -91,7 +93,7 @@ Add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to the
 ## 5. After launch
 
 - Add the site to Google Search Console and Bing Webmaster Tools, and submit
-  `https://<domain>/sitemap-index.xml`.
+  `https://chronosleb.com/sitemap-index.xml`.
 - Check a page with Google's Rich Results Test and a link preview (paste a
   page link into WhatsApp or LinkedIn).
 
@@ -100,7 +102,8 @@ Add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to the
 From the refactor plan, section 14. The site works without them, but these
 need an owner:
 
-1. **Domain and official name.** Set `SITE_URL`. Today the site says
+1. **Official name.** The domain is decided: chronosleb.com (`SITE_URL`,
+   section 2). Today the site says
    "Chronos", "CHRONOS LAB" and "Chronos lab": pick one and use it everywhere,
    including LinkedIn and Google Business Profile. Structured data uses
    "Chronos" with "CHRONOS LAB" as the alternate name.

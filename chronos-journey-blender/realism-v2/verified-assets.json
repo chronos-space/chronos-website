@@ -1,0 +1,78 @@
+[
+  {
+    "asset": "hero_character",
+    "opens": true,
+    "bytes": 645168,
+    "sha256": "a07d1e4e35753474b7b16a4d88fde6f8a312bc00f890fff4428ee414216aae16",
+    "meshes": 21,
+    "embedded_images": 20,
+    "compressed": true,
+    "max_stance_sole_height_error_m": 0.0057286606170237064,
+    "typing_fingertip_height_m": [
+      0.9442763638496399,
+      0.9431448888778686
+    ],
+    "bones": 37,
+    "clips": [
+      "Hero_Collaborate",
+      "Hero_HandlePrototype",
+      "Hero_Idle",
+      "Hero_PauseTurn",
+      "Hero_PushCart",
+      "Hero_Walk",
+      "Hero_Workstation"
+    ]
+  },
+  {
+    "asset": "colleague_character",
+    "opens": true,
+    "bytes": 646556,
+    "sha256": "e7410c0f99ae92cd5ac73eb33aeda7d2a6304b0823ac1129dfebdaa2e6039430",
+    "meshes": 21,
+    "embedded_images": 20,
+    "compressed": true,
+    "max_stance_sole_height_error_m": 0.0057286606170237064,
+    "typing_fingertip_height_m": [
+      0.9442763638496399,
+      0.9431448888778686
+    ],
+    "bones": 37,
+    "clips": [
+      "Colleague_Collaborate",
+      "Colleague_HandlePrototype",
+      "Colleague_Idle",
+      "Colleague_PauseTurn",
+      "Colleague_PushCart",
+      "Colleague_Walk",
+      "Colleague_Workstation"
+    ]
+  },
+  {
+    "asset": "human_story_environment",
+    "opens": true,
+    "bytes": 1041304,
+    "sha256": "3f1b61fac70191c8ad3acff58eb9500bcfe87d39090bf93821bdd1d1ef993bb4",
+    "meshes": 49,
+    "embedded_images": 24,
+    "compressed": true
+  },
+  {
+    "asset": "chronos_journey",
+    "opens": true,
+    "bytes": 2711236,
+    "sha256": "fdb8e851ae665438841ae950a923fe0212270af4ad0877491e294807a9742de6",
+    "meshes": 240,
+    "embedded_images": 32,
+    "compressed": true
+  },
+  {
+    "asset": "chronos_productive_system",
+    "opens": true,
+    "bytes": 1366332,
+    "sha256": "e05bd3d48506d41b4de52f9efe76c3c894fbdd861e3a7f0dc2da250d3c3bc750",
+    "meshes": 139,
+    "embedded_images": 17,
+    "compressed": true,
+    "rear_drive_clearance_m": 0.09
+  }
+]

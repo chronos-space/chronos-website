@@ -1,0 +1,16 @@
+{
+  "blender_version": "5.2.4 LTS",
+  "source_meshes": 284,
+  "triangles": 61936,
+  "runtime_meshes": 135,
+  "glb_bytes": 2671096,
+  "external_assets": false,
+  "product": "generic folded sheet-metal module with service cover",
+  "zones": [
+    "Input_Staging",
+    "Forming_Unit",
+    "Assembly_Unit",
+    "Output_Staging"
+  ],
+  "runtime_static_batching": true
+}

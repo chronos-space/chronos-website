@@ -1,0 +1,190 @@
+---
+// Program 03, Product Development: its two streams (university projects and
+// Chronos-initiated enterprises), the production considerations they share,
+// and the project origins. The other programs use [slug].astro.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Cta from "../../components/lab/Cta.astro";
+import Label from "../../components/lab/Label.astro";
+import LabLink from "../../components/lab/LabLink.astro";
+import LabPage from "../../components/lab/LabPage.astro";
+import Media from "../../components/lab/Media.astro";
+import ProjectOrigins from "../../components/lab/ProjectOrigins.astro";
+import SectionHead from "../../components/lab/SectionHead.astro";
+import {
+  enterpriseProcess,
+  productionConsiderations,
+  productStreams,
+  programs,
+} from "../../data/programs.js";
+import { programPage } from "../../data/routes.js";
+
+const p = programs.find((program) => program.n === "03");
+if (!p) throw new Error("Program 03 is missing from src/data/programs.js");
+const [university, enterprise] = productStreams;
+---
+
+<BaseLayout route={programPage(p.n)}>
+  <LabPage name="program-detail lab-product-development">
+    <section class="lab-masthead">
+      <Label>CHRONOS / PROGRAM {p.n}</Label>
+      <div class="lab-mast-grid">
+        <h1>
+          FROM IDEAS
+          <br />
+          <em>TO PRODUCTION.</em>
+        </h1>
+        <div class="lab-mast-copy">
+          <p class="lab-lead">{p.title}</p>
+          <p>{p.detail}</p>
+          <LabLink to="programs">All programs</LabLink>
+        </div>
+      </div>
+      <div class="lab-mast-line">
+        <span>TECHNICAL EXPERTISE. PRODUCTIVE CAPACITY.</span>
+        <span>LEBANON / CHRONOS LAB</span>
+      </div>
+    </section>
+    <section class="lab-section">
+      <SectionHead
+        label="TWO PATHS TO PRODUCT DEVELOPMENT"
+        copy="Both streams connect technical development with economic feasibility and the growth of productive capacity in Lebanon."
+      >
+        DIFFERENT ORIGINS.
+        <br />
+        <em>A PRODUCTIVE HORIZON.</em>
+      </SectionHead>
+      <nav class="pd-paths" aria-label="Product Development streams">
+        {productStreams.map((stream) => (
+          <a href={`#stream-${stream.id}`}>
+            <span class="lab-number">{stream.n}</span>
+            <div>
+              <small>{stream.origin}</small>
+              <h2>{stream.title}</h2>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </nav>
+    </section>
+    <section class="lab-section lab-tone pd-stream" id="stream-university">
+      <Label>STREAM 01 / STUDENT-INITIATED PROJECTS</Label>
+      <div class="pd-stream-grid">
+        <div>
+          <h2>{university.title}</h2>
+          <p class="lab-lead">
+            Students bring the project.
+            <br />
+            Chronos helps develop it.
+          </p>
+        </div>
+        <div>
+          <p>{university.intro}</p>
+          <ul class="pd-support">
+            {university.support.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <div class="pd-objective">
+            <Label>THE OBJECTIVE</Label>
+            <p>{university.goal}</p>
+          </div>
+        </div>
+      </div>
+      <Media
+        name="University project examples"
+        kind="VERIFIED PROJECT MEDIA"
+        detail="Reserved for examples with confirmed origin and permission to publish. No project or outcome is invented here."
+      />
+    </section>
+    <section class="lab-section pd-stream" id="stream-enterprise">
+      <Label>STREAM 02 / CHRONOS-INITIATED PROJECTS</Label>
+      <div class="pd-stream-grid">
+        <div>
+          <h2>{enterprise.title}</h2>
+          <p class="lab-lead">
+            Chronos initiates the development.
+            <br />
+            The goal is a new productive enterprise.
+          </p>
+        </div>
+        <div>
+          <p>{enterprise.intro}</p>
+          <ul class="pd-support">
+            {enterprise.support.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <div class="pd-objective">
+            <Label>THE OBJECTIVE</Label>
+            <p>{enterprise.goal}</p>
+          </div>
+        </div>
+      </div>
+      <ol
+        class="pd-process"
+        aria-label="Proposed enterprise development process"
+      >
+        {enterpriseProcess.map((step, i) => (
+          <li>
+            <span>0{i + 1}</span>
+            <strong>{step.toUpperCase()}</strong>
+            {i < enterpriseProcess.length - 1 && <b aria-hidden="true">→</b>}
+          </li>
+        ))}
+      </ol>
+      <p class="lab-note">
+        A proposed development process, not a claim that products or companies
+        have already reached these stages.
+      </p>
+      <p class="pd-enterprise-outcome">
+        The ultimate objective is not simply a finished prototype or a product
+        sold by the laboratory. It is the establishment of a new company capable
+        of producing the product.
+      </p>
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead
+        label="FROM PROTOTYPE TO PRODUCTION"
+        copy="Technical choices and economic feasibility inform one another throughout both streams. Developing a product, preparing its manufacture and establishing a company are distinct parts of the work."
+      >
+        ENGINEERING.
+        <br />
+        <em>ECONOMIC FEASIBILITY.</em>
+      </SectionHead>
+      <ol class="pd-considerations">
+        {productionConsiderations.map((item, i) => (
+          <li>
+            <span>0{i + 1}</span>
+            <h3>{item}</h3>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section class="lab-section" id="development-projects">
+      <SectionHead
+        label="PROJECTS / TWO ORIGINS"
+        copy="Project records will distinguish university-initiated work from Chronos-initiated development."
+      >
+        DOCUMENT THE WORK.
+        <br />
+        <em>IDENTIFY ITS ORIGIN.</em>
+      </SectionHead>
+      <ProjectOrigins unverified />
+      <p class="lab-note">
+        Each verified record will include its name, description, origin,
+        technical disciplines, development stage, approved media, technical
+        challenges and production considerations.
+      </p>
+      <LabLink to="projects">Explore project records</LabLink>
+    </section>
+    <Cta copy="University teams seeking project incubation and people interested in developing new productive enterprises can start a conversation.">
+      EXPLORE.
+      <br />
+      DEVELOP. <em>COLLABORATE.</em>
+    </Cta>
+    <p class="pd-inquiry-note lab-note">
+      The contact form currently copies an inquiry. It does not send messages or
+      submit an application. No deadlines or prices are published.
+    </p>
+  </LabPage>
+</BaseLayout>

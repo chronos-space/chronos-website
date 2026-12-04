@@ -1,0 +1,9 @@
+{
+  "blender_version": "5.2.4 LTS",
+  "original_assets": true,
+  "external_models": false,
+  "source_meshes": 958,
+  "runtime_meshes": 203,
+  "triangles": 114680,
+  "glb_bytes": 5382108
+}

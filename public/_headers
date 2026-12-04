@@ -3,12 +3,15 @@
 # HTML keeps Cloudflare's default caching (always revalidated). Files with a
 # content hash in their name never change, so browsers keep them for a year.
 # Add Strict-Transport-Security once the domain is live and HTTPS-only.
+# blob: in connect-src and worker-src is for three.js: its glTF loader reads
+# the textures packed inside a model from blob URLs, and the Draco decoder
+# (the homepage journey's compressed models) starts its workers from one.
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' __INLINE_SCRIPT_HASHES__ 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' __INLINE_SCRIPT_HASHES__ 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()

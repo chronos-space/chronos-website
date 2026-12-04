@@ -1,6 +1,7 @@
 ---
 // The page of each program, except the Pre-University Program, whose page is
-// the rover story (pre-university.astro).
+// the rover story (pre-university.astro), and Product Development
+// (product-development.astro).
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Label from "../../components/lab/Label.astro";
 import LabLink from "../../components/lab/LabLink.astro";
@@ -13,7 +14,7 @@ import { ROVER_PROGRAM, programPage } from "../../data/routes.js";
 
 export function getStaticPaths() {
   return programs
-    .filter((program) => program.n !== ROVER_PROGRAM)
+    .filter((program) => ![ROVER_PROGRAM, "03"].includes(program.n))
     .map((program) => ({ params: { slug: program.slug }, props: { program } }));
 }
 
@@ -32,6 +33,16 @@ const { program: p } = Astro.props;
         All programs
       </LabLink>
     </Masthead>
+    {p.n === "04" && (
+      // The old program 04 is now part of 03 (OLD_HASHES in routes.js).
+      <aside class="lab-route-migration" aria-label="Program numbering update">
+        <p>
+          Program numbering has changed. Looking for the former Product
+          Development and Enterprise Support program? It is now part of{" "}
+          <LabLink to="program-03">Program 03 — Product Development</LabLink>.
+        </p>
+      </aside>
+    )}
     <section class="lab-section lab-detail-grid">
       <aside>
         <Label>PROGRAM / {p.n}</Label>

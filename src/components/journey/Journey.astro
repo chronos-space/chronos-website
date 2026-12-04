@@ -1,0 +1,131 @@
+---
+// The homepage journey: one sticky 3D scene that follows a graduate through
+// five chapters as the visitor scrolls (src/three/chronos-journey.js). The
+// chapters are real text, so the story reads without JavaScript or WebGL;
+// the 3D loads after the page, and only where the visitor allows motion it
+// animates.
+import { chapters } from "../../data/journey.js";
+import { url } from "../../data/routes.js";
+
+const last = chapters.length - 1;
+---
+
+<section class="chronos-journey" aria-label="From consumption to production">
+  <div class="journey-stage">
+    <div
+      class="journey-media"
+      role="group"
+      aria-label="A young adult at an airport, an idle project, a possible future working with a Chronos team, production, mentorship, and connected workshops."
+    >
+      <p class="journey-loading" role="status">
+        Preparing the story.
+      </p>
+    </div>
+    <div class="journey-scrim" aria-hidden="true"></div>
+    <div class="journey-top">
+      <span>CHRONOS / FROM CONSUMPTION TO PRODUCTION</span>
+      <button type="button" data-journey-skip>
+        Skip story ↗
+      </button>
+    </div>
+    <div class="journey-captions">
+      {chapters.map((c, i) => {
+        const Heading = i ? "h2" : "h1";
+        return (
+          <article
+            id={`journey-chapter-${i}`}
+            class="journey-chapter"
+            data-chapter={i}
+          >
+            <span class="journey-eyebrow">
+              0{i + 1} / {c.name.toUpperCase()}
+              {i === last && " / A VISION"}
+            </span>
+            <Heading>
+              {c.title.map((line, j) => (
+                <span
+                  class:list={{ "journey-accent": j === c.title.length - 1 }}
+                >
+                  {line}
+                </span>
+              ))}
+            </Heading>
+            <p>{c.copy}</p>
+            <small>{c.note}</small>
+            {i === 0 && (
+              <button class="journey-action" type="button" data-journey-go="1">
+                Scroll to explore <span>↓</span>
+              </button>
+            )}
+            {i === last && (
+              <div class="journey-actions">
+                <a class="journey-action" href={url("programs")}>
+                  Explore our programs <span>↗</span>
+                </a>
+                <a class="journey-action" href={url("about")}>
+                  Why Chronos <span>↗</span>
+                </a>
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+    <nav class="journey-nav" aria-label="Story chapters">
+      {chapters.map((c, i) => (
+        <button
+          type="button"
+          data-journey-go={i}
+          aria-controls={`journey-chapter-${i}`}
+          aria-label={`0${i + 1} ${c.name}`}
+        >
+          <span>0{i + 1}</span> <b>{c.name}</b>
+        </button>
+      ))}
+      <span class="journey-line" aria-hidden="true">
+        <i></i>
+      </span>
+    </nav>
+    <div class="journey-foot">
+      <span>CHRONOS’S INSTITUTIONAL PERSPECTIVE / A CONCEPTUAL WORLD</span>
+      <span>ACCUMULATION DEMANDS A DIFFERENT RELATIONSHIP WITH TIME.</span>
+    </div>
+  </div>
+</section>
+
+<!--
+  Picks the journey's layout before the page is first drawn, so nothing moves
+  when the 3D arrives: the animated story, the still one (reduced motion), or
+  text only when the browser has no WebGL 2 (the 3D then doesn't load at all).
+  Inline, so it runs at once; postbuild.mjs adds its hash to the CSP.
+-->
+<script is:inline>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    var gl;
+    try {
+      gl = document.createElement("canvas").getContext("webgl2");
+    } catch {
+      gl = null;
+    }
+    if (gl) {
+      var lose = gl.getExtension("WEBGL_lose_context");
+      if (lose) lose.loseContext();
+      root.classList.add(
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "journey-reduced"
+          : "journey-enhanced",
+      );
+      return;
+    }
+    root.classList.add("journey-fallback");
+    root.dataset.journeyReady = "fallback";
+    root.querySelector(".journey-loading").textContent =
+      "The 3D view is unavailable. Read the complete story below, or continue to Chronos.";
+  })();
+</script>
+
+<script>
+  import { startJourney } from "../../scripts/journey.js";
+  startJourney();
+</script>

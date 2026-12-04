@@ -1,7 +1,8 @@
 // Real pages: old `#` links redirect, unknown addresses get the 404 page, and
 // every page is readable without JavaScript.
-import { programs } from "../../src/data/programs.js";
-import { ROUTES } from "../site.js";
+import { programs, productStreams } from "../../src/data/programs.js";
+import { OLD_HASHES } from "../../src/data/routes.js";
+import { ROUTES, route } from "../site.js";
 import { expect, newContext, test } from "./helpers.js";
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
@@ -14,6 +15,31 @@ test("old # addresses redirect to the new pages", async ({ page }) => {
       new RegExp(`^http://127\\.0\\.0\\.1:\\d+${escape(route.path)}$`),
     );
   }
+});
+
+test("old # links to the renumbered programs still lead somewhere", async ({
+  page,
+}) => {
+  for (const [hash, name] of Object.entries(OLD_HASHES)) {
+    await page.goto("about:blank");
+    await page.goto(`/#${hash}`);
+    await expect(page, `#${hash}`).toHaveURL(
+      new RegExp(`${escape(route(name).path)}$`),
+    );
+  }
+  // The old 04 is now consulting, which says where the old program went.
+  await page.goto("/#programs/04");
+  await expect(page).toHaveURL(/\/programs\/consulting\/$/);
+  await page
+    .locator(".lab-route-migration")
+    .getByRole("link", { name: /Product Development/ })
+    .click();
+  await expect(page).toHaveURL(/\/programs\/product-development\/$/);
+});
+
+test("a # name that isn't a page stays on the home page", async ({ page }) => {
+  await page.goto("/#constructor");
+  await expect(page).toHaveURL(/\/#constructor$/);
 });
 
 test("an old # link followed on the home page redirects too", async ({
@@ -43,7 +69,10 @@ test("every page is readable without JavaScript", async ({ browser }) => {
     await expect(page.locator("h1").first(), route.path).toBeVisible();
     const program = programs.find((p) => p.n === route.program);
     if (program) {
-      expect(text, route.path).toContain(program.aud);
+      // Product Development's page presents its two streams, not one audience.
+      const facts =
+        program.n === "03" ? productStreams.map((s) => s.title) : [program.aud];
+      for (const fact of facts) expect(text, route.path).toContain(fact);
       expect(text.toLowerCase(), route.path).toContain(
         program.title.toLowerCase().replace(" program", ""),
       );

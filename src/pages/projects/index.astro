@@ -6,6 +6,7 @@ import ExplodeButton from "../../components/lab/ExplodeButton.astro";
 import Label from "../../components/lab/Label.astro";
 import LabPage from "../../components/lab/LabPage.astro";
 import Masthead from "../../components/lab/Masthead.astro";
+import ProjectOrigins from "../../components/lab/ProjectOrigins.astro";
 import ProjectPreview from "../../components/lab/ProjectPreview.astro";
 import SectionHead from "../../components/lab/SectionHead.astro";
 import { route } from "../../data/routes.js";
@@ -20,14 +21,15 @@ const STAGES = [
 
 <BaseLayout route={route("projects")}>
   <LabPage name="projects">
-    <Masthead index="PROJECTS / INCUBATOR">
+    <Masthead index="PROJECTS / PRODUCT DEVELOPMENT">
       <Fragment slot="title">
         AN IDEA IS
         <br />
         <em>ONLY THE START.</em>
       </Fragment>
-      Research, technical development, and feasibility studies help student
-      projects move toward products that can be manufactured locally.
+      University-initiated and Chronos-initiated projects connect research,
+      technical development and economic feasibility. Project origin is
+      identified only when verified.
     </Masthead>
     <section class="lab-section lab-process-section">
       <ol class="lab-process">
@@ -53,6 +55,8 @@ const STAGES = [
         <br />
         <em>DEVELOPMENT.</em>
       </SectionHead>
+      <ProjectOrigins />
+      <Label>ORIGIN AWAITING VERIFICATION</Label>
       <ProjectPreview />
     </section>
     <section class="lab-section lab-tone lab-film">

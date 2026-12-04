@@ -41,26 +41,53 @@ test("the navigation marks the current page", async ({ page }) => {
   await expect(page.locator("#site-contact-nav")).toHaveCount(1);
 });
 
-test("programs open, link to their details, and browser history works", async ({
+test("the programs exhibition scrolls to each program and links to its page", async ({
   page,
 }) => {
   await go(page, "programs");
-  const programs = page.locator(".lab-program");
-  await expect(programs).toHaveCount(5);
-  await programs.nth(3).locator("summary").click();
-  await expect(programs.nth(3)).toHaveAttribute("open", "");
-  await programs
-    .nth(3)
-    .getByRole("link", { name: "Explore this program" })
+  await expect(page.locator(".pe-scene")).toHaveCount(4);
+  const buttons = page.locator(".pe-navigation [data-program-go]");
+  await expect(buttons).toHaveCount(4);
+  // The numbered buttons and their keys scroll to a program.
+  await buttons.first().focus();
+  await page.keyboard.press("End");
+  await expect(buttons.nth(3)).toHaveAttribute("aria-current", "step");
+  await buttons.nth(1).click();
+  await expect(buttons.nth(1)).toHaveAttribute("aria-current", "step");
+  await buttons.nth(3).click();
+  await expect(buttons.nth(3)).toHaveAttribute("aria-current", "step");
+  await page
+    .locator("#program-scene-04")
+    .getByRole("link", { name: "Explore Program" })
     .click();
   await expectAt(page, "program-04");
-  await expect(page.locator("h1")).toContainText("CAPACITY");
+  await expect(page.locator("h1")).toContainText("EXPERTISE PUT TO WORK");
   await page.goBack();
   await expectAt(page, "programs");
   await page.goForward();
   await expectAt(page, "program-04");
   await page.reload();
   expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("each program's 3D exhibit loads", async ({ page }) => {
+  await go(page, "programs");
+  const buttons = page.locator(".pe-navigation [data-program-go]");
+  for (const [i, kind] of [
+    "rover",
+    "network",
+    "glove",
+    "workspace",
+  ].entries()) {
+    // Each exhibit starts when its program is on screen.
+    await buttons.nth(i).click();
+    await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step");
+    const exhibit = page.locator(`.pe-${kind}`);
+    await expect(exhibit, kind).toHaveAttribute(`data-${kind}-ready`, "true", {
+      timeout: 30_000,
+    });
+    await expect(exhibit.locator("canvas"), kind).toHaveCount(1);
+  }
 });
 
 test("equipment filters and the access preview", async ({ page }) => {
@@ -135,21 +162,26 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await context.close();
 });
 
-test("the home exhibit and its pose buttons", async ({ page }) => {
+test("the home journey loads, moves between chapters and can be skipped", async ({
+  page,
+}) => {
   await go(page, "home");
-  const canvas = page.locator("#hero-canvas canvas");
-  await canvas.waitFor();
-  await page.locator('[data-pose="reach"]').click();
-  await expect(page.locator('[data-pose="reach"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await expect(page.locator('[data-pose="build"]')).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
-  await canvas.focus();
-  await page.keyboard.press("ArrowRight");
+  const journey = page.locator(".chronos-journey");
+  await expect(journey).toHaveAttribute("data-journey-ready", "true", {
+    timeout: 30_000,
+  });
+  await expect(journey.locator(".journey-media canvas")).toHaveCount(1);
+  await expect(journey.locator(".journey-chapter")).toHaveCount(5);
+  const chapters = journey.locator(".journey-nav [data-journey-go]");
+  await chapters.nth(2).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  // The chapter changes with the scene's animation, which is slow in a
+  // headless browser drawing WebGL without a GPU.
+  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step", {
+    timeout: 30_000,
+  });
+  await journey.getByRole("button", { name: /Skip story/ }).click();
+  await expect(page.locator("#home-content")).toBeFocused();
 });
 
 test("the drive exhibit explodes and assembles", async ({ page }) => {

@@ -1,6 +1,9 @@
-// The five programs, from the official English content supplied by Chronos.
-// `n` is the program's number on the site; `slug` is its URL
-// (/programs/<slug>/). Pages, structured data and llms.txt all read this.
+// The four programs. Programs 01, 02 and 04 come from the official English
+// content supplied by Chronos; program 03 and its two streams come from the
+// later restructuring brief (docs/content/program-route-migration.md), which
+// merged the old programs 03 and 04. `n` is the program's number on the site;
+// `slug` is its URL (/programs/<slug>/). Pages, structured data and llms.txt
+// all read this.
 export const programs = [
   {
     n: "01",
@@ -24,6 +27,13 @@ export const programs = [
       "AI applications",
       "Robotics",
     ],
+    // How the Programs exhibition (/programs/) introduces it.
+    exhibition: {
+      verb: "EXPLORE",
+      headline: ["EXPLORE YOUR", "FUTURE."],
+      text: "Discover engineering through a hands-on project combining programming, design, electronics, and robotics.",
+      meta: "Grades 11–12 / Two months",
+    },
   },
   {
     n: "02",
@@ -46,56 +56,49 @@ export const programs = [
       "Architecture & civil engineering",
       "Media",
     ],
+    // How the Programs exhibition (/programs/) introduces it.
+    exhibition: {
+      verb: "SPECIALIZE",
+      headline: ["BUILD YOUR", "EXPERTISE."],
+      text: "Develop practical, specialized skills that connect technical knowledge to real productive work.",
+      meta: "University students and recent graduates",
+    },
   },
   {
     n: "03",
-    slug: "incubation",
-    title: "University Project Incubation",
-    aud: "University students",
-    duration: "One academic year",
-    schedule: "Project development throughout the academic year",
-    theme: "Beyond the prototype.",
+    slug: "product-development",
+    title: "Product Development",
+    aud: "University teams & Chronos-initiated development teams",
+    duration: "Project development",
+    schedule: "Scope and availability to be confirmed with the team",
+    theme: "From ideas to production.",
     summary:
-      "Develop student projects into products viable for local manufacturing.",
+      "We develop university projects into viable products and initiate our own product-development projects to establish new productive enterprises in Lebanon.",
     detail:
-      "Students gain shared workspace, essential tools and equipment, and hands-on technical mentorship. Engineering development runs alongside financial feasibility and market studies from the earliest stages. Energy, raw materials, production costs, local industrial capacity, and target markets inform the design from day one.",
-    goal: "Transform promising student prototypes into viable products ready to be scaled and manufactured by lasting enterprises in Lebanon.",
+      "Chronos develops products through two complementary paths: supporting university students in transforming their projects into viable products, and initiating its own development projects to establish new productive enterprises in Lebanon.",
+    goal: "Develop technically and economically viable products, and the foundations for new productive enterprises in Lebanon.",
     subjects: [
-      "Workspace & equipment",
-      "Technical mentorship",
-      "Research & development",
-      "Production costing",
-      "Feasibility & market studies",
-      "Commercial readiness",
+      "University Project Incubation",
+      "Development of New Productive Enterprises",
+      "Research & engineering",
+      "Prototyping & testing",
+      "Production costs & feasibility",
+      "Market analysis",
+      "Manufacturing readiness",
     ],
+    // How the Programs exhibition (/programs/) introduces it.
+    exhibition: {
+      verb: "DEVELOP",
+      headline: ["FROM IDEAS", "TO PRODUCTION."],
+      text: "We develop university projects into viable products and initiate our own product-development projects to establish new productive enterprises in Lebanon.",
+      meta: "UNIVERSITY PROJECTS / NEW PRODUCTIVE ENTERPRISES",
+    },
   },
   {
     n: "04",
-    slug: "enterprise-support",
-    title: "Product Development and Enterprise Support",
-    aud: "New & existing productive enterprises",
-    duration: "Progressive rollout",
-    schedule: "Scope develops with the lab’s technical capacity",
-    theme: "Capacity to produce.",
-    summary:
-      "Shared infrastructure and research that strengthen productive enterprises.",
-    detail:
-      "Drawing on expertise taking root in the lab, the team develops products that can form the foundations of new productive enterprises. Existing businesses gain access to equipment, fabrication tools, technical know-how, and research capacity. Products continue to be refined even after prototypes enter commercial production.",
-    goal: "Lower R&D costs for businesses and support new products and productive enterprises.",
-    subjects: [
-      "Product development",
-      "Shared equipment",
-      "Fabrication infrastructure",
-      "Applied research",
-      "Technical expertise",
-      "Enterprise support",
-    ],
-  },
-  {
-    n: "05",
     slug: "consulting",
     title: "Consulting and Engineering Services",
-    aud: "Businesses in Lebanon & abroad",
+    aud: "Individuals, businesses & institutions",
     duration: "Project-based",
     schedule: "Scope and availability to be confirmed with the team",
     theme: "Expertise put to work.",
@@ -112,5 +115,91 @@ export const programs = [
       "Custom technical solutions",
       "Applied engineering",
     ],
+    // How the Programs exhibition (/programs/) introduces it.
+    exhibition: {
+      verb: "COLLABORATE",
+      headline: ["SOLVE REAL", "PROBLEMS."],
+      text: "Provide software, mechanical, electronic, robotic, and customized engineering solutions.",
+      meta: "Businesses in Lebanon and abroad",
+    },
+  },
+];
+
+// The two streams of Program 03, Product Development.
+export const productStreams = [
+  {
+    id: "university",
+    n: "01",
+    title: "University Project Incubation",
+    origin: "STUDENTS INITIATE / CHRONOS DEVELOPS",
+    intro:
+      "University students bring their own projects to Chronos. We help develop them beyond their original academic requirements, connecting technical work with the realities of production.",
+    goal: "Transform university projects into technically and economically viable products that can be manufactured and commercialized through productive enterprises in Lebanon.",
+    support: [
+      "Technical mentorship",
+      "Research and development",
+      "Laboratory equipment and infrastructure",
+      "Engineering design",
+      "Prototyping and testing",
+      "Production feasibility studies",
+      "Cost analysis",
+      "Market research",
+      "Moving from prototypes toward viable products",
+    ],
+  },
+  {
+    id: "enterprise",
+    n: "02",
+    title: "Development of New Productive Enterprises",
+    origin: "CHRONOS INITIATES / NEW ENTERPRISES PRODUCE",
+    intro:
+      "Chronos identifies productive opportunities and initiates product-development projects. Multidisciplinary teams build the required expertise and develop products with the explicit goal of establishing new productive companies in Lebanon.",
+    goal: "Develop products that provide the technical and economic foundations for establishing new productive enterprises in Lebanon.",
+    support: [
+      "Identifying product opportunities",
+      "Assessing technical and economic feasibility",
+      "Building multidisciplinary development teams",
+      "Research and engineering",
+      "Designing and prototyping products",
+      "Studying production processes and costs",
+      "Identifying potential markets",
+      "Preparing products for manufacturing",
+      "Supporting the establishment of new productive enterprises",
+    ],
+  },
+];
+
+export const enterpriseProcess = [
+  "Identify opportunity",
+  "Research & develop",
+  "Design & prototype",
+  "Assess production",
+  "Establish productive enterprise",
+];
+
+export const productionConsiderations = [
+  "Product design and engineering",
+  "Research and development",
+  "Prototyping and testing",
+  "Materials and manufacturing processes",
+  "Production costs",
+  "Financial feasibility",
+  "Market analysis",
+  "Manufacturing readiness",
+];
+
+// A project goes in a category only once its origin is verified. Never infer
+// it from a project's academic context or media.
+export const projectOrigins = [
+  {
+    id: "university",
+    title: "University-Initiated Projects",
+    description: "Projects brought to Chronos by university students.",
+  },
+  {
+    id: "chronos",
+    title: "Chronos-Initiated Projects",
+    description:
+      "Product-development projects initiated by Chronos toward new productive enterprises.",
   },
 ];

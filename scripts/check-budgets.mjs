@@ -52,7 +52,9 @@ const pages = fs
 for (const page of pages) {
   const html = fs.readFileSync(path.join(DIST, page), "utf8");
   const has3D =
-    /id="hero-canvas"|id="space-visual"|data-scene=|rover-narrative/.test(html);
+    /id="hero-canvas"|id="space-visual"|data-scene=|rover-narrative|chronos-journey|data-program-media/.test(
+      html,
+    );
   const scripts = [...html.matchAll(/<script[^>]*\bsrc="\/([^"]+)"/g)].map(
     (m) => m[1],
   );

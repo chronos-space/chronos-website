@@ -132,18 +132,24 @@ src/components/     Head, Header, Footer, ScrollProgress, Toast
   lab/              page sections: Masthead, SectionHead, LabLink, Media, Cta, Exhibit,
                     ProgramRows, EquipmentFilter, ContactForm, ...
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
+  journey/          the homepage journey
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,
-                    lab-page.js (reveals), exhibits.js (lazy 3D), toast.js
-src/three/          the 3D exhibits and the rover (three.js)
-src/data/           the facts: programs, people, equipment, services, rover; every page's
+                    lab-page.js (reveals), exhibits.js (lazy 3D), journey.js,
+                    programs-explorer.js, toast.js
+src/three/          the 3D exhibits, the rover, the homepage journey and the
+                    Programs exhibits (three.js)
+src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
-src/styles/         fonts.css and the four global stylesheets, in this order
-src/assets/         logo, fonts and the rover model (hashed file names when built)
+src/styles/         fonts.css and the global stylesheets, in the order BaseLayout imports them
+src/assets/         logo, fonts and the 3D models (hashed file names when built)
 public/             files served as they are: favicon, _headers, og/ preview image
 tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
 scripts/            test server, link check, budgets, model compression, test runners,
                     and the git hooks (git-hooks/, installed by npm ci)
 rover-blender/      the editable Blender rover, its generator and the raw GLB export
+*-blender/          the other Blender projects: the journey (chronos-journey-blender/,
+                    whose realism-v2/ the site loads), the glove, and the earlier
+                    Core and workcell heroes
 docs/               architecture, the refactor plan, going live, decisions (docs/adr/)
 ```
 
@@ -163,9 +169,11 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 
 ## Performance
 
-- Pages without 3D load 3 KB of JavaScript (gzip). The five pages with 3D load
-  three.js only when an exhibit comes near the screen (about 174 KB gzip).
-- One stylesheet (18 KB gzip). Fonts are self-hosted and preloaded: no
+- Pages without 3D load 1 to 4 KB of JavaScript (gzip). The pages with 3D
+  load three.js after the page or when an exhibit comes near the screen
+  (165 to 199 KB gzip; the home page and Programs are closest to the 200 KB
+  budget).
+- One stylesheet (21 KB gzip). Fonts are self-hosted and preloaded: no
   requests to Google or any other host.
 - The rover model is meshopt-compressed: 0.96 MB instead of 5.4 MB, with the
   same nodes, names and transforms (`npm run model:optimize`).
@@ -237,4 +245,6 @@ nothing. The Arabic version and real booking or messaging are future work.
 
 ## Third-party code
 
-three.js 0.187.0 (MIT) comes from npm and is bundled by Astro.
+three.js 0.187.0 (MIT) comes from npm and is bundled by Astro, with its glTF
+Draco decoder (Apache-2.0). The journey's characters keep MakeHuman's CC0
+facial topology; see `chronos-journey-blender/realism-v2/SOURCES.md`.

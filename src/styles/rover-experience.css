@@ -720,46 +720,6 @@
   font-size: 8px;
 }
 
-.story-finale {
-  background: #0b1c27;
-  padding-top: 85px;
-  padding-bottom: 70px;
-}
-
-.story-final-link {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 40px;
-  margin-bottom: 35px;
-}
-
-.story-final-link h2 {
-  font-size: clamp(60px, 7vw, 110px);
-}
-
-.story-final-link > span {
-  font-size: 100px;
-  color: #9c3231;
-  transition: transform 0.25s;
-}
-
-.story-final-link:hover > span {
-  transform: translate(8px, -8px);
-}
-
-.story-finale p {
-  color: #8daabd;
-  font-size: 13px;
-}
-
-.story-back-link {
-  font-size: 11px;
-  color: #7199b2;
-  border-bottom: 1px solid #3c82a244;
-  padding-bottom: 6px;
-}
-
 .rover-program-page :focus-visible {
   outline: 2px solid #9c3231;
   outline-offset: 5px;
@@ -1073,18 +1033,6 @@
 
   .story-program-information .story-facts dt {
     font-size: 7px;
-  }
-
-  .story-final-link h2 {
-    font-size: clamp(44px, 12vw, 65px);
-  }
-
-  .story-final-link > span {
-    font-size: 62px;
-  }
-
-  .story-final-link {
-    gap: 15px;
   }
 
   .story-transcript > section {
@@ -1516,23 +1464,6 @@
   border-bottom: 1px solid #83a9bc22;
 }
 
-.rover-program-page .story-finale {
-  background:
-    radial-gradient(ellipse at 95% 90%, #9c323122, transparent 65%), #0a1923;
-  padding-top: 56px;
-  padding-bottom: 64px;
-}
-
-.rover-program-page .story-final-link h2 {
-  font-size: clamp(58px, 7.6vw, 116px);
-}
-
-.rover-program-page .story-final-link {
-  padding-bottom: 25px;
-  border-bottom: 1px solid #83a9bc22;
-  margin-bottom: 25px;
-}
-
 @media (max-width: 760px) {
   .rover-program-page .story-caption {
     left: 22px;
@@ -1609,10 +1540,6 @@
   .rover-program-page .story-outcome-notes {
     margin-top: 30px;
     gap: 22px;
-  }
-
-  .rover-program-page .story-final-link h2 {
-    font-size: clamp(43px, 12vw, 64px);
   }
 }
 
