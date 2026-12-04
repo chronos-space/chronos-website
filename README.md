@@ -41,19 +41,24 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   (`src/`, `public/`, `astro.config.mjs`, `package.json`, `package-lock.json`,
   or the visual and Lighthouse tests and their scripts), it also runs
   `npm run lhci` (about 2 minutes in all). The visual test is deprecated for
-  now and isn't run.
+  now and isn't run. The hook only warns: if a check fails, or can't run on
+  your laptop, it says so and the push goes ahead.
 - **A pull request that is ready for review:** CI
   (`.github/workflows/ci.yml`) runs `npm run check:ci` (everything except
   the visual test) when it is opened,
   reopened or marked ready, and on each push to it. Draft pull requests and
-  documentation-only changes skip it.
+  documentation-only changes skip it. Its `check` is required, so a pull
+  request whose checks fail can't be merged.
 - **A merge to `main`:** `deploy.yml` checks again, then deploys (once
   Cloudflare is set up: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)).
 
-So mistakes are caught on your laptop, and CI, whose minutes are shared and
-limited, is the safety net. When a hook stops a commit or a push, it says
-which command fixes it (such as `npm run format`). Fix the cause and try
-again. Don't skip the hooks: that skips the org's guardrails too.
+So most mistakes show up on your laptop, and CI, whose minutes are shared and
+limited, is what stops them. When the `pre-commit` hook stops a commit, it
+says which command fixes it (such as `npm run format`). Fix the cause and try
+again. When `pre-push` reports a failure, fix it before you ask for a review:
+the pull request's checks will fail the same way. If only browser tests time
+out, and only on your laptop, it may be the laptop's speed: say so in the
+pull request. Don't skip the hooks: that skips the org's guardrails too.
 
 How the hooks work: the org's guardrails are global git hooks. They stop
 commits and pushes to `main` and scan for secrets, then hand over to this

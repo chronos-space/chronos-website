@@ -93,8 +93,10 @@ If a step fails, stop and tell the human what happened; don't work around it.
   `git checkout origin/main -- package-lock.json && npm install`.
 - The git hooks run by themselves: `pre-commit` checks the staged files
   (seconds), `pre-push` runs `npm run check:fast`, plus `npm run lhci` when
-  the push changes what the site renders. When one
-  fails, fix what it reports and try again; never skip them.
+  the push changes what the site renders. When `pre-commit` fails, fix what
+  it reports and try again. `pre-push` only warns, so the push goes ahead,
+  but CI's required `check` fails the same way: fix what it reports before
+  you ask for a review. Never skip the hooks.
 - The hooks live in `scripts/git-hooks/` (POSIX `sh`: they must run in Git
   Bash on Windows, macOS and Linux). `npm ci` links them in through
   `.git/hooks` (`scripts/install-git-hooks.mjs`), where the org's guardrail
