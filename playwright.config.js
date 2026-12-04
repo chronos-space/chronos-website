@@ -44,7 +44,12 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   forbidOnly: !!process.env.CI,
-  retries: 0,
+  // In CI each failed test runs once more. Two browsers draw software WebGL
+  // side by side there, and the heaviest 3D pages (the home journey, the
+  // Programs exhibits, the rover) sometimes starve each other's frames past a
+  // wait. A test that fails twice is a real failure; one that passes on the
+  // second try shows as "flaky" in the report. Laptops don't retry.
+  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   snapshotPathTemplate: ".cache/visual/expected/{arg}{ext}",
   use: {
