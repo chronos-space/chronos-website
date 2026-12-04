@@ -20,8 +20,18 @@ function route(){
  document.body.classList.toggle('lab-site',!isRover);
  const contactNav=$('#site-contact-nav');
  if(!contactNav){const item=document.createElement('a');item.id='site-contact-nav';item.href='#contact';item.dataset.route='contact';item.textContent='Contact';$('#nav').append(item);}
- const routes={home:pages.home,programs:()=>sub?(isRover?roverPage():pages.programDetail(sub)):pages.programsPage(),projects:()=>pages.projectsPage(sub==='sign-language'),space:pages.spacePage,services:pages.servicesPage,about:pages.aboutPage,contact:pages.contactPage};
- $('#app').innerHTML=(routes[page]||pages.home)();
+ let markup;
+ switch(page){
+  case 'home':markup=pages.home();break;
+  case 'programs':markup=sub?(isRover?roverPage():pages.programDetail(sub)):pages.programsPage();break;
+  case 'projects':markup=pages.projectsPage(sub==='sign-language');break;
+  case 'space':markup=pages.spacePage();break;
+  case 'services':markup=pages.servicesPage();break;
+  case 'about':markup=pages.aboutPage();break;
+  case 'contact':markup=pages.contactPage();break;
+  default:markup=pages.home();
+ }
+ $('#app').innerHTML=markup;
  document.documentElement.dir='ltr';
  $$('.nav a').forEach(a=>{const active=a.dataset.route===page;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  $('#nav').classList.remove('open');$('#menu-toggle').setAttribute('aria-expanded','false');window.scrollTo({top:0,behavior:'instant'});
