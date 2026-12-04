@@ -183,3 +183,5 @@ export async function touchDrag(page, from, dx, dy) {
   });
   await page.waitForTimeout(200);
 }
+
+// Simulated change for a test of the push hook. Not to be merged.
