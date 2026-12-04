@@ -14,7 +14,7 @@ function route(){
  // Number 04 now means consulting. Its old product-development meaning is
  // explained on that page; ambiguous numeric links cannot be auto-detected.
  const aliases={'programs/05':'programs/04','programs/product-development':'programs/03','programs/product-development-and-enterprise-support':'programs/03'};
- if(aliases[path]){path=aliases[path];history.replaceState(history.state,'','#'+path);}
+ if(Object.hasOwn(aliases,path)){path=aliases[path];history.replaceState(history.state,'','#'+path);}
  const [page,sub]=path.split('/'),isRover=page==='programs'&&sub==='01';
  document.body.classList.add('lab-chrome');
  document.body.classList.toggle('lab-site',!isRover);
