@@ -16,6 +16,7 @@
     "serve": "node scripts/serve.mjs dist --port 4173",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "model:optimize": "node scripts/optimize-model.mjs",
+    "film:encode": "node scripts/encode-film.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:astro",

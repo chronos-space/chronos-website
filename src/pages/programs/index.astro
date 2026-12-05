@@ -1,12 +1,23 @@
 ---
-// The Programs exhibition: one scene per program, each with its own 3D
-// exhibit (src/scripts/programs-explorer.js). On a large screen the scenes
-// slide past a sticky stage as the visitor scrolls; on phones, short screens,
-// with reduced motion or without JavaScript they're ordinary sections.
+// The Programs exhibition: one scene per program, each with its own exhibit
+// (src/scripts/programs-explorer.js). On a large screen the scenes slide past
+// a sticky stage as the visitor scrolls, and each exhibit's film plays; on
+// phones, short screens, with reduced motion or without JavaScript they're
+// ordinary sections with a still of the exhibit.
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LabPage from "../../components/lab/LabPage.astro";
 import { programs } from "../../data/programs.js";
 import { programPage, route, url } from "../../data/routes.js";
+
+// A still of each exhibit, in the page so it shows at once and without
+// JavaScript (src/assets/exhibits/stills/, written by scripts/encode-film.mjs).
+const stills = Object.entries(
+  import.meta.glob("../../assets/exhibits/stills/*.webp", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
+);
 
 // The exhibit of each program, in order: its class and accessible name.
 const EXHIBITS = [
@@ -70,6 +81,19 @@ const EXHIBITS = [
                   data-program-media={p.n}
                   aria-label={exhibit.label}
                 >
+                  <img
+                    class="pe-still"
+                    src={
+                      stills.find(([path]) =>
+                        path.endsWith(`/${exhibit.kind}.webp`),
+                      )?.[1]
+                    }
+                    width="1200"
+                    height="840"
+                    alt=""
+                    loading={i ? "lazy" : "eager"}
+                    decoding="async"
+                  />
                   {exhibit.caption && (
                     <figcaption>{exhibit.caption}</figcaption>
                   )}

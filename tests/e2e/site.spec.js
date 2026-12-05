@@ -41,7 +41,7 @@ test("the navigation marks the current page", async ({ page }) => {
   await expect(page.locator("#site-contact-nav")).toHaveCount(1);
 });
 
-// Only the scrolling and links: the 3D exhibits have their own test below.
+// Only the scrolling and links: the exhibits have their own test below.
 test("the programs exhibition scrolls to each program and links to its page", async ({
   page,
 }) => {
@@ -71,7 +71,7 @@ test("the programs exhibition scrolls to each program and links to its page", as
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test("each program's 3D exhibit loads @webgl", async ({ page }) => {
+test("each program's exhibit film loads", async ({ page }) => {
   await go(page, "programs");
   const buttons = page.locator(".pe-navigation [data-program-go]");
   for (const [i, kind] of [
@@ -161,7 +161,7 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await context.close();
 });
 
-test("the home journey loads, moves between chapters and can be skipped @webgl", async ({
+test("the home journey loads, moves between chapters and can be skipped", async ({
   page,
 }) => {
   await go(page, "home");
@@ -172,17 +172,17 @@ test("the home journey loads, moves between chapters and can be skipped @webgl",
   const chapters = journey.locator(".journey-nav [data-journey-go]");
   await chapters.nth(2).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  // The chapter changes with the scene's animation.
+  // The chapter changes as the film catches up with the scroll.
   await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
   await journey.getByRole("button", { name: /Skip story/ }).click();
   await expect(page.locator("#home-content")).toBeFocused();
 });
 
-test("the journey's chapters follow the scroll while its 3D is still loading @webgl", async ({
+test("the journey's chapters follow the scroll while its film is still loading", async ({
   page,
 }) => {
-  // Hold the models back, so the scene never finishes loading.
-  await page.route(/\.glb(\?|$)/, () => {});
+  // Hold the film's frames back, so it never has one to draw.
+  await page.route(/\.avif(\?|$)/, () => {});
   await go(page, "home");
   const journey = page.locator(".chronos-journey");
   await expect(journey).toHaveClass(/journey-enhanced/);
@@ -193,15 +193,19 @@ test("the journey's chapters follow the scroll while its 3D is still loading @we
     "data-active",
     "true",
   );
-  await expect(journey).not.toHaveAttribute("data-journey-loaded", "true");
+  await expect(journey).not.toHaveAttribute("data-journey-ready", "true");
   await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
-test("when the journey's code can't load, its story is shown as text @webgl", async ({
+test("when the journey's film can't load, its story is shown as text", async ({
   page,
   errors,
 }) => {
-  await page.route("**/chronos-journey.*.js", (route) => route.abort());
+  // Neither the film's frames nor the stills it falls back to.
+  await page.route(
+    /\.avif(\?|$)|\/(wide|tall)-\d-\w+\.[\w-]+\.webp(\?|$)/,
+    (route) => route.abort(),
+  );
   await go(page, "home");
   const journey = page.locator(".chronos-journey");
   await expect(journey).toHaveAttribute("data-journey-ready", "fallback");
@@ -210,13 +214,11 @@ test("when the journey's code can't load, its story is shown as text @webgl", as
   await expect(journey.locator(".journey-loading")).toContainText(
     "couldn't load",
   );
-  // The blocked file, and the journey saying so, are expected here.
+  // The blocked pictures are expected here.
   errors.splice(
     0,
     errors.length,
-    ...errors.filter(
-      (e) => !/Unable to load the journey|ERR_FAILED|Failed to fetch/.test(e),
-    ),
+    ...errors.filter((e) => !/ERR_FAILED|Failed to (fetch|load)/.test(e)),
   );
 });
 

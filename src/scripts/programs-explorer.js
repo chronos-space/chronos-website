@@ -2,7 +2,8 @@
 // with motion allowed, scrolling slides the four program scenes past a sticky
 // stage, and the numbered buttons (or the arrow, Home and End keys on them)
 // scroll to a scene. Elsewhere the scenes are ordinary sections. Each scene's
-// 3D exhibit (src/three/programs-*.js) loads after the page.
+// exhibit is a pre-rendered film (exhibit-film.js) that loads after the page
+// and plays as its scene scrolls past.
 
 export function startProgramsExplorer() {
   const sequence = document.querySelector(".pe-sequence");
@@ -36,10 +37,9 @@ export function startProgramsExplorer() {
           ),
         );
     active = Math.round(progress);
-    // As in Raghad's original: the rover gets the progress itself, the
-    // others their scene's distance from it.
+    // Each exhibit's film follows how far its scene is from the one in view.
     exhibits.forEach((exhibit, i) =>
-      exhibit.setProgress(cinematic ? (i ? i - progress : progress) : 0),
+      exhibit.setProgress(cinematic ? i - progress : 0, cinematic),
     );
     panels.forEach((panel, i) => {
       const distance = i - progress,
@@ -119,15 +119,19 @@ export function startProgramsExplorer() {
   desktop.addEventListener("change", configure);
   configure();
 
-  import("../three/programs-exhibits.js").then(
-    ({ ProgramsRover, ProgramsNetwork, ProgramsGlove, ProgramsWorkspace }) => {
-      const media = (kind) => sequence.querySelector(`.pe-${kind}`);
-      exhibits = [
-        new ProgramsRover(media("rover")),
-        new ProgramsNetwork(media("network")),
-        new ProgramsGlove(media("glove")),
-        new ProgramsWorkspace(media("workspace")),
-      ];
+  Promise.all([
+    import("./exhibit-film.js"),
+    import("./exhibit-frames.js"),
+  ]).then(
+    ([{ ExhibitFilm }, { films }]) => {
+      exhibits = Object.keys(films).map(
+        (kind) =>
+          new ExhibitFilm(
+            sequence.querySelector(`.pe-${kind}`),
+            kind,
+            films[kind],
+          ),
+      );
       update();
     },
     (error) => console.error("Unable to load the program exhibits:", error),

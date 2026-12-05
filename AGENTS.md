@@ -36,7 +36,8 @@ The essentials:
 ## This project
 
 **What it is:** the Chronos website: a static engineering-laboratory site with
-real three.js exhibits and a scroll-controlled 3D rover.
+pre-rendered films that scrolling plays (the homepage journey and the Programs
+exhibits), real three.js exhibits and a scroll-controlled 3D rover.
 
 **Stack:** Astro 7 (static output), plain JavaScript, three.js 0.187.0 from
 npm, Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
@@ -119,7 +120,9 @@ tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
 rover-blender/     the editable Blender rover, its generator and the raw GLB export
 *-blender/         the other Blender projects (journey, glove, earlier heroes); the site
-                   loads copies of their exports from src/assets/models/
+                   loads the rover from src/assets/models/, and the films' frames
+                   (src/assets/journey/, src/assets/exhibits/) are rendered by
+                   chronos-journey-blender/film/
 docs/              architecture, the refactor plan, official content, decisions (docs/adr/)
 ```
 
@@ -172,6 +175,14 @@ docs/              architecture, the refactor plan, official content, decisions 
   upgrade them together, by hand. Dependabot skips it.
 - Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
   Blender export in `rover-blender/` and run `npm run model:optimize`.
+- Never edit the films' frames (`src/assets/journey/`, `src/assets/exhibits/`)
+  by hand: change the scene in `chronos-journey-blender/film/shots/`, render
+  it and run `npm run film:encode` (`chronos-journey-blender/film/README.md`).
+  Keep the text side of a journey frame dark and quiet. The films draw
+  pictures, not WebGL: their tests are not tagged `@webgl`.
+- A part of the site that isn't ready gets an entry in `src/data/upcoming.js`
+  (shown on `/coming-soon/`) and a `ComingSoon` marker where it will go. State
+  only what is true: no dates the team hasn't set.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no
   three.js on pages without 3D, one stylesheet, self-hosted fonts only.
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and

@@ -6,6 +6,8 @@
 *-blender/**/*.json
 glove-blender/preview.html
 glove-blender/verify_browser.cjs
+# Written by scripts/encode-film.mjs from the Blender render.
+src/assets/exhibits/*.json
 package-lock.json
 .cache/
 test-results/
