@@ -110,11 +110,7 @@ test("a reload starts at the beginning, and other pages have no rover @webgl", a
 
 test("the programs page links to the rover, and the wheel scrolls past it @webgl", async ({
   page,
-  errors,
 }) => {
-  // The Programs page's own exhibits aren't what this tests: leave them out,
-  // so they don't slow the rover down.
-  await page.route("**/programs-exhibits.*.js", (route) => route.abort());
   await go(page, "programs");
   await page
     .locator(`a[href="${hrefFor("program-01")}"]`)
@@ -127,14 +123,6 @@ test("the programs page links to the rover, and the wheel scrolls past it @webgl
   await page.mouse.wheel(0, 300);
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before);
-  // The blocked exhibits log that they couldn't load; that's expected here.
-  errors.splice(
-    0,
-    errors.length,
-    ...errors.filter(
-      (e) => !/program exhibits|ERR_FAILED|Failed to fetch/i.test(e),
-    ),
-  );
 });
 
 test("the Chronos model loads once and the old NASA model never does @webgl", async ({

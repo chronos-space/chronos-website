@@ -1,0 +1,358 @@
+<!doctype html>
+<!--
+  What the monitor shows in the Programs page's fourth exhibit
+  (shots/exhibit_workspace.py). It is a made-up business application under
+  development, as the page says: no real client, data or product. To change
+  it, edit this file and take the screenshot again (see ../README.md).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        width: 1920px;
+        height: 1200px;
+        background: #0b141b;
+        color: #c9d6de;
+        font:
+          19px/1.55 "DejaVu Sans Mono",
+          "Liberation Mono",
+          monospace;
+        display: grid;
+        grid-template-rows: 58px 1fr 44px;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 0 30px;
+        background: #101c25;
+        border-bottom: 1px solid #1f313d;
+        font-size: 17px;
+        letter-spacing: 0.06em;
+      }
+      header b {
+        color: #e7eef2;
+      }
+      header span {
+        color: #6f8a99;
+      }
+      header .dot {
+        margin-left: auto;
+        color: #6fbf8c;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 300px 1fr 620px;
+        min-height: 0;
+      }
+      nav {
+        background: #0e1920;
+        border-right: 1px solid #1f313d;
+        padding: 26px 24px;
+        font-size: 17px;
+        color: #7e97a5;
+      }
+      nav h2 {
+        font-size: 14px;
+        letter-spacing: 0.12em;
+        color: #5d7786;
+        margin: 0 0 14px;
+        font-weight: 400;
+      }
+      nav p {
+        padding: 5px 10px;
+      }
+      nav .on {
+        background: #17262f;
+        color: #e7eef2;
+        border-left: 3px solid #b6544e;
+      }
+      nav .in {
+        padding-left: 30px;
+      }
+      nav h2 + p ~ h2 {
+        margin-top: 30px;
+      }
+      .code {
+        padding: 28px 34px;
+        white-space: pre;
+        overflow: hidden;
+        border-right: 1px solid #1f313d;
+      }
+      .tabs {
+        display: flex;
+        gap: 2px;
+        margin: -28px -34px 24px;
+        background: #0e1920;
+        border-bottom: 1px solid #1f313d;
+        font-size: 16px;
+      }
+      .tabs span {
+        padding: 12px 22px;
+        color: #6f8a99;
+      }
+      .tabs .on {
+        background: #0b141b;
+        color: #e7eef2;
+        border-top: 2px solid #b6544e;
+      }
+      .n {
+        color: #3d5361;
+        margin-right: 26px;
+      }
+      .k {
+        color: #d98a84;
+      }
+      .f {
+        color: #7fb7d9;
+      }
+      .s {
+        color: #9ccf9f;
+      }
+      .c {
+        color: #55707f;
+      }
+      .v {
+        color: #e1c98a;
+      }
+      aside {
+        padding: 30px 34px;
+        background: #0d1820;
+        font-family: "DejaVu Sans", "Liberation Sans", sans-serif;
+      }
+      aside h2 {
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        color: #5d7786;
+        font-weight: 400;
+        margin-bottom: 22px;
+        font-family: "DejaVu Sans Mono", monospace;
+      }
+      aside h1 {
+        font-size: 34px;
+        color: #eef3f6;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      aside h1 + p {
+        color: #7e97a5;
+        font-size: 17px;
+        margin: 4px 0 26px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+      .stats div {
+        background: #12212b;
+        border: 1px solid #1f313d;
+        padding: 16px 18px;
+      }
+      .stats b {
+        display: block;
+        font-size: 40px;
+        color: #eef3f6;
+        line-height: 1.1;
+      }
+      .stats i {
+        font-style: normal;
+        color: #d98a84;
+      }
+      .stats span {
+        font-size: 14px;
+        color: #7e97a5;
+        letter-spacing: 0.06em;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 96px 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 15px 0;
+        border-top: 1px solid #1a2a35;
+        font-size: 18px;
+      }
+      .row small {
+        color: #5d7786;
+        font-family: "DejaVu Sans Mono", monospace;
+        font-size: 15px;
+      }
+      .row em {
+        font-style: normal;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        padding: 4px 10px;
+        border: 1px solid #2c4350;
+        color: #8fb0c2;
+      }
+      .row em.go {
+        border-color: #3d7a55;
+        color: #8fd0a4;
+      }
+      .row em.wait {
+        border-color: #7a4a45;
+        color: #d98a84;
+      }
+      .bar {
+        height: 8px;
+        background: #17262f;
+        margin-top: 26px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 68%;
+        background: #b6544e;
+      }
+      .bar + p {
+        font-size: 14px;
+        color: #5d7786;
+        margin-top: 10px;
+        font-family: "DejaVu Sans Mono", monospace;
+        letter-spacing: 0.06em;
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        padding: 0 30px;
+        background: #101c25;
+        border-top: 1px solid #1f313d;
+        font-size: 15px;
+        color: #6f8a99;
+        letter-spacing: 0.05em;
+      }
+      footer .ok {
+        color: #6fbf8c;
+      }
+      footer span:last-child {
+        margin-left: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>CHRONOS / DEVELOPMENT</b><span>service-workspace</span
+      ><span>branch feature/work-orders</span
+      ><span class="dot">● preview running</span>
+    </header>
+    <main>
+      <nav>
+        <h2>PROJECT</h2>
+        <p>service-workspace</p>
+        <p class="in">src</p>
+        <p class="in on">orders.js</p>
+        <p class="in">routes.js</p>
+        <p class="in">client.js</p>
+        <p class="in">schedule.js</p>
+        <p>tests</p>
+        <p class="in">orders.test.js</p>
+        <p>package.json</p>
+        <h2>TEST OUTPUT</h2>
+        <p>orders.test.js</p>
+        <p class="in">12 passed</p>
+        <p class="in">0 failed</p>
+      </nav>
+      <div class="code">
+        <div class="tabs">
+          <span class="on">orders.js</span><span>routes.js</span
+          ><span>orders.test.js</span>
+        </div>
+        <span class="n"> 1</span
+        ><span class="c"
+          >// Work orders for a service business: what is open, and for how
+          long.</span
+        >
+        <span class="n"> 2</span><span class="k">import</span> { db }
+        <span class="k">from</span> <span class="s">"./client.js"</span>;
+        <span class="n"> 3</span>
+        <span class="n"> 4</span><span class="k">const</span>
+        <span class="v">OPEN</span> = [<span class="s">"new"</span>,
+        <span class="s">"in progress"</span>, <span class="s">"review"</span>];
+        <span class="n"> 5</span>
+        <span class="n"> 6</span><span class="k">export async function</span>
+        <span class="f">summary</span>(team) { <span class="n"> 7</span>
+        <span class="k">const</span> orders =
+        <span class="k">await</span> db.<span class="f">orders</span>({ team });
+        <span class="n"> 8</span> <span class="k">const</span> open =
+        orders.<span class="f">filter</span>((o) =&gt;
+        <span class="v">OPEN</span>.<span class="f">includes</span>(o.status));
+        <span class="n"> 9</span> <span class="k">return</span> {
+        <span class="n">10</span> open: open.length,
+        <span class="n">11</span> hours: <span class="f">estimate</span>(open),
+        <span class="n">12</span> next: open.<span class="f">sort</span
+        >(byDueDate)[<span class="v">0</span>] ?? <span class="k">null</span>,
+        <span class="n">13</span> }; <span class="n">14</span>}
+        <span class="n">15</span>
+        <span class="n">16</span
+        ><span class="c"
+          >// Hours left on the open orders, from each one's own estimate.</span
+        >
+        <span class="n">17</span><span class="k">function</span>
+        <span class="f">estimate</span>(orders) { <span class="n">18</span>
+        <span class="k">return</span> orders.<span class="f">reduce</span>((sum,
+        o) =&gt; sum + o.hoursLeft, <span class="v">0</span>);
+        <span class="n">19</span>}
+        <span class="n">20</span>
+        <span class="n">21</span><span class="k">const</span>
+        <span class="f">byDueDate</span> = (a, b) =&gt; a.due - b.due;
+        <span class="n">22</span>
+        <span class="n">23</span><span class="k">export async function</span>
+        <span class="f">close</span>(id, note) { <span class="n">24</span>
+        <span class="k">const</span> order =
+        <span class="k">await</span> db.<span class="f">order</span>(id);
+        <span class="n">25</span> <span class="k">if</span> (!order)
+        <span class="k">throw new</span> <span class="f">Error</span>(<span
+          class="s"
+          >`No order ${id}`</span
+        >); <span class="n">26</span> <span class="k">return</span> db.<span
+          class="f"
+          >update</span
+        >(id, { status: <span class="s">"done"</span>, note });
+        <span class="n">27</span>}
+      </div>
+      <aside>
+        <h2>APPLICATION PREVIEW</h2>
+        <h1>Work orders</h1>
+        <p>Sample business application</p>
+        <div class="stats">
+          <div><b>12</b><span>OPEN</span></div>
+          <div>
+            <b>9.5<i>h</i></b
+            ><span>ESTIMATED</span>
+          </div>
+          <div><b>3</b><span>DUE TODAY</span></div>
+        </div>
+        <div class="row">
+          <small>WO-311</small>Client portal<em class="go">IN PROGRESS</em>
+        </div>
+        <div class="row">
+          <small>WO-312</small>Data integration<em>REVIEW</em>
+        </div>
+        <div class="row">
+          <small>WO-313</small>Monthly export<em class="wait">NEW</em>
+        </div>
+        <div class="row">
+          <small>WO-314</small>Inventory sync<em class="go">IN PROGRESS</em>
+        </div>
+        <div class="row">
+          <small>WO-315</small>Invoice template<em>REVIEW</em>
+        </div>
+        <div class="bar"><i></i></div>
+        <p>SPRINT 68% COMPLETE</p>
+      </aside>
+    </main>
+    <footer>
+      <span class="ok">✓ 12 tests passed</span><span>illustrative build</span
+      ><span>local preview</span><span>UTF-8 · JavaScript</span>
+    </footer>
+  </body>
+</html>

@@ -1,4 +1,5 @@
-// Whether a 3D view is on screen, so it only draws while it can be seen.
+// Whether a view (3D, or one of the pre-rendered films) is on screen, so it
+// only draws while it can be seen.
 // Browsers without IntersectionObserver get "always visible": the view still
 // works, it just keeps drawing when scrolled away.
 

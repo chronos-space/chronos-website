@@ -51,8 +51,8 @@ per page that uses the component, so a page only loads what it shows.
 - `exhibits.js` (from `Exhibit`): each 3D exhibit loads three.js and starts
   when it comes within 400 px of the screen; `whenScene(kind)` gives other
   scripts the running scene. The rover story (`RoverStory`) starts at once.
-- `journey.js` (from `Journey`): loads the homepage journey's scene after the
-  page.
+- `journey.js` (from `Journey`): starts the homepage film
+  (`journey-film.js`) and fetches only the frames for the screen's shape.
 - `programs-explorer.js` (from the Programs page): the scroll-driven scenes,
   their numbered buttons and keys, and the four exhibits, loaded after the
   page.
@@ -87,38 +87,49 @@ of renderers when they're no longer needed.
 
 ### The homepage journey
 
-Raghad's continuous story from consumption to production (PR #27), in one
-renderer: `src/three/chronos-journey.js` maps native scroll to a reversible
-camera path through five chapters, whose text is real HTML
-(`src/data/journey.js`). `journey-human-story.js` adds the rigged graduate
-and colleagues (37-bone skeletons, seven clips each), airport and work props;
-`journey-production.js` binds the production cell, whose working cycle is
-`production-pose.js`. The models are the `realism-v2` exports in
-`src/assets/models/chronos/realism-v2/`, Draco-compressed; three.js's own
-glTF Draco decoder decodes them in one or two workers (the CSP allows their
-`blob:` workers). Rendering is capped at 30 fps, pauses off screen or in a
-hidden tab, and shows a still final scene with reduced motion; the text
-stays readable if WebGL or the models fail. The Blender sources,
-verification reports and credits are in `chronos-journey-blender/`.
+Raghad's continuous story from consumption to production (PR #27), as a
+film: five scenes rendered ahead of time in Blender with Cycles
+(`chronos-journey-blender/film/`, one Python file per scene) and played back
+by scrolling. `src/scripts/journey-film.js` maps native scroll to a position
+in the film, draws the frame for it on a 2D canvas and dissolves between
+scenes; the chapters' text is real HTML (`src/data/journey.js`). No three.js
+and no WebGL: a visitor's device only draws pictures.
+
+The frames are small AVIF files in `src/assets/journey/` (`wide/` for
+landscape screens, `tall/` composed for a phone held upright), written by
+`scripts/encode-film.mjs`. They load nearest first and coarse to fine, so
+there is always a sharp frame to draw; the first still is in the page itself
+and shows at once. With data saver or a 2G connection, or in a browser
+without AVIF, the film is one still per chapter. With reduced motion, and
+without JavaScript, the journey is a page: each chapter's still, then its
+text. Drawing happens only while the film moves and stops off screen. How to
+rebuild the film, and its sources and credits, are in
+`chronos-journey-blender/film/README.md`.
 
 ### The Programs exhibition
 
 On a large screen with motion allowed, a sticky stage spans the four program
 scenes and scroll moves them (`src/scripts/programs-explorer.js`); phones,
-short screens, reduced motion and no JavaScript get ordinary sections. Each
-scene has its own exhibit, rendering at 30 fps at most and only while on
-screen:
+short screens, reduced motion and no JavaScript get ordinary sections.
 
-- 01 `programs-rover.js`: the rover model, reusing the rover story's loader,
-  camera fitting and lighting.
-- 02 `programs-network.js`, with `programs-network-graph.js` (the
-  disciplines and their relationships) and `programs-network-view.js`
-  (camera fitting and labels): an illustrative map of fields of expertise.
-- 03 `programs-glove.js`: the conceptual sign-language glove
-  (`src/assets/models/chronos/chronos_sign_glove.glb`, from `glove-blender/`).
-- 04 `programs-workspace.js`, with `programs-workspace-model.js` (procedural
-  geometry) and `workspace-screen.js` (the display's canvas texture): a
-  lead-screw assembly beside a display, with no imported assets.
+Each scene's exhibit is a film, like the homepage journey: one subject,
+rendered ahead of time in Blender on a transparent ground
+(`chronos-journey-blender/film/shots/exhibit_*.py`) and played by
+`src/scripts/exhibit-film.js` as its scene scrolls past. A still of each is in
+the page itself, so it shows at once and without JavaScript; where the scenes
+are ordinary sections, that one frame is all an exhibit loads. No three.js on
+this page.
+
+- 01 the rover: the lab's own model (`rover-blender/`), rolling forward as
+  the camera walks round it.
+- 02 the network: an illustrative map of fields of expertise. Its text labels
+  are real elements, placed from `src/assets/exhibits/network.json` (where
+  each node is in every frame).
+- 03 the glove: the conceptual sign-language glove (`glove-blender/`), its
+  fingers closing with the model's own rig.
+- 04 the workspace: a monitor showing an application under development beside
+  a lead-screw stage whose carriage travels. The screen is
+  `chronos-journey-blender/film/screens/workspace.html`.
 
 The earlier homepage heroes (the Chronos Core and the productive-system
 workcell) aren't on the site any more; their Blender projects stay in
@@ -132,9 +143,9 @@ workcell) aren't on the site any more; their Blender projects stay in
   hashes of the site's inline scripts (only the old-link redirect on the home
   page) into the Content-Security-Policy. `blob:` is allowed for
   `connect-src` and `worker-src` only, for three.js (textures packed in a
-  model, and the Draco decoder's workers). The only outside host allowed is
-  Cloudflare Web Analytics, which Cloudflare adds to the live pages: its
-  script (`static.cloudflareinsights.com`) and its reports
+  model). The only outside host allowed is Cloudflare Web Analytics, which
+  Cloudflare adds to the live pages: its script
+  (`static.cloudflareinsights.com`) and its reports
   (`cloudflareinsights.com`).
 
 ## Tests

@@ -34,6 +34,8 @@ export const ROUTES = [
   page("services", "/services/"),
   page("about", "/about/"),
   page("contact", "/contact/"),
+  // What isn't ready yet. It belongs to no navigation item.
+  page("coming-soon", "/coming-soon/", { nav: "" }),
 ];
 
 /**
