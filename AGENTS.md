@@ -140,6 +140,11 @@ docs/              architecture, the refactor plan, official content, decisions 
   rule. Only an issue that needs a visible change goes in its `KNOWN` list,
   with the elements and the reason, for the owners to decide. The "Skip to
   content" link stays the first focusable element on every page.
+- **Releases.** Pull requests go into `development`, each with one `type:`
+  label. Only a release (a pull request from `development` into `main`,
+  labelled `release`) changes `main`. After its deploy, tag it and publish
+  the notes (README, Releases). Never push a tag or release without the
+  owners asking.
 - **Tag 3D tests `@webgl`.** A browser test that checks the 3D (WebGL) ends
   its title with `@webgl` and runs one at a time; every other test runs in
   parallel with WebGL off (`tests/e2e/helpers.js` explains). Tag a test only
