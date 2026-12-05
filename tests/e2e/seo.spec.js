@@ -1,0 +1,113 @@
+// Search and sharing: titles, descriptions, canonical URLs, preview images,
+// structured data, the sitemap and robots.txt.
+import { programs } from "../../src/data/programs.js";
+import { ROUTES } from "../site.js";
+import { expect, test } from "./helpers.js";
+
+const head = (page) =>
+  page.evaluate(() => {
+    const meta = (sel) => document.querySelector(sel)?.getAttribute("content");
+    return {
+      title: document.title,
+      description: meta('meta[name="description"]'),
+      canonical: document.querySelector('link[rel="canonical"]')?.href,
+      ogTitle: meta('meta[property="og:title"]'),
+      ogUrl: meta('meta[property="og:url"]'),
+      ogImage: meta('meta[property="og:image"]'),
+      twitterCard: meta('meta[name="twitter:card"]'),
+      robots: meta('meta[name="robots"]'),
+      jsonLd: [
+        ...document.querySelectorAll('script[type="application/ld+json"]'),
+      ].map((s) => JSON.parse(s.textContent)),
+    };
+  });
+
+test("every page has its own title, description, canonical URL and preview", async ({
+  page,
+}) => {
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const route of ROUTES) {
+    await page.goto(route.path);
+    const h = await head(page);
+    expect(h.title, route.path).toMatch(/CHRONOS/);
+    expect(h.description?.length, route.path).toBeGreaterThan(50);
+    expect(h.description.length, route.path).toBeLessThanOrEqual(200);
+    expect(new URL(h.canonical).pathname, route.path).toBe(route.path);
+    expect(h.ogUrl).toBe(h.canonical);
+    expect(h.ogTitle).toBe(h.title);
+    expect(h.ogImage).toMatch(/^https?:\/\/.+\/og\/chronos\.jpg$/);
+    expect(h.twitterCard).toBe("summary_large_image");
+    expect(h.robots, route.path).toBeUndefined();
+    titles.add(h.title);
+    descriptions.add(h.description);
+  }
+  expect(titles.size).toBe(ROUTES.length);
+  expect(descriptions.size).toBe(ROUTES.length);
+});
+
+test("the preview image exists", async ({ request }) => {
+  const response = await request.get("/og/chronos.jpg");
+  expect(response.status()).toBe(200);
+});
+
+test("structured data describes the organisation, programs and breadcrumbs", async ({
+  page,
+}) => {
+  for (const route of ROUTES) {
+    await page.goto(route.path);
+    const [data] = (await head(page)).jsonLd;
+    expect(data["@context"]).toBe("https://schema.org");
+    const types = data["@graph"].map((n) => n["@type"]);
+    expect(types, route.path).toContain("EducationalOrganization");
+    const org = data["@graph"].find(
+      (n) => n["@type"] === "EducationalOrganization",
+    );
+    expect(org.name).toBe("Chronos");
+    expect(org.address.addressCountry).toBe("LB");
+    // Only facts the site shows: no invented contact details.
+    expect(
+      org.telephone ?? org.email ?? org.address.streetAddress,
+    ).toBeUndefined();
+    const program = programs.find((p) => p.n === route.program);
+    if (program) {
+      const item = data["@graph"].find((n) => n.name === program.title);
+      expect(item?.["@type"], route.path).toBe(
+        ["01", "02"].includes(program.n) ? "Course" : "Service",
+      );
+      expect(item.provider["@id"]).toBe(org["@id"]);
+      const crumbs = data["@graph"].find(
+        (n) => n["@type"] === "BreadcrumbList",
+      );
+      expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
+        "Home",
+        "Programs",
+        program.title,
+      ]);
+    }
+  }
+});
+
+test("the 404 page is not indexed", async ({ page, errors }) => {
+  await page.goto("/no-such-page/");
+  // The browser logs the 404 itself; that one is expected.
+  errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("404")));
+  const h = await head(page);
+  expect(h.robots).toBe("noindex");
+  expect(h.canonical).toBeUndefined();
+});
+
+test("the sitemap lists every page and robots.txt points to it", async ({
+  request,
+}) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  const sitemapUrl = robots.match(/^Sitemap: (.+)$/m)?.[1];
+  expect(sitemapUrl).toMatch(/\/sitemap-index\.xml$/);
+  const index = await (await request.get("/sitemap-index.xml")).text();
+  const sitemap = index.match(/<loc>[^<]*\/(sitemap-\d+\.xml)<\/loc>/)?.[1];
+  const xml = await (await request.get(`/${sitemap}`)).text();
+  const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((m) => new URL(m[1]).pathname)
+    .sort();
+  expect(paths).toEqual(ROUTES.map((r) => r.path).sort());
+});

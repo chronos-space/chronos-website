@@ -1,0 +1,24 @@
+# Line endings: stored as LF and checked out as LF on every OS, so Prettier
+# (which wants LF) passes on Windows too. Shell scripts and the git hooks
+# need LF to run in Git Bash. Windows-only scripts keep CRLF.
+* text=auto eol=lf
+*.sh text eol=lf
+*.bash text eol=lf
+scripts/git-hooks/* text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch them.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.glb binary
+*.blend binary
+*.woff2 binary

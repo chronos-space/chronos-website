@@ -1,30 +1,267 @@
-# Chronos
+# Chronos website
 
-A static engineering-laboratory website with real Three.js exhibits and a scroll-controlled custom educational rover.
+The website of Chronos, an independent engineering laboratory in Lebanon: a
+static site with real three.js exhibits and a scroll-controlled 3D rover.
 
-## Run locally
+The site is moving to Astro and Cloudflare in small steps, without changing
+how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 
-From this repository's root:
+## Setup
+
+Once per laptop (Ubuntu, macOS, or Git Bash on Windows 11), after the org's
+[one-time setup](https://github.com/chronos-space/.github#for-everyone-one-time-setup):
 
 ```sh
-python -m http.server 8000 --directory chronos-website
+nvm install                      # Node 24.23.0 from .nvmrc, with npm 11
+nvm use                          # in each new terminal
+npm ci                           # the dependencies, and the git hooks below
+npx playwright install chromium  # the browser the tests use
 ```
 
-Open **http://localhost:8000/**. The rover experience is **http://localhost:8000/#programs/01**.
+With nvm-windows, name the version: `nvm install 24.23.0`, `nvm use 24.23.0`.
+Files check out with LF line endings on every OS (`.gitattributes`), as
+Prettier expects; in a Windows clone made before that, run `npm run format`
+once.
 
-No website dependency installation or build step is required. Three.js is bundled locally; Google Fonts has system-font fallbacks.
+Everyone uses the same Node and npm (`.nvmrc`, and `engines` and
+`packageManager` in `package.json`). npm refuses any other (`.npmrc`), so
+`package-lock.json` doesn't change from one laptop to the next. Use `npm ci`
+to install; `npm install <package>` only to add or change a dependency.
 
-## Repository structure
+Then `npm run dev` and open http://localhost:4321/. The rover experience is
+http://localhost:4321/programs/pre-university/. To check the production build instead:
+`npm run build && npm run serve` (http://127.0.0.1:4173/).
 
-- [`chronos-website/`](chronos-website/README.md): the deployable website, required assets, documentation, and tests.
-- [`rover-blender/`](rover-blender/README.md): editable Blender project, generator, original GLB export, and structural verifier.
-- [`chronos-journey-blender/realism-v2/`](chronos-journey-blender/realism-v2/README.md): current detailed homepage characters, airport, coastal/lab/workshop assets, PBR maps, compressed exports, source projects, verification and credits. The previous assets remain in `chronos-journey-blender/human-story/`.
-- [`chronos-journey-blender/`](chronos-journey-blender/): retained coastal world supporting the continuous homepage journey.
-- [`productive-system-blender/`](productive-system-blender/README.md): production workcell used inside the journey, editable project, generator, GLB, verifier, and studio previews.
-- [`chronos-core-blender/`](chronos-core-blender/README.md): retained previous homepage sculpture.
+## What runs when
 
-The website's publish directory is `chronos-website`, not the outer repository root. No hosting or automatic deployment is configured.
+- **`git commit`:** the `pre-commit` hook checks the staged files with
+  Prettier, ESLint and Stylelint. A few seconds.
+- **`git push`:** the `pre-push` hook runs `npm run check:quick`: format,
+  lint, unit tests, build, links and budgets. About a minute. The browser
+  tests and Lighthouse take several minutes on a laptop, so they run on the
+  pull request instead (or by hand: `npm run check:fast`, `npm run check`).
+  The hook only warns: if a check fails, or can't run on your laptop, it says
+  so and the push goes ahead.
+- **A pull request that is ready for review:** CI
+  (`.github/workflows/ci.yml`) runs `npm run check:ci` (everything except
+  the visual test) when it is opened,
+  reopened or marked ready, and on each push to it. Draft pull requests and
+  documentation-only changes skip it. Its `check` is required, so a pull
+  request whose checks fail can't be merged.
+- **A merge to `main`:** `deploy.yml` checks again, then deploys (once
+  Cloudflare is set up: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)).
 
-Generated reports, screenshots, caches, and local test dependencies are excluded by `.gitignore`. The working custom rover, editable source, required runtime dependencies, and vendor license are retained.
+So the usual mistakes show up on your laptop within a minute, and CI, whose
+minutes are shared and limited, is what stops them. When the `pre-commit`
+hook stops a commit, it says which command fixes it (such as
+`npm run format`). Fix the cause and try again. When `pre-push` reports a
+failure, fix it before you ask for a review: the pull request's checks will
+fail the same way. Don't skip the hooks: that skips the org's guardrails too.
 
-Contact submission, booking, availability, and missing-media areas are explicitly prototypes. See the website README for details.
+The browser tests run in two lanes, so they pass on a small laptop as well
+as on CI. Tests that check the 3D end their title with `@webgl`. They run
+one at a time (Playwright project `e2e-webgl`), because two browsers drawing
+WebGL without a GPU starve each other. Every other test runs in parallel
+with WebGL turned off (project `e2e`). A new test that needs the 3D but
+isn't tagged fails and says to tag it. A tagged test that draws no 3D fails
+too, which keeps the one-at-a-time lane short. `E2E_WORKERS` sets how many
+browsers run at once (a number or a percentage, such as
+`E2E_WORKERS=1 npm run test:e2e`).
+
+How the hooks work: the org's guardrails are global git hooks. They stop
+commits and pushes to `main` and scan for secrets, then hand over to this
+repo's hooks in `.git/hooks`. `npm ci` puts two small shims there
+(`scripts/install-git-hooks.mjs`) that run `scripts/git-hooks/pre-commit` and
+`scripts/git-hooks/pre-push` from your checkout, so changes to those scripts
+apply at once. A hook of your own that is already there is left alone, and
+`npm ci` says how to combine them. Never set `core.hooksPath` in this repo
+(as husky does): it switches off the org's guardrails.
+
+Running the checks in two checkouts at once? Give one of them other ports:
+`SITE_PORT`, `BASELINE_PORT` and `LHCI_PORT` (4173, 4174 and 4175 by default).
+
+## Commands
+
+| Command                | What it does                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `npm ci`               | Install the dependencies exactly as locked, and the git hooks                               |
+| `npm run dev`          | The site with live reload at http://localhost:4321/                                         |
+| `npm run serve`        | Serve the built site at http://127.0.0.1:4173/                                              |
+| `npm run format`       | Format everything with Prettier                                                             |
+| `npm run lint`         | ESLint (JavaScript), Stylelint (CSS) and `astro check`                                      |
+| `npm run test:unit`    | Unit tests for the rover model and story (`node --test`)                                    |
+| `npm run test:links`   | Every local link and asset in the HTML exists                                               |
+| `npm run test:budgets` | Every page stays within its size budgets (see Performance)                                  |
+| `npm run test:e2e`     | Browser tests: every page, menu, form, the rover and accessibility (axe)                    |
+| `npm run test:visual`  | Deprecated for now, not run by any check: pixel comparison with the approved UI (see below) |
+| `npm run lhci`         | Lighthouse: performance, accessibility, best practices, SEO                                 |
+| `npm run check:quick`  | Format, lint, unit, build, links and budgets. The `pre-push` hook runs it                   |
+| `npm run check:fast`   | `check:quick`, then the browser tests                                                       |
+| `npm run check`        | Everything except the visual test: `check:fast`, then Lighthouse                            |
+| `npm run check:ci`     | What CI runs on pull requests: the same as `npm run check`                                  |
+
+### Visual tests (deprecated for now)
+
+Not run by `npm run check`, the git hooks or CI: it's slow. It still works on
+demand if you want to confirm a change didn't alter how pages look.
+
+`npm run test:visual` screenshots the approved UI (the git tag `ui-baseline`)
+and this version the same way, in the same browser, and compares them: 13
+pages at desktop and phone sizes, plus the rover at three points of its story.
+Everything outside the 3D canvases must match exactly; each 3D canvas may
+differ by under 1% of its pixels, because software WebGL leaves a few stray
+pixels that change from run to run. Differences are in
+`playwright-report/` (`npx playwright show-report`).
+
+A pull request that changes the UI on purpose needs the owners' approval, and
+then moves the tag: `git tag -f ui-baseline <commit> && git push -f origin ui-baseline`.
+
+### Accessibility tests
+
+`tests/e2e/a11y.spec.js` runs [axe](https://github.com/dequelabs/axe-core)
+with the WCAG 2.2 A and AA rules on every page and the 404 page, at desktop
+and phone sizes, and on the rover's inspection mode. Any serious or critical
+issue fails it. It also checks the "Skip to content" link. Run it alone with
+`npm run test:e2e -- tests/e2e/a11y.spec.js`.
+
+Issues that can only be fixed by changing how the site looks (for now, some
+small red text that is below the 4.5:1 contrast ratio) are listed in its
+`KNOWN` list, with the elements and the reason, until the owners decide.
+
+## Structure
+
+```
+src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
+                    plus 404.astro, robots.txt.js and llms.txt.js
+src/layouts/        BaseLayout.astro: the frame of every page and the global styles
+src/components/     Head, Header, Footer, ScrollProgress, Toast
+  lab/              page sections: Masthead, SectionHead, LabLink, Media, Cta, Exhibit,
+                    ProgramRows, EquipmentFilter, ContactForm, ...
+  rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
+  journey/          the homepage journey
+src/scripts/        browser code the components start: chrome.js, lab-controls.js,
+                    lab-page.js (reveals), exhibits.js (lazy 3D), journey.js,
+                    programs-explorer.js, toast.js
+src/three/          the 3D exhibits, the rover, the homepage journey and the
+                    Programs exhibits (three.js)
+src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
+                    URL (routes.js); titles and structured data (seo.js)
+src/styles/         fonts.css and the global stylesheets, in the order BaseLayout imports them
+src/assets/         logo, fonts and the 3D models (hashed file names when built)
+public/             files served as they are: favicon, _headers, og/ preview image
+tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
+scripts/            test server, link check, budgets, model compression, test runners,
+                    and the git hooks (git-hooks/, installed by npm ci)
+rover-blender/      the editable Blender rover, its generator and the raw GLB export
+*-blender/          the other Blender projects: the journey (chronos-journey-blender/,
+                    whose realism-v2/ the site loads), the glove, and the earlier
+                    Core and workcell heroes
+docs/               architecture, the refactor plan, going live, decisions (docs/adr/)
+```
+
+### Changing things
+
+- **Text on a page:** the page's file in `src/pages/`, or the section's
+  component in `src/components/lab/`.
+- **Facts** (programs, team, equipment, services): `src/data/`. Every page,
+  the structured data and `llms.txt` update together.
+- **A new page:** add it to `src/data/routes.js` and create its file in
+  `src/pages/`; the navigation, sitemap and tests pick it up.
+- **Styles:** `src/styles/`. Only an owner-approved UI change may alter how
+  pages look.
+
+More detail: [`docs/architecture.md`](docs/architecture.md). The official
+Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).
+
+## Performance
+
+- Pages without 3D load 1 to 4 KB of JavaScript (gzip). The pages with 3D
+  load three.js after the page or when an exhibit comes near the screen
+  (165 to 199 KB gzip; the home page and Programs are closest to the 200 KB
+  budget).
+- One stylesheet (21 KB gzip). Fonts are self-hosted and preloaded: no
+  requests to Google. The only outside request is Cloudflare Web Analytics
+  (below).
+- The rover model is meshopt-compressed: 0.96 MB instead of 5.4 MB, with the
+  same nodes, names and transforms (`npm run model:optimize`).
+- `public/_headers`: hashed files are cached for a year; every response gets
+  a strict Content-Security-Policy and other security headers. The test
+  server applies the same file, so browser tests catch policy violations.
+- `npm run test:budgets` and Lighthouse (`npm run lhci`) fail the check when
+  a page goes over budget.
+
+## Search and sharing
+
+Each page gets its title and description from its own visible copy
+(`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
+1200×630 preview image (`public/og/chronos.jpg`, made from the real home page
+by `node scripts/make-og-image.mjs`), and structured data (JSON-LD) built only
+from facts the site shows. Astro writes `sitemap-index.xml`; `robots.txt`
+points to it. Builds use `SITE_URL` for absolute URLs; deploys must set it.
+
+For AI search (GEO): every page reads without JavaScript, and `llms.txt`
+summarises the site from the same data. The policy for AI crawlers is one
+setting, `AI_CRAWLER_POLICY` in `src/data/robots.js` (allow all, search only,
+or block all); it allows all until the owners decide.
+
+## Deploys
+
+- **Previews:** each pull request gets its own Cloudflare preview, linked in a
+  comment (`.github/workflows/preview.yml`). Search engines are told to skip
+  previews. Open the preview, on a phone too, before approving. Pull
+  requests from forks, and those that only change docs (`*.md`, `docs/`,
+  `rover-blender/`), get no preview: check those out and run
+  `npm run build && npm run serve`.
+- **Production:** `.github/workflows/deploy.yml` deploys `main` to Cloudflare,
+  only after `main-guard` has confirmed the push was an approved pull request.
+- Both are off until an admin sets up Cloudflare: see
+  [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
+
+## How we work
+
+- Work on a branch and open a pull request. `main` only changes through
+  approved pull requests; the org's guardrails undo anything else.
+- Still working on it? Open it as a draft: CI waits until you mark it ready
+  for review. Your pushes are checked on your laptop either way.
+- **CodeRabbit** (an AI reviewer) comments on every pull request into `main`
+  or `development` once it's ready for review: a summary, then line comments.
+  Treat it as a helpful extra reviewer: fix what's right, reply to what isn't.
+  Approval still comes from the repo's admins. Ask it things in a comment,
+  for example `@coderabbitai review` or `@coderabbitai summary`. Its settings
+  are in `.coderabbit.yaml`.
+- Dependabot opens update pull requests on Mondays
+  (`.github/dependabot.yml`): one for all minor and patch updates, one per
+  major update. three.js and Playwright are upgraded by hand (`AGENTS.md`).
+- Fill in the pull request template. An admin of this repo approves.
+- AI agents follow [`AGENTS.md`](AGENTS.md).
+- The org's guide: https://github.com/chronos-space/.github/blob/main/CONTRIBUTING.md
+
+## Content and its limits
+
+The site has Home, Programs and their details, Projects, The Space, Services,
+Our Story (with the team) and Contact. The official program facts, phased
+rollout and team profiles are kept as supplied. The rover is a visual example
+across disciplines: not a promise that students build this exact machine, and
+not a demonstration of autonomous AI.
+
+Still pending from Chronos: project documentation, approved photos and video,
+team portraits and LinkedIn links, the confirmed equipment inventory, opening
+hours and public contact details. Reservations and availability are
+non-working previews; the contact form only copies an inquiry and sends
+nothing. The Arabic version and real booking or messaging are future work.
+
+## Visitor analytics
+
+On the live site, Cloudflare adds Cloudflare Web Analytics to every page: a
+small script from `static.cloudflareinsights.com` that reports visits, pages,
+referrers, countries, devices and loading speed to the Cloudflare dashboard
+(chronosleb.com → Web Analytics). It sets no cookies and doesn't follow
+visitors across sites, so it needs no consent banner. Ad blockers block it,
+so it undercounts. It isn't in the code: Cloudflare injects it, and
+`public/_headers` allows it. Local builds and previews don't load it.
+
+## Third-party code
+
+three.js 0.187.0 (MIT) comes from npm and is bundled by Astro, with its glTF
+Draco decoder (Apache-2.0). The journey's characters keep MakeHuman's CC0
+facial topology; see `chronos-journey-blender/realism-v2/SOURCES.md`.

@@ -1,0 +1,98 @@
+#!/bin/sh
+# Runs before every push: the quick checks, so the usual mistakes show up in
+# about a minute, on any laptop.
+#
+#   npm run check:quick   format, lint, unit tests, build, links, budgets
+#
+# The browser tests and Lighthouse are slow on a laptop (several minutes, and
+# they time out on slower machines), so they run on the pull request instead:
+# CI runs everything (npm run check:ci), and its `check` is required, so a
+# pull request whose checks fail can't be merged. To run them here anyway:
+# npm run check:fast (with the browser tests) or npm run check (everything).
+#
+# It never stops the push. When a check fails, or the checks can't run, it
+# says so and the push goes ahead. Fix the failure before you ask for a review:
+# the pull request's checks will fail the same way.
+#
+# It checks this checkout's files as they are now. Pushes that only delete
+# branches or push tags check nothing.
+#
+# Installed by `npm ci` (scripts/install-git-hooks.mjs). The org's guardrail
+# hook (no pushes to main, secret scan) runs first, then hands over to this
+# with git's input. Plain POSIX sh, so it runs the same in Git Bash on
+# Windows, macOS and Linux.
+#
+# Git passes the remote name and URL as arguments, and one line per ref on
+# stdin: <local ref> <local sha> <remote ref> <remote sha>
+
+say() { printf '[pre-push] %s\n' "$*" >&2; }
+# The checks can't run here: say why, and push anyway.
+cant_check() {
+  for line in "$@"; do say "$line"; done
+  say "Pushing without the checks. CI runs them on the pull request."
+  exit 0
+}
+is_zero() {
+  case $1 in
+    '' | *[!0]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+since() {
+  s=$(($(date +%s) - $1))
+  printf '%dm%02ds' $((s / 60)) $((s % 60))
+}
+
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+# Is a branch being pushed? (Not only tags or deletions.)
+pushing=
+head=$(git rev-parse --verify --quiet HEAD)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$local_ref" ] || continue
+  is_zero "$local_sha" && continue # deleting a branch
+  case $remote_ref in
+    refs/heads/*) ;;
+    *) continue ;; # tags
+  esac
+  pushing=1
+  if [ "$local_sha" != "$head" ]; then
+    say "Note: you're pushing $local_ref, but the checks run on what's checked out here ($(git rev-parse --abbrev-ref HEAD))."
+  fi
+done
+
+if [ -z "$pushing" ]; then
+  say "Only tags or deletions: nothing to check."
+  exit 0
+fi
+
+# Same Node major version as CI (.nvmrc).
+want=$(tr -d ' \r\n' <.nvmrc)
+want=${want#v}
+have=$(node -v 2>/dev/null)
+have=${have#v}
+if [ -z "$have" ]; then
+  cant_check "Can't find node. Run  nvm use  (Node $want, from .nvmrc) so the checks can run."
+fi
+if [ "${have%%.*}" != "${want%%.*}" ]; then
+  cant_check "This repo uses Node $want (.nvmrc), but node is v$have." \
+    "Run  nvm use  (or  nvm install) so the checks can run."
+fi
+if [ ! -d node_modules ]; then
+  cant_check "node_modules is missing. Run  npm ci  so the checks can run."
+fi
+
+if [ -n "$(git status --porcelain)" ]; then
+  say "Note: this checkout has uncommitted changes; the checks include them."
+fi
+
+say "Running  npm run check:quick  (the browser tests and Lighthouse run on the pull request)"
+start=$(date +%s)
+if npm run check:quick </dev/null; then
+  say "Quick checks passed in $(since "$start")."
+else
+  say "FAILED: npm run check:quick, after $(since "$start") (the output above says what failed)."
+  say "Pushing anyway. CI runs the same checks on the pull request, and it"
+  say "can't be merged until they pass: fix this before you ask for a review."
+fi
+exit 0

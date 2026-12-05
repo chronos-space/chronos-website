@@ -18,3 +18,17 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Test output and caches (npm run check)
+/.cache/
+/test-results/
+/playwright-report/
+/.lighthouseci/
+
+# Build output
+/dist/
+/.wrangler/
+/.astro/
+
+# Claude Code worktrees (agents working in parallel)
+/.claude/worktrees/

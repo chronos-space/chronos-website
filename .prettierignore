@@ -1,0 +1,17 @@
+# Not ours, or not text.
+*.glb
+*.blend
+*.py
+# The Blender folders' generated reports and their own preview tooling.
+*-blender/**/*.json
+glove-blender/preview.html
+glove-blender/verify_browser.cjs
+package-lock.json
+.cache/
+test-results/
+playwright-report/
+.lighthouseci/
+dist/
+.wrangler/
+.claude/worktrees/
+.astro/

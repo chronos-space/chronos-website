@@ -1,0 +1,171 @@
+// Titles, descriptions and structured data (JSON-LD) for every page.
+//
+// Everything here comes from copy that is visible on the page, or from
+// the modules in src/data/. Structured data must match what people can read:
+// no address, phone, email, dates or prices until the site shows them.
+import { programs } from "./programs.js";
+
+export const SITE_NAME = "CHRONOS";
+
+/** Facts about Chronos that the site shows (header, footer, home page). */
+export const ORGANIZATION = {
+  name: "Chronos",
+  alternateName: "CHRONOS LAB",
+  description:
+    "Chronos is a technology and engineering laboratory in Lebanon. Develop skills. Build products. Create what stays.",
+  country: "LB",
+};
+
+const PAGES = {
+  home: {
+    title: "CHRONOS — Build what stays.",
+    description: ORGANIZATION.description,
+  },
+  programs: {
+    title: "Programs",
+    description:
+      "Four connected programs develop expertise, advance products, and support productive enterprises. Launch is phased as the laboratory’s capacity grows.",
+  },
+  projects: {
+    title: "Projects and product development",
+    description:
+      "University-initiated and Chronos-initiated projects connect research, technical development and economic feasibility. Project origin is identified only when verified.",
+  },
+  "sign-language": {
+    title: "Sign Language Project",
+    description:
+      "A project identified in the existing Chronos content. Its origin, technical brief, development stage, team information, and approved media remain to be supplied.",
+  },
+  space: {
+    title: "The space",
+    description:
+      "Shared tools, workspace, and technical knowledge support hands-on training and product development.",
+  },
+  services: {
+    title: "Engineering services",
+    description:
+      "Technical work connects the lab’s team and students to real business challenges. Service revenue is reinvested into the laboratory’s infrastructure.",
+  },
+  about: {
+    title: "Our story",
+    description:
+      "Expertise compounds when people can commit to work that endures. That is the relationship with time behind the name Chronos.",
+  },
+  contact: {
+    title: "Contact",
+    description:
+      "A program, a project, a technical question, or a collaboration. Tell the team what you have in mind.",
+  },
+  "not-found": {
+    title: "Page not found",
+    description: "The page you asked for doesn’t exist, or it has moved.",
+  },
+};
+
+const fullTitle = (title) =>
+  title.startsWith(SITE_NAME) ? title : `${title} — ${SITE_NAME}`;
+
+/** Title and description of a route from src/data/routes.js (or "not-found"). */
+export function pageMeta(route) {
+  const program = programs.find((p) => p.n === route?.program);
+  if (program) {
+    // Search engines cut descriptions at about 200 characters.
+    const full = `${program.summary} ${program.aud}. ${program.duration}.`;
+    return {
+      title: fullTitle(program.title),
+      description: full.length <= 200 ? full : program.summary,
+    };
+  }
+  const page = PAGES[route?.name ?? "not-found"];
+  return { title: fullTitle(page.title), description: page.description };
+}
+
+// --- Structured data ------------------------------------------------------
+
+/**
+ * The JSON-LD objects for a page.
+ * @param {object} options
+ * @param {object} [options.route] the route, or nothing for the 404 page
+ * @param {URL} options.site the site's base URL
+ * @param {string} options.logo the logo's URL path
+ */
+export function structuredData({ route, site, logo }) {
+  const url = (path) => new URL(path, site).href;
+  const orgId = url("/#organization");
+  const graph = [
+    {
+      "@type": "EducationalOrganization",
+      "@id": orgId,
+      name: ORGANIZATION.name,
+      alternateName: ORGANIZATION.alternateName,
+      description: ORGANIZATION.description,
+      url: url("/"),
+      logo: url(logo),
+      address: {
+        "@type": "PostalAddress",
+        addressCountry: ORGANIZATION.country,
+      },
+    },
+  ];
+  if (route?.name === "home")
+    graph.push({
+      "@type": "WebSite",
+      name: ORGANIZATION.name,
+      url: url("/"),
+      publisher: { "@id": orgId },
+    });
+
+  const program = programs.find((p) => p.n === route?.program);
+  if (program) {
+    // Programs 01 and 02 are courses. 03 (product development) and 04
+    // (consulting) are services.
+    const isCourse = ["01", "02"].includes(program.n);
+    graph.push({
+      "@type": isCourse ? "Course" : "Service",
+      name: program.title,
+      description: `${program.summary} ${program.detail}`,
+      url: url(route.path),
+      provider: { "@id": orgId },
+      ...(isCourse
+        ? {
+            audience: { "@type": "Audience", audienceType: program.aud },
+            teaches: program.subjects,
+          }
+        : {
+            audience: {
+              "@type": "BusinessAudience",
+              audienceType: program.aud,
+            },
+          }),
+    });
+  }
+
+  const crumbs = breadcrumbs(route);
+  if (crumbs.length > 1)
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map(([name, path], i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name,
+        item: url(path),
+      })),
+    });
+
+  return { "@context": "https://schema.org", "@graph": graph };
+}
+
+function breadcrumbs(route) {
+  if (!route || route.name === "home") return [];
+  const home = ["Home", "/"];
+  const program = programs.find((p) => p.n === route.program);
+  if (program)
+    return [home, ["Programs", "/programs/"], [program.title, route.path]];
+  if (route.name === "sign-language")
+    return [
+      home,
+      ["Projects", "/projects/"],
+      ["Sign Language Project", route.path],
+    ];
+  return [home, [PAGES[route.name].title, route.path]];
+}

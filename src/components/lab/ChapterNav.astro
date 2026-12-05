@@ -1,0 +1,25 @@
+---
+// Links to the chapters of Our Story. Without JavaScript they're plain anchor
+// links; with it, they scroll smoothly and leave room for the fixed header.
+const CHAPTERS = [
+  ["why", "Why Chronos"],
+  ["building", "What we’re building"],
+  ["expertise", "Expertise"],
+  ["products", "Products"],
+  ["difference", "Our approach"],
+  ["people", "Our people"],
+];
+---
+
+<nav class="lab-chapter-nav" aria-label="Story chapters">
+  {CHAPTERS.map(([id, name]) => (
+    <a href={`#${id}`} data-jump={id}>
+      {name}
+    </a>
+  ))}
+</nav>
+
+<script>
+  import { startChapterNav } from "../../scripts/lab-controls.js";
+  startChapterNav();
+</script>

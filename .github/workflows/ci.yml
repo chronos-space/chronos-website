@@ -1,0 +1,96 @@
+# Runs `npm run check:ci` (format, lint, unit, links, budgets, browser and
+# Lighthouse checks) once per ready pull request. The visual test (pixel
+# comparison with the approved UI) is deprecated for now and not run.
+#
+# Before every push, each laptop runs only the quick checks (the pre-push hook
+# in scripts/git-hooks/), and only warns: a push goes ahead even when they
+# fail. The browser tests and Lighthouse run only here. This job is what
+# stops a failing change, so `check` must be a required status check for
+# main and development.
+#
+# Its Actions minutes are shared and limited, so it is kept cheap, as the org
+# rules ask:
+# - pull requests only, and not while they are drafts: it runs when a pull
+#   request is opened, reopened or marked ready for review, and on each push
+#   to it after that;
+# - not on pushes to main: deploy.yml checks again before it deploys;
+# - one job, Linux, cancelled when a newer push arrives, skipped for
+#   documentation-only changes. It runs inside the Playwright image, so
+#   browsers come preinstalled.
+#
+# Drafts and documentation-only changes skip `check` through its `if:`, not
+# through the workflow's trigger. A skipped job still reports, and counts as
+# passed, so a required `check` never waits forever for a run that won't come.
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Is there anything to check? Lists the pull request's files and ignores
+  # documentation: Markdown, docs/, rover-blender/ and the issue templates.
+  changes:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          code=$(printf '%s\n' "$files" \
+            | grep -Ev '\.md$|^docs/|^rover-blender/|^\.github/ISSUE_TEMPLATE/' \
+            | grep -c . || true)
+          echo "Files that need the checks: $code"
+          if [ "$code" -gt 0 ]; then
+            echo "code=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "code=false" >>"$GITHUB_OUTPUT"
+          fi
+
+  # Runs the checks, also when `changes` itself failed: then it can't tell.
+  check:
+    needs: changes
+    if: >-
+      !cancelled() && github.event.pull_request.draft == false &&
+      (needs.changes.result != 'success' || needs.changes.outputs.code == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check:ci
+        env:
+          CI: "true"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/
+          retention-days: 7

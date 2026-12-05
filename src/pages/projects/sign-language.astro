@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Exhibit from "../../components/lab/Exhibit.astro";
+import Label from "../../components/lab/Label.astro";
+import LabLink from "../../components/lab/LabLink.astro";
+import LabPage from "../../components/lab/LabPage.astro";
+import Masthead from "../../components/lab/Masthead.astro";
+import Media from "../../components/lab/Media.astro";
+import { route } from "../../data/routes.js";
+
+const PENDING = [
+  "Project origin",
+  "Development stage",
+  "Technical description",
+  "Technical disciplines",
+  "Team",
+  "Technical challenges",
+  "Production considerations",
+  "Demonstration media",
+];
+---
+
+<BaseLayout route={route("sign-language")}>
+  <LabPage name="project-detail">
+    <Masthead index="PROJECT / 001">
+      <Fragment slot="title">
+        SIGN LANGUAGE
+        <br />
+        <em>PROJECT.</em>
+      </Fragment>
+      A project identified in the existing Chronos content. Its origin,
+      technical brief, development stage, team information, and approved media
+      remain to be supplied. It is not assigned to either Product Development
+      stream until its origin is verified.
+    </Masthead>
+    <section class="lab-section lab-project-profile">
+      <Exhibit kind="hand">
+        <span class="lab-live-label">
+          ILLUSTRATIVE HAND STUDY / NOT VERIFIED PROJECT HARDWARE
+        </span>
+      </Exhibit>
+      <div>
+        <Label>PROJECT RECORD / DOCUMENTATION PENDING</Label>
+        <h2>
+          AN IDEA.
+          <br />
+          <em>A PLACE TO DEVELOP.</em>
+        </h2>
+        <p>
+          The illustration is an existing interactive engineering study. It does
+          not establish this project’s technical design, performance, or
+          results.
+        </p>
+        <dl class="lab-facts">
+          {PENDING.map((field) => (
+            <div>
+              <dt>{field.toUpperCase()}</dt>
+              <dd>To be documented</dd>
+            </div>
+          ))}
+        </dl>
+        <LabLink to="contact" primary>
+          Discuss a project
+        </LabLink>
+      </div>
+    </section>
+    <section class="lab-section">
+      <Media
+        name="Project documentation"
+        kind="PHOTOGRAPHY / VIDEO / 3D"
+        detail="Reserved for verified project material and permission to publish."
+      />
+    </section>
+  </LabPage>
+</BaseLayout>

@@ -1,0 +1,181 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot,
+Gemini and others) and for the people working with them in this repo.
+
+<!-- chronos:org-rules:start (managed by chronos-space/.github: don't edit inside this block) -->
+
+## Org rules (Chronos Space)
+
+Claude Code loads the full rules automatically when a session starts. Other
+agents: run this first, and follow what it prints:
+
+```bash
+bash "${XDG_CONFIG_HOME:-$HOME/.config}/git/chronos-guardrails/agent/session-start.sh"
+```
+
+The rules are also online:
+https://github.com/chronos-space/.github/blob/main/guardrails/agent/RULES.md
+
+The essentials:
+
+1. **Never commit or push to `main`.** Work on a branch and open a pull request.
+2. **Never get around the guards:** no `--no-verify`, no `CHRONOS_*`
+   overrides, no `gh pr merge --admin`, and no edits to the guard workflows.
+   If a guard blocks you, fix the cause or ask the human.
+3. **No secrets** in code, commits, issues or pull requests.
+4. **Fill in every section of the pull request template**, and tick or remove
+   every checklist item. The `approval` check stays yellow until you do.
+5. **File the bugs and future work you notice as GitHub issues**, labelled
+   `type: ...` and `source: agent`, not as TODO comments.
+6. **Run this repo's checks before you push** (see Commands below), and keep
+   this file accurate when you change the project.
+
+<!-- chronos:org-rules:end -->
+
+## This project
+
+**What it is:** the Chronos website: a static engineering-laboratory site with
+real three.js exhibits and a scroll-controlled 3D rover.
+
+**Stack:** Astro 7 (static output), plain JavaScript, three.js 0.187.0 from
+npm, Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
+switched on yet). The planned move to Astro and Cloudflare is in
+[`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
+
+### Commands
+
+| What                       | Command                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
+| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
+| Add or change a dependency | `npm install <package>` (saves the exact version)                                             |
+| Run locally                | `npm run dev` (http://localhost:4321/)                                                        |
+| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
+| Format and lint            | `npm run format`, `npm run lint`                                                              |
+| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
+| Quick loop                 | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
+| **What CI runs**           | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
+
+### First-time setup (agents: do this before any work)
+
+On a new machine or a fresh clone, do these in order and confirm each one.
+If a step fails, stop and tell the human what happened; don't work around it.
+
+1. `node -v` prints the version in `.nvmrc`. If not: `nvm install && nvm use`
+   (on Windows, `nvm-windows` or `fnm` read `.nvmrc` too).
+2. `npm ci`. It also installs the git hooks: check that
+   `.git/hooks/pre-commit` and `.git/hooks/pre-push` exist and mention
+   `scripts/git-hooks`. If npm says EBADENGINE, go back to step 1.
+3. `npx playwright install chromium` (the browser tests need it once).
+4. `npm run check:fast` passes **before you change anything**. If it fails
+   on an untouched checkout, report it instead of fixing unrelated code.
+5. The org guardrails are installed: `git config --global core.hooksPath`
+   points at `chronos-guardrails`. If not, ask the human to run the
+   one-line setup (https://github.com/chronos-space/.github#for-everyone-one-time-setup).
+
+### Reviews
+
+- CodeRabbit, an AI reviewer, comments on ready pull requests
+  (`.coderabbit.yaml`). Address its comments: fix what's right, and reply
+  with the reason when you disagree. It never counts as an approval.
+
+### Installs, the lockfile and the git hooks
+
+- Use `npm ci` for everyday installs. Use `npm install <package>` only to add,
+  remove or upgrade a dependency, and commit `package.json` and
+  `package-lock.json` together.
+- Node and npm are pinned (`.nvmrc`; `engines` and `packageManager` in
+  `package.json`), and `.npmrc` makes npm refuse any other version. If npm
+  says EBADENGINE, run `nvm use`; don't work around it.
+- **Never edit `package-lock.json` by hand.** On a conflict in it, take
+  main's version, run `npm install`, and commit the result:
+  `git checkout origin/main -- package-lock.json && npm install`.
+- The git hooks run by themselves: `pre-commit` checks the staged files
+  (seconds), and `pre-push` runs `npm run check:quick` (about a minute). The
+  browser tests and Lighthouse run on the pull request. When `pre-commit`
+  fails, fix what it reports and try again. `pre-push` only warns, so the
+  push goes ahead, but CI's required `check` fails the same way: fix what it
+  reports before you ask for a review. Never skip the hooks.
+- The hooks live in `scripts/git-hooks/` (POSIX `sh`: they must run in Git
+  Bash on Windows, macOS and Linux). `npm ci` links them in through
+  `.git/hooks` (`scripts/install-git-hooks.mjs`), where the org's guardrail
+  hooks hand over. **Never set `core.hooksPath`** (no husky or similar): a
+  repo-level `core.hooksPath` overrides the org's global one and silently
+  switches the guardrails off.
+- CI runs `npm run check:ci` (the same as `npm run check`) on pull
+  requests that are ready for review, not on
+  drafts. Its minutes are shared and limited: push work in progress to a
+  draft pull request.
+- Two checkouts running checks at once need different ports: `SITE_PORT`,
+  `BASELINE_PORT`, `LHCI_PORT` (4173, 4174, 4175 by default).
+
+### Structure
+
+```
+src/               the site: pages/, layouts/, components/ (lab/, rover/), scripts/, three/, data/, styles/, assets/
+public/            files served as they are
+tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
+scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
+rover-blender/     the editable Blender rover, its generator and the raw GLB export
+*-blender/         the other Blender projects (journey, glove, earlier heroes); the site
+                   loads copies of their exports from src/assets/models/
+docs/              architecture, the refactor plan, official content, decisions (docs/adr/)
+```
+
+### Conventions
+
+- **Don't change how the site looks** unless the owners approved the change.
+  The visual test (`npm run test:visual`, pixel comparison with the
+  `ui-baseline` tag) is deprecated for now and not run by any check; you may
+  run it by hand to confirm a refactor changed nothing visible. Only an
+  owner-approved UI change moves the tag; say so in the pull request.
+- **Keep it accessible.** `tests/e2e/a11y.spec.js` (part of
+  `npm run test:e2e`) runs axe with the WCAG 2.2 A and AA rules on every page
+  and the 404 page, at desktop and phone sizes, and fails on any serious or
+  critical issue. Fix the markup (ARIA, labels, `lang`) rather than skipping a
+  rule. Only an issue that needs a visible change goes in its `KNOWN` list,
+  with the elements and the reason, for the owners to decide. The "Skip to
+  content" link stays the first focusable element on every page.
+- **Tag 3D tests `@webgl`.** A browser test that checks the 3D (WebGL) ends
+  its title with `@webgl` and runs one at a time; every other test runs in
+  parallel with WebGL off (`tests/e2e/helpers.js` explains). Tag a test only
+  if it checks the 3D, and don't add retries or longer waits for one test
+  instead: two 3D tests at once is what made CI and small laptops time out.
+- Every page is listed once, in `src/data/routes.js`. The navigation, the
+  old `#` redirects and every test read it from there.
+- **Follow Astro's structure.** One file per page in `src/pages/`, built from
+  components in `src/components/` (`lab/` for page sections, `rover/` for the
+  rover story) with props and slots. No HTML built from strings, and no
+  `set:html` except for trusted inline data (JSON-LD). Prettier formats
+  everything.
+- **Interactive components carry their own `<script>`,** which imports and
+  starts plain-JavaScript logic from `src/scripts/` (for example
+  `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
+  Astro bundles each script once per page that uses the component.
+- New 3D exhibits use `src/components/lab/Exhibit.astro`; other scripts reach
+  a running scene with `whenScene(kind)` from `src/scripts/exhibits.js`.
+- Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
+  `services.js`, `rover.js`); titles, descriptions and structured data in
+  `src/data/seo.js`. Structured
+  data only states what the page shows.
+  Don't invent contact details, dates or results.
+- Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
+  them, and the tests check them.
+- three.js is pinned to an exact version. Upgrade it in its own pull request:
+  check the three.js migration guide for every release in between, keep the
+  exhibits and the rover looking the same (set changed defaults back in code),
+  and check the 3D by eye (or with the deprecated `npm run test:visual`).
+  Dependabot skips it.
+- `@playwright/test` and the Playwright image in `ci.yml` and `deploy.yml`
+  (`mcr.microsoft.com/playwright:v<version>-noble`) must be the same version:
+  upgrade them together, by hand. Dependabot skips it.
+- Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
+  Blender export in `rover-blender/` and run `npm run model:optimize`.
+- Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no
+  three.js on pages without 3D, one stylesheet, self-hosted fonts only.
+- The Content-Security-Policy (`public/_headers`) allows no inline styles and
+  only inline scripts whose hash the build adds. Don't add `style="..."`
+  attributes or `<style>` tags; use the stylesheets.
+- Lint rules are on unless `eslint.config.js` or `.stylelintrc.json` turns
+  them off with a reason. Fix the code rather than turning a rule off.

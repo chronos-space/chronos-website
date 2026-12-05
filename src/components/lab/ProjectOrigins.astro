@@ -1,0 +1,43 @@
+---
+// The two project origins (university-initiated, Chronos-initiated). A project
+// is listed under one only once its origin is verified, so both are empty for
+// now. With `unverified`, the Sign Language Project follows, under "origin
+// awaiting verification".
+import Label from "./Label.astro";
+import LabLink from "./LabLink.astro";
+import { projectOrigins } from "../../data/programs.js";
+
+const { unverified = false } = Astro.props;
+---
+
+<div class="pd-origins">
+  {projectOrigins.map((origin, i) => (
+    <article data-project-origin={origin.id}>
+      <span class="lab-number">0{i + 1}</span>
+      <div>
+        <Label>PROJECT ORIGIN</Label>
+        <h3>{origin.title}</h3>
+        <p>{origin.description}</p>
+        <p class="lab-note">
+          Verified project records for this category have not yet been supplied.
+        </p>
+      </div>
+    </article>
+  ))}
+</div>
+{unverified && (
+  <div class="pd-origin-unverified" data-project-origin="unverified">
+    <Label>ORIGIN AWAITING VERIFICATION</Label>
+    <h3>Sign Language Project</h3>
+    <p>
+      The existing project record is retained. Its origin, team, development
+      stage, technical disciplines, challenges and production considerations
+      remain to be documented.
+    </p>
+    <LabLink to="sign-language">View the existing project record</LabLink>
+    <p class="lab-note">
+      The glove in the Programs explorer is a concept visualization. It has not
+      been assigned to either stream.
+    </p>
+  </div>
+)}

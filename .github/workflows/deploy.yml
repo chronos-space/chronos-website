@@ -1,0 +1,80 @@
+# Production deploy to Cloudflare, only after main-guard has approved the push.
+#
+# main-guard runs on every push to main and fails when the push wasn't an
+# approved pull request (it undoes it, or reports it). This deploys only when
+# main-guard succeeded and the commit is still the tip of main, so nothing
+# unapproved ever reaches production.
+#
+# Off until an admin sets the repo variables PRODUCTION_DEPLOY = on and
+# SITE_URL (the production address), plus the secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID (docs/GO-LIVE.md).
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [main-guard]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.PRODUCTION_DEPLOY == 'on' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
+    # In a container, run steps default to sh (dash), which lacks ${VAR:0:7}.
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Deploy only the current tip of main
+        id: tip
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$tip" != "$SHA" ]; then
+            echo "main has moved on to ${tip:0:7}; skipping ${SHA:0:7}."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.tip.outputs.current == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.tip.outputs.current == 'true'
+        run: npm ci --no-audit --no-fund
+      - if: steps.tip.outputs.current == 'true'
+        name: Check, then build for the real address
+        env:
+          CI: "true"
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          [ -n "$SITE_URL" ] || { echo "::error::Set the repo variable SITE_URL (e.g. https://example.com) first."; exit 1; }
+          SITE_URL='' npm run check:fast
+          npm run build
+      - if: steps.tip.outputs.current == 'true'
+        name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: npx wrangler deploy --message "main ${SHA:0:7}"

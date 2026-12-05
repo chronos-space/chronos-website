@@ -1,0 +1,21 @@
+// Cloudflare Workers with static assets: the site is served from dist/ with no
+// server code. Deploys come from GitHub Actions only (.github/workflows/
+// preview.yml and deploy.yml), never from Cloudflare's Git integration, so
+// production waits for main-guard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chronos-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // /about serves about/index.html; /about/ is the canonical address.
+    "html_handling": "auto-trailing-slash",
+    // Unknown addresses get dist/404.html with status 404.
+    "not_found_handling": "404-page",
+  },
+  // Each pull request gets its own preview URL (pr-<number>-chronos-website...).
+  "preview_urls": true,
+  "workers_dev": true,
+  // No usage telemetry from Wrangler.
+  "send_metrics": false,
+}
