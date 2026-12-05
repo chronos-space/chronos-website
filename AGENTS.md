@@ -155,8 +155,9 @@ docs/              architecture, the refactor plan, official content, decisions 
 - **Follow Astro's structure.** One file per page in `src/pages/`, built from
   components in `src/components/` (`lab/` for page sections, `rover/` for the
   rover story) with props and slots. No HTML built from strings, and no
-  `set:html` except for trusted inline data (JSON-LD). Prettier formats
-  everything.
+  `set:html` except for trusted inline data (JSON-LD) and `Title.astro`, which
+  puts back its own slot's rendered HTML with no-break spaces between short
+  words. Prettier formats everything.
 - **Interactive components carry their own `<script>`,** which imports and
   starts plain-JavaScript logic from `src/scripts/` (for example
   `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
