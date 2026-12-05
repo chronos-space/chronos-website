@@ -7,6 +7,7 @@ import {
   hrefFor,
   layout,
   newContext,
+  roverReady,
   test,
 } from "./helpers.js";
 
@@ -175,6 +176,76 @@ test("the home journey loads, moves between chapters and can be skipped @webgl",
   await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
   await journey.getByRole("button", { name: /Skip story/ }).click();
   await expect(page.locator("#home-content")).toBeFocused();
+});
+
+test("the journey's chapters follow the scroll while its 3D is still loading @webgl", async ({
+  page,
+}) => {
+  // Hold the models back, so the scene never finishes loading.
+  await page.route(/\.glb(\?|$)/, () => {});
+  await go(page, "home");
+  const journey = page.locator(".chronos-journey");
+  await expect(journey).toHaveClass(/journey-enhanced/);
+  const chapters = journey.locator(".journey-nav [data-journey-go]");
+  await chapters.nth(2).click();
+  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
+  await expect(journey.locator(".journey-chapter").nth(2)).toHaveAttribute(
+    "data-active",
+    "true",
+  );
+  await expect(journey).not.toHaveAttribute("data-journey-loaded", "true");
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+test("when the journey's code can't load, its story is shown as text @webgl", async ({
+  page,
+  errors,
+}) => {
+  await page.route("**/chronos-journey.*.js", (route) => route.abort());
+  await go(page, "home");
+  const journey = page.locator(".chronos-journey");
+  await expect(journey).toHaveAttribute("data-journey-ready", "fallback");
+  await expect(journey).toHaveClass(/journey-fallback/);
+  await expect(journey.locator(".journey-chapter").nth(4)).toBeVisible();
+  await expect(journey.locator(".journey-loading")).toContainText(
+    "couldn't load",
+  );
+  // The blocked file, and the journey saying so, are expected here.
+  errors.splice(
+    0,
+    errors.length,
+    ...errors.filter(
+      (e) => !/Unable to load the journey|ERR_FAILED|Failed to fetch/.test(e),
+    ),
+  );
+});
+
+test("without IntersectionObserver, the journey, the program exhibits and the rover still work @webgl", async ({
+  page,
+}) => {
+  await page.addInitScript(() => delete window.IntersectionObserver);
+  await go(page, "home");
+  await expect(page.locator(".chronos-journey")).toHaveAttribute(
+    "data-journey-ready",
+    "true",
+  );
+  await go(page, "programs");
+  const buttons = page.locator(".pe-navigation [data-program-go]");
+  for (const [i, kind] of [
+    "rover",
+    "network",
+    "glove",
+    "workspace",
+  ].entries()) {
+    // Each exhibit starts when its program is on screen.
+    await buttons.nth(i).click();
+    await expect(page.locator(`.pe-${kind}`), kind).toHaveAttribute(
+      `data-${kind}-ready`,
+      "true",
+    );
+  }
+  await go(page, "program-01");
+  await roverReady(page);
 });
 
 test("the drive exhibit explodes and assembles @webgl", async ({ page }) => {

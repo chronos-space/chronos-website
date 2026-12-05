@@ -11,6 +11,7 @@ import {
 } from "./rover-story-math.js";
 import { directRoverCamera } from "./rover-camera.js";
 import { PART_COPY } from "../data/rover.js";
+import { watchVisibility } from "./visibility.js";
 
 export class ChronosRoverExperience {
   constructor(section) {
@@ -56,11 +57,10 @@ export class ChronosRoverExperience {
     this.listen(window, "pageshow", () => this.measure());
     this.resizeObserver = new ResizeObserver(() => this.measure());
     this.resizeObserver.observe(this.sticky);
-    this.intersectionObserver = new IntersectionObserver((entries) => {
-      this.visible = entries[0].isIntersecting;
+    this.intersectionObserver = watchVisibility(this.sticky, {}, (visible) => {
+      this.visible = visible;
       if (this.visible) this.invalidate();
     });
-    this.intersectionObserver.observe(this.sticky);
     this.visible = true;
     this.bindInput();
     this.measure();

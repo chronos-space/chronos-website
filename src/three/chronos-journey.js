@@ -8,6 +8,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { setupAssemblyRenderer } from "./robot-assembly.js";
 import { bindProduction } from "./journey-production.js";
 import { loadHumanStory } from "./journey-human-story.js";
+import { watchVisibility } from "./visibility.js";
 
 const WORLD = new URL(
   "../assets/models/chronos/realism-v2/chronos_journey.glb",
@@ -174,14 +175,14 @@ export class ChronosJourney {
       Math.round(
         document.querySelector(".header")?.getBoundingClientRect().height || 92,
       ) + 8;
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        this.visible = entries[0].isIntersecting;
+    this.observer = watchVisibility(
+      this.holder,
+      { rootMargin: `-${this.visibilityMargin}px 0px 0px 0px` },
+      (visible) => {
+        this.visible = visible;
         this.schedule();
       },
-      { rootMargin: `-${this.visibilityMargin}px 0px 0px 0px` },
     );
-    this.observer.observe(this.holder);
   }
   measure() {
     const height = Math.round(
@@ -827,6 +828,13 @@ export class ChronosJourney {
     this.scene.fog.color.copy(this.scene.background);
   }
   schedule() {
+    // Until the scene has loaded, the chapters follow the scroll position
+    // directly, so their text and navigation work before the 3D does. The
+    // first frame then starts from there.
+    if (this.alive && !this.loaded && !this.failed) {
+      this.current = this.target;
+      this.updateText();
+    }
     const active =
       this.alive && this.loaded && this.visible && !document.hidden;
     if (active && !this.renderer && !this.failed) this.setup();
@@ -947,8 +955,8 @@ export class ChronosJourney {
     this.abort.abort();
     cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.observer.disconnect();
-    this.resizeObserver.disconnect();
+    this.observer?.disconnect();
+    this.resizeObserver?.disconnect();
     this.root.removeEventListener("click", this.click);
     this.stage.removeEventListener("pointermove", this.move);
     this.stage.removeEventListener("pointerleave", this.leave);
