@@ -132,7 +132,10 @@ workcell) aren't on the site any more; their Blender projects stay in
   hashes of the site's inline scripts (only the old-link redirect on the home
   page) into the Content-Security-Policy. `blob:` is allowed for
   `connect-src` and `worker-src` only, for three.js (textures packed in a
-  model, and the Draco decoder's workers).
+  model, and the Draco decoder's workers). The only outside host allowed is
+  Cloudflare Web Analytics, which Cloudflare adds to the live pages: its
+  script (`static.cloudflareinsights.com`) and its reports
+  (`cloudflareinsights.com`).
 
 ## Tests
 
