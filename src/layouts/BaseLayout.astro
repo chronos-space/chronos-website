@@ -3,7 +3,6 @@
 import Footer from "../components/Footer.astro";
 import Head from "../components/Head.astro";
 import Header from "../components/Header.astro";
-import ScrollProgress from "../components/ScrollProgress.astro";
 import Toast from "../components/Toast.astro";
 // Self-hosted fonts first, then the site's stylesheets in their original
 // order. They're global: every page shares the same design.
@@ -12,6 +11,7 @@ import "../styles/styles.css";
 import "../styles/design.css";
 import "../styles/rover-experience.css";
 import "../styles/laboratory.css";
+import "../styles/chrome.css";
 // Raghad's homepage journey and Programs exhibition (from PR #27).
 import "../styles/journey.css";
 import "../styles/programs.css";
@@ -29,8 +29,6 @@ const { route } = Astro.props;
     <a class="skip-link" href="#app">
       Skip to content
     </a>
-    <div class="grain" aria-hidden="true"></div>
-    <ScrollProgress />
     <Header current={route?.nav} />
     <main id="app" tabindex="-1">
       <slot />

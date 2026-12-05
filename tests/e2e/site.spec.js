@@ -1,4 +1,6 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
+import { equipment } from "../../src/data/equipment.js";
+import { people } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
 import {
   expect,
@@ -38,7 +40,11 @@ test("the navigation marks the current page", async ({ page }) => {
   await expect(page.locator('.nav a[aria-current="page"]')).toHaveText(
     "Programs",
   );
-  await expect(page.locator("#site-contact-nav")).toHaveCount(1);
+  // One call to action in the header, "Let's talk", to the contact page.
+  await expect(page.locator(".nav-header-cta")).toHaveAttribute(
+    "href",
+    hrefFor("contact"),
+  );
 });
 
 // Only the scrolling and links: the exhibits have their own test below.
@@ -89,20 +95,14 @@ test("each program's exhibit film loads", async ({ page }) => {
   }
 });
 
-test("equipment filters and the access preview", async ({ page }) => {
+test("the space lists its areas of work", async ({ page }) => {
   await go(page, "space");
-  await page.locator('[data-filter="Electronics"]').click();
-  await expect(page.locator(".lab-equipment:visible")).toHaveCount(2);
-  await expect(page.locator('[data-filter="Electronics"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.selectOption("#access-kind", "Equipment access");
-  await page.fill("#access-date", "2027-01-15");
-  await page.locator("#access-preview").click();
-  await expect(page.locator("#access-result")).toContainText(
-    "No reservation has been made",
-  );
+  const areas = page.locator(".lab-equipment-list li");
+  await expect(areas).toHaveCount(equipment.length);
+  for (const [i, [category, name]] of equipment.entries()) {
+    await expect(areas.nth(i).locator("h3")).toHaveText(name);
+    await expect(areas.nth(i)).toContainText(category.toUpperCase());
+  }
 });
 
 test("service details open", async ({ page }) => {
@@ -113,14 +113,12 @@ test("service details open", async ({ page }) => {
   ).toHaveAttribute("open", "");
 });
 
-test("the team and the story chapter links", async ({ page }) => {
+test("the team", async ({ page }) => {
   await go(page, "about");
-  await expect(page.locator(".lab-people article")).toHaveCount(9);
-  await expect(page.locator(".lab-people a")).toHaveCount(0);
-  await page.locator('[data-jump="people"]').click();
-  await page.waitForFunction(
-    () => document.querySelector("#people").getBoundingClientRect().y < 150,
+  await expect(page.locator(".lab-people .lab-person")).toHaveCount(
+    people.length,
   );
+  await expect(page.locator(".lab-people a")).toHaveCount(0);
 });
 
 test("the contact form copies the inquiry and sends nothing", async ({
@@ -250,26 +248,22 @@ test("without IntersectionObserver, the journey, the program exhibits and the ro
   await roverReady(page);
 });
 
-test("the drive exhibit explodes and assembles @webgl", async ({ page }) => {
-  await go(page, "projects");
-  const button = page.locator(".explode-btn");
-  await button.click();
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await expect(button).toContainText("Assemble components");
-  await button.click();
-  await expect(button).toContainText("Explode assembly");
-});
-
-test("the language button says Arabic is planned", async ({ page }) => {
-  await go(page, "home");
-  // Its name keeps the visible "عربي" (WCAG 2.5.3) and says what it does.
-  await expect(page.locator("#lang-switch")).toHaveAccessibleName(
-    "عربي, Arabic version (planned)",
-  );
-  await page.locator("#lang-switch").click();
-  await expect(page.locator("#toast")).toContainText(
-    "Arabic translation is planned",
-  );
+test("the hand and the circuit board start, and answer the keyboard @webgl", async ({
+  page,
+}) => {
+  for (const [name, kind] of [
+    ["sign-language", "hand"],
+    ["space", "circuit"],
+  ]) {
+    await go(page, name);
+    const canvas = page.locator(`[data-scene="${kind}"] canvas`);
+    await canvas.scrollIntoViewIfNeeded();
+    await expect(canvas, kind).toHaveCount(1);
+    await expect(canvas, kind).toHaveAttribute("aria-label", /Drag to rotate/);
+    await canvas.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(canvas, kind).toBeFocused();
+  }
 });
 
 test("the mobile menu opens, closes with Escape, and closes on navigation", async ({
@@ -298,7 +292,7 @@ test("with reduced motion every block is visible at once", async ({
   const page = await context.newPage();
   await go(page, "about");
   await expect(page.locator(".lab-reveal-ready")).toHaveCount(0);
-  await expect(page.locator(".lab-portrait")).toHaveCount(9);
+  await expect(page.locator(".lab-person")).toHaveCount(people.length);
   await context.close();
 });
 
@@ -348,16 +342,16 @@ for (const [width, height] of [
     // Once the rover story has set up (without WebGL, as its transcript).
     await page.locator(".rover-narrative:not(.rover-is-loading)").waitFor();
     expect(await chrome()).toEqual(expected);
-    await expect(page.locator("#site-contact-nav")).toHaveCount(1);
+    await expect(page.locator(".nav-header-cta")).toHaveCount(1);
     await expect(page.locator("body.lab-site")).toHaveCount(0);
     if (width === 390) {
       await page.locator("#menu-toggle").click();
-      await expect(page.locator("#site-contact-nav")).toBeVisible();
+      await expect(page.locator(".nav-sheet-cta")).toBeVisible();
       await expect(page.locator("#nav")).toHaveCSS(
         "background-color",
         "rgb(8, 21, 30)",
       );
-      await page.locator("#site-contact-nav").click();
+      await page.locator(".nav-sheet-cta").click();
       await expectAt(page, "contact");
       await expect(page.locator("#menu-toggle")).toHaveAttribute(
         "aria-expanded",

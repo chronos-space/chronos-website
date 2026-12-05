@@ -21,10 +21,11 @@ that reads without JavaScript; scripts add the interactions and the 3D.
   `robots.txt.js` and `llms.txt.js` are generated from `src/data`.
 - `src/layouts/BaseLayout.astro` is the frame of every page: `Head` (title,
   description, canonical URL, link previews, structured data, fonts),
-  `Header`, `ScrollProgress`, `Footer` and `Toast`, plus the global styles.
+  `Header`, `Footer` and `Toast`, plus the global styles.
 - Page sections are components in `src/components/lab/`: `Masthead`,
-  `SectionHead`, `LabLink`, `Media`, `Cta`, `Exhibit`, `ProgramRows`,
-  `Pillars`, `ProjectPreview`, `Person`, and the interactive ones below.
+  `SectionHead`, `Title` (display headlines that fit their column), `LabLink`,
+  `Arrow`, `Cta`, `Exhibit`, `ProgramCards`, `Person`, and the interactive
+  ones below.
   `LabPage` frames every page except the rover story.
 - Facts live in `src/data/`: `programs.js` (with Product Development's
   streams and the project origins), `people.js`, `equipment.js`,
@@ -40,14 +41,11 @@ Each interactive component has a `<script>` that imports and starts its
 logic from `src/scripts/` (plain JavaScript). Astro bundles each script once
 per page that uses the component, so a page only loads what it shows.
 
-- `chrome.js`: the header's menu and language button, the scroll progress
-  bar, the footer's year.
+- `chrome.js`: the header's menu (the full-screen sheet on phones and
+  tablets) and the footer's year.
 - `lab-page.js` (from `LabPage`): blocks marked `data-reveal` fade in as they
-  come into view; media placeholders drift slightly with the scroll. Both
-  stay still with reduced motion.
-- `lab-controls.js`: the robot's pose buttons, the drive's explode button,
-  the equipment filter, the access-request preview, the story chapter links
-  and the clipboard-only contact form.
+  come into view, and stay still with reduced motion.
+- `lab-controls.js`: the clipboard-only contact form.
 - `exhibits.js` (from `Exhibit`): each 3D exhibit loads three.js and starts
   when it comes within 400 px of the screen; `whenScene(kind)` gives other
   scripts the running scene. The rover story (`RoverStory`) starts at once.

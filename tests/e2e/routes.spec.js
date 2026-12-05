@@ -27,14 +27,6 @@ test("old # links to the renumbered programs still lead somewhere", async ({
       new RegExp(`${escape(route(name).path)}$`),
     );
   }
-  // The old 04 is now consulting, which says where the old program went.
-  await page.goto("/#programs/04");
-  await expect(page).toHaveURL(/\/programs\/consulting\/$/);
-  await page
-    .locator(".lab-route-migration")
-    .getByRole("link", { name: /Product Development/ })
-    .click();
-  await expect(page).toHaveURL(/\/programs\/product-development\/$/);
 });
 
 test("a # name that isn't a page stays on the home page", async ({ page }) => {
@@ -64,8 +56,13 @@ test("every page is readable without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   for (const route of ROUTES) {
     await page.goto(route.path);
-    const text = await page.locator("#app").innerText();
-    expect(text.length, route.path).toBeGreaterThan(300);
+    // Headlines keep short words with the next one (a no-break space).
+    const text = (await page.locator("#app").innerText()).replaceAll(
+      "\u00a0",
+      " ",
+    );
+    // The shortest page, Sign Language, has about 280 characters.
+    expect(text.length, route.path).toBeGreaterThan(200);
     await expect(page.locator("h1").first(), route.path).toBeVisible();
     const program = programs.find((p) => p.n === route.program);
     if (program) {

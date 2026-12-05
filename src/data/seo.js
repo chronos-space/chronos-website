@@ -29,12 +29,12 @@ const PAGES = {
   projects: {
     title: "Projects and product development",
     description:
-      "University-initiated and Chronos-initiated projects connect research, technical development and economic feasibility. Project origin is identified only when verified.",
+      "University-initiated and Chronos-initiated projects connect research, technical development and economic feasibility.",
   },
   "sign-language": {
     title: "Sign Language Project",
     description:
-      "A project identified in the existing Chronos content. Its origin, technical brief, development stage, team information, and approved media remain to be supplied.",
+      "A project in development at Chronos. Its technical brief, team and stage will be published as the work is documented.",
   },
   space: {
     title: "The space",

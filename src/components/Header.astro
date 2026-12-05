@@ -1,69 +1,66 @@
 ---
-// The site header: logo, navigation, language button, contact link and the
-// phone menu.
+// The site header: logo, navigation and the one call to action. Below 1024px
+// the navigation becomes a full-screen menu behind the toggle.
 import logo from "../assets/chronos-logo.webp";
+import Arrow from "./lab/Arrow.astro";
 import { url } from "../data/routes.js";
 
 // Props: current, the navigation item of this page.
 const { current } = Astro.props;
 
+// The logo goes home, and "Let's talk" goes to the contact page, so neither
+// has a link of its own here.
 const NAV = [
-  ["home", "Home"],
   ["programs", "Programs"],
   ["projects", "Projects"],
-  ["space", "The space"],
   ["services", "Services"],
+  ["space", "The space"],
   ["about", "Our story"],
-  ["contact", "Contact"],
 ];
 ---
 
 <header class="header" id="header">
-  <a class="brand" href={url("home")} aria-label="Chronos homepage">
+  <a class="brand" href={url("home")} aria-label="Chronos, home">
     <img
       class="brand-logo"
       src={logo.src}
       alt="CHRONOS"
-      width="2170"
-      height="725"
+      width={logo.width}
+      height={logo.height}
     />
   </a>
   <nav class="nav" id="nav" aria-label="Main navigation">
-    {NAV.map(([key, label]) => (
-      <a
-        id={key === "contact" ? "site-contact-nav" : undefined}
-        href={url(key)}
-        data-route={key}
-        class={key === current ? "active" : undefined}
-        aria-current={key === current ? "page" : undefined}
-      >
-        {label}
-      </a>
-    ))}
-  </nav>
-  <div class="header-actions">
-    <button
-      id="lang-switch"
-      class="lang"
-      type="button"
-      aria-label="عربي, Arabic version (planned)"
-    >
-      <bdi lang="ar">عربي</bdi> <span aria-hidden="true">↗</span>
-    </button>
-    <a href={url("contact")} class="nav-cta">
-      Let's talk <span aria-hidden="true">↗</span>
+    <ul class="nav-links">
+      {NAV.map(([key, label]) => (
+        <li>
+          <a
+            href={url(key)}
+            data-route={key}
+            aria-current={key === current ? "page" : undefined}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="nav-cta nav-sheet-cta" href={url("contact")}>
+      Let's talk <Arrow />
     </a>
-    <button
-      id="menu-toggle"
-      class="menu-toggle"
-      aria-label="Toggle menu"
-      aria-controls="nav"
-      aria-expanded="false"
-    >
-      <span></span>
-      <span></span>
-    </button>
-  </div>
+  </nav>
+  <a class="nav-cta nav-header-cta" href={url("contact")}>
+    Let's talk
+  </a>
+  <button
+    id="menu-toggle"
+    class="menu-toggle"
+    type="button"
+    aria-label="Menu"
+    aria-controls="nav"
+    aria-expanded="false"
+  >
+    <span></span>
+    <span></span>
+  </button>
 </header>
 
 <script>
