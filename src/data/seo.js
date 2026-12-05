@@ -56,6 +56,11 @@ const PAGES = {
     description:
       "A program, a project, a technical question, or a collaboration. Tell the team what you have in mind.",
   },
+  "coming-soon": {
+    title: "Coming soon",
+    description:
+      "The parts of Chronos that are still being built: the Arabic version, the lab’s film, project records, photography and program dates. Published when ready.",
+  },
   "not-found": {
     title: "Page not found",
     description: "The page you asked for doesn’t exist, or it has moved.",

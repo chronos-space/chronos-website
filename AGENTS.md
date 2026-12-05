@@ -180,6 +180,9 @@ docs/              architecture, the refactor plan, official content, decisions 
   it and run `npm run film:encode` (`chronos-journey-blender/film/README.md`).
   Keep the text side of a journey frame dark and quiet. The films draw
   pictures, not WebGL: their tests are not tagged `@webgl`.
+- A part of the site that isn't ready gets an entry in `src/data/upcoming.js`
+  (shown on `/coming-soon/`) and a `ComingSoon` marker where it will go. State
+  only what is true: no dates the team hasn't set.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no
   three.js on pages without 3D, one stylesheet, self-hosted fonts only.
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and

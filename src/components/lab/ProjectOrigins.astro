@@ -3,6 +3,7 @@
 // is listed under one only once its origin is verified, so both are empty for
 // now. With `unverified`, the Sign Language Project follows, under "origin
 // awaiting verification".
+import ComingSoon from "./ComingSoon.astro";
 import Label from "./Label.astro";
 import LabLink from "./LabLink.astro";
 import { projectOrigins } from "../../data/programs.js";
@@ -25,6 +26,7 @@ const { unverified = false } = Astro.props;
     </article>
   ))}
 </div>
+<ComingSoon what="projects" />
 {unverified && (
   <div class="pd-origin-unverified" data-project-origin="unverified">
     <Label>ORIGIN AWAITING VERIFICATION</Label>
