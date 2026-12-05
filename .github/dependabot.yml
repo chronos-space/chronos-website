@@ -6,6 +6,8 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Work reaches main through development (README), updates too.
+    target-branch: development
     schedule:
       interval: weekly
       day: monday
@@ -31,6 +33,8 @@ updates:
   # them pinned and updates the version comment next to each SHA.
   - package-ecosystem: github-actions
     directory: /
+    # Work reaches main through development (README), updates too.
+    target-branch: development
     schedule:
       interval: weekly
       day: monday
