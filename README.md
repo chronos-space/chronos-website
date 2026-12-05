@@ -174,7 +174,8 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
   (165 to 199 KB gzip; the home page and Programs are closest to the 200 KB
   budget).
 - One stylesheet (21 KB gzip). Fonts are self-hosted and preloaded: no
-  requests to Google or any other host.
+  requests to Google. The only outside request is Cloudflare Web Analytics
+  (below).
 - The rover model is meshopt-compressed: 0.96 MB instead of 5.4 MB, with the
   same nodes, names and transforms (`npm run model:optimize`).
 - `public/_headers`: hashed files are cached for a year; every response gets
@@ -242,6 +243,16 @@ team portraits and LinkedIn links, the confirmed equipment inventory, opening
 hours and public contact details. Reservations and availability are
 non-working previews; the contact form only copies an inquiry and sends
 nothing. The Arabic version and real booking or messaging are future work.
+
+## Visitor analytics
+
+On the live site, Cloudflare adds Cloudflare Web Analytics to every page: a
+small script from `static.cloudflareinsights.com` that reports visits, pages,
+referrers, countries, devices and loading speed to the Cloudflare dashboard
+(chronosleb.com → Web Analytics). It sets no cookies and doesn't follow
+visitors across sites, so it needs no consent banner. Ad blockers block it,
+so it undercounts. It isn't in the code: Cloudflare injects it, and
+`public/_headers` allows it. Local builds and previews don't load it.
 
 ## Third-party code
 
