@@ -87,8 +87,9 @@ Leave "Block AI bots" as decided (refactor plan, decision 3).
 
 ## 4. Once the domain serves HTTPS
 
-Add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to the
-`/*` rule in `public/_headers`, in its own pull request.
+Done: `Strict-Transport-Security: max-age=31536000; includeSubDomains` is in
+the `/*` rule in `public/_headers`. It can't be undone quickly (browsers
+remember it for a year), so keep chronosleb.com and its subdomains on HTTPS.
 
 ## 5. After launch
 
