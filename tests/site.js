@@ -10,9 +10,13 @@ export { ROUTES };
 /** Folder that holds the site, ready to serve. */
 export const SITE_DIR = "dist";
 
-/** Markup that only a page with 3D has. scripts/check-budgets.mjs uses it too. */
+/**
+ * Markup that only a page with 3D has. scripts/check-budgets.mjs uses it too.
+ * The homepage journey and the Programs exhibits aren't in it: they are
+ * pre-rendered films, drawn as pictures, with no WebGL.
+ */
 export const HAS_3D =
-  /id="hero-canvas"|id="space-visual"|data-scene=|rover-narrative|chronos-journey|data-program-media/;
+  /id="hero-canvas"|id="space-visual"|data-scene=|rover-narrative/;
 
 /** Whether the built page draws 3D (WebGL), by its name or "404". */
 export function pageHas3D(name) {
