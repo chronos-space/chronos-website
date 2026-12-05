@@ -4,13 +4,83 @@ import { hrefFor, urlFor } from "../site.js";
 
 export { expect, hrefFor, urlFor };
 
+// --- 3D and the two lanes ----------------------------------------------------
+//
+// The browsers draw WebGL on the processor (no GPU), so two tests drawing 3D
+// at once slow each other down until one times out, on CI and on small
+// laptops. So the browser tests run in two lanes (playwright.config.js):
+//
+// - e2e: every test without a tag, in parallel, with WebGL turned off. Pages
+//   show what a browser without WebGL gets.
+// - e2e-webgl: tests with "@webgl" at the end of their title, one at a
+//   time, with WebGL on.
+//
+// Tag a test @webgl only when it checks the 3D itself. Both lanes check the
+// tag: a failing untagged test whose page tried to draw 3D says to tag it,
+// and a tagged test that draws no 3D fails, so the one-at-a-time lane stays
+// short.
+
+/** The tag, at the end of the title, of a test that needs the 3D. */
+const WEBGL = "@webgl";
+
+/** Whether the current test's lane draws WebGL. */
+const webglOn = () => base.info().project.metadata.webgl === true;
+
+// The WebGL contexts the current test's pages asked for. A worker runs one
+// test at a time, so this belongs to the test that is running.
+let webgl = { asked: 0, drawn: 0 };
+
+/** Count the WebGL contexts the pages of a browser context ask for. */
+async function watchWebgl(context) {
+  await context.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      const result = getContext.call(this, type, ...rest);
+      if (/webgl/i.test(type))
+        console.debug(`[e2e] webgl ${result ? "drawn" : "unavailable"}`);
+      return result;
+    };
+  });
+  context.on("console", (m) => {
+    const text = m.text();
+    if (!text.startsWith("[e2e] webgl ")) return;
+    webgl.asked++;
+    if (text.endsWith("drawn")) webgl.drawn++;
+  });
+}
+
+/** What pages log when WebGL is turned off: expected in the e2e lane. */
+const NO_WEBGL = /WebGL context/i;
+
 /** `test` that fails when the page logs an error or throws. */
 export const test = base.extend({
+  webglLane: [
+    async ({ context }, use, info) => {
+      webgl = { asked: 0, drawn: 0 };
+      await watchWebgl(context);
+      await use();
+      if (webglOn())
+        expect(
+          webgl.drawn,
+          `"${info.title}" is tagged ${WEBGL} but drew no 3D: remove the tag, so it runs in parallel.`,
+        ).toBeGreaterThan(0);
+      else if (info.status !== info.expectedStatus && webgl.asked)
+        throw new Error(
+          `"${info.title}" failed, and its page tried to draw 3D, which is off for untagged tests. ` +
+            `If the test checks the 3D, end its title with ${WEBGL} (tests/e2e/helpers.js).`,
+        );
+    },
+    { auto: true },
+  ],
   errors: [
     async ({ page }, use) => {
       const errors = [];
+      const expected = webglOn() ? null : NO_WEBGL;
       page.on("pageerror", (e) => errors.push(String(e)));
-      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      page.on("console", (m) => {
+        if (m.type() === "error" && !expected?.test(m.text()))
+          errors.push(m.text());
+      });
       await use(errors);
       expect(errors, "console errors").toEqual([]);
     },
@@ -18,9 +88,22 @@ export const test = base.extend({
   ],
 });
 
+/** Fail at once, with the fix, when a test that needs the 3D isn't tagged. */
+export function needsWebgl(what) {
+  if (!webglOn())
+    throw new Error(
+      `${what} needs the 3D, which is off for untagged tests: end the test's title with ${WEBGL}.`,
+    );
+}
+
 /** A new browser context with the project's settings (base URL and so on). */
-export function newContext(browser, options = {}) {
-  return browser.newContext({ ...base.info().project.use, ...options });
+export async function newContext(browser, options = {}) {
+  const context = await browser.newContext({
+    ...base.info().project.use,
+    ...options,
+  });
+  await watchWebgl(context);
+  return context;
 }
 
 /** Open a page and wait until its content and fonts are in place. */
@@ -59,6 +142,7 @@ export function layout(page) {
 // --- The rover ---------------------------------------------------------------
 
 export async function roverReady(page) {
+  needsWebgl("The rover story");
   await page.waitForFunction(
     () => document.querySelector(".rover-narrative")?.roverExperience?.loaded,
     null,

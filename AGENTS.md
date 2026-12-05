@@ -137,6 +137,11 @@ docs/              architecture, the refactor plan, official content, decisions 
   rule. Only an issue that needs a visible change goes in its `KNOWN` list,
   with the elements and the reason, for the owners to decide. The "Skip to
   content" link stays the first focusable element on every page.
+- **Tag 3D tests `@webgl`.** A browser test that checks the 3D (WebGL) ends
+  its title with `@webgl` and runs one at a time; every other test runs in
+  parallel with WebGL off (`tests/e2e/helpers.js` explains). Tag a test only
+  if it checks the 3D, and don't add retries or longer waits for one test
+  instead: two 3D tests at once is what made CI and small laptops time out.
 - Every page is listed once, in `src/data/routes.js`. The navigation, the
   old `#` redirects and every test read it from there.
 - **Follow Astro's structure.** One file per page in `src/pages/`, built from

@@ -7,7 +7,7 @@
 // exhibits loaded; and without the film-grain overlay, which is decoration
 // (6–9% opaque noise) that stops axe from measuring the text colours behind it.
 import AxeBuilder from "@axe-core/playwright";
-import { ROUTES } from "../site.js";
+import { ROUTES, pageHas3D } from "../site.js";
 import {
   expect,
   go,
@@ -132,7 +132,11 @@ test.describe("with reduced motion", () => {
 
   for (const [size, viewport] of Object.entries(SIZES))
     for (const { name, path } of PAGES)
-      test(`axe: ${name} (${size})`, async ({ page, errors }) => {
+      // A page with 3D is checked with it drawn: its controls and labels too.
+      test(`axe: ${name} (${size})${pageHas3D(name) ? " @webgl" : ""}`, async ({
+        page,
+        errors,
+      }) => {
         await page.setViewportSize(viewport);
         const response = await page.goto(path);
         expect(response.status()).toBe(name === "404" ? 404 : 200);
@@ -169,7 +173,9 @@ test("the skip link is the first stop and only shows with focus", async ({
 // The end of the rover story, where the model can be inspected: the canvas,
 // the part labels and the "Explore the rover" panel take keyboard focus.
 for (const [size, viewport] of Object.entries(SIZES))
-  test(`axe: the rover's inspection mode (${size})`, async ({ page }) => {
+  test(`axe: the rover's inspection mode (${size}) @webgl`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.goto(urlFor("program-01"));
     await roverReady(page);

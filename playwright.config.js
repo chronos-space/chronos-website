@@ -34,16 +34,32 @@ const launchOptions = {
   ],
 };
 
+// How many browsers run at once: Playwright's default (half the processor's
+// threads), or E2E_WORKERS (a number, or a percentage like "25%"). Only the
+// e2e lane uses them all: the 3D runs one test at a time (projects, below).
+const workersEnv = process.env.E2E_WORKERS;
+const workers = /^\d+$/.test(workersEnv ?? "")
+  ? Number(workersEnv)
+  : workersEnv;
+
+// The browser tests run in two lanes (tests/e2e/helpers.js says how to choose):
+// - e2e: tests without the @webgl tag, in parallel, with WebGL turned off, so
+//   they never wait for a slow software renderer.
+// - e2e-webgl: tests tagged @webgl, one at a time, so each 3D page has the
+//   processor to itself, with timeouts that allow for drawing on it.
+// Two browsers drawing WebGL at once is what made the 3D tests time out on CI
+// and on small laptops; this keeps it from happening, however many 3D tests
+// there are.
+const WEBGL = /@webgl/;
+const e2e = { testDir: "tests/e2e", fullyParallel: true };
+
 export default defineConfig({
-  // How many browsers run at once. Each one draws the 3D on the processor
-  // (software WebGL, above), so on a laptop Playwright's default (half the
-  // processor's threads) starves them, and the 3D pages time out. A quarter
-  // leaves each browser enough. CI keeps the default. E2E_WORKERS overrides
-  // both, e.g. E2E_WORKERS=1 on a slow laptop.
-  workers: process.env.E2E_WORKERS || (process.env.CI ? undefined : "25%"),
+  workers,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   forbidOnly: !!process.env.CI,
+  // No retries: with the 3D one test at a time, a test that fails is a real
+  // failure, not two browsers starving each other.
   retries: 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   snapshotPathTemplate: ".cache/visual/expected/{arg}{ext}",
@@ -58,10 +74,25 @@ export default defineConfig({
   projects: [
     {
       name: "e2e",
-      testDir: "tests/e2e",
-      fullyParallel: true,
+      ...e2e,
+      grepInvert: WEBGL,
+      use: {
+        baseURL: SITE,
+        launchOptions: {
+          args: [...launchOptions.args, "--disable-webgl", "--disable-webgl2"],
+        },
+      },
+      metadata: { routing: ROUTING, webgl: false },
+    },
+    {
+      name: "e2e-webgl",
+      ...e2e,
+      grep: WEBGL,
+      workers: 1,
+      timeout: 120_000,
+      expect: { timeout: 30_000 },
       use: { baseURL: SITE },
-      metadata: { routing: ROUTING },
+      metadata: { routing: ROUTING, webgl: true },
     },
     {
       name: "visual-baseline",

@@ -7,7 +7,6 @@ import {
   hrefFor,
   layout,
   newContext,
-  roverReady,
   test,
 } from "./helpers.js";
 
@@ -41,6 +40,7 @@ test("the navigation marks the current page", async ({ page }) => {
   await expect(page.locator("#site-contact-nav")).toHaveCount(1);
 });
 
+// Only the scrolling and links: the 3D exhibits have their own test below.
 test("the programs exhibition scrolls to each program and links to its page", async ({
   page,
 }) => {
@@ -70,7 +70,7 @@ test("the programs exhibition scrolls to each program and links to its page", as
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test("each program's 3D exhibit loads", async ({ page }) => {
+test("each program's 3D exhibit loads @webgl", async ({ page }) => {
   await go(page, "programs");
   const buttons = page.locator(".pe-navigation [data-program-go]");
   for (const [i, kind] of [
@@ -83,9 +83,7 @@ test("each program's 3D exhibit loads", async ({ page }) => {
     await buttons.nth(i).click();
     await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step");
     const exhibit = page.locator(`.pe-${kind}`);
-    await expect(exhibit, kind).toHaveAttribute(`data-${kind}-ready`, "true", {
-      timeout: 30_000,
-    });
+    await expect(exhibit, kind).toHaveAttribute(`data-${kind}-ready`, "true");
     await expect(exhibit.locator("canvas"), kind).toHaveCount(1);
   }
 });
@@ -162,29 +160,24 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await context.close();
 });
 
-test("the home journey loads, moves between chapters and can be skipped", async ({
+test("the home journey loads, moves between chapters and can be skipped @webgl", async ({
   page,
 }) => {
   await go(page, "home");
   const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveAttribute("data-journey-ready", "true", {
-    timeout: 30_000,
-  });
+  await expect(journey).toHaveAttribute("data-journey-ready", "true");
   await expect(journey.locator(".journey-media canvas")).toHaveCount(1);
   await expect(journey.locator(".journey-chapter")).toHaveCount(5);
   const chapters = journey.locator(".journey-nav [data-journey-go]");
   await chapters.nth(2).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  // The chapter changes with the scene's animation, which is slow in a
-  // headless browser drawing WebGL without a GPU.
-  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step", {
-    timeout: 30_000,
-  });
+  // The chapter changes with the scene's animation.
+  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
   await journey.getByRole("button", { name: /Skip story/ }).click();
   await expect(page.locator("#home-content")).toBeFocused();
 });
 
-test("the drive exhibit explodes and assembles", async ({ page }) => {
+test("the drive exhibit explodes and assembles @webgl", async ({ page }) => {
   await go(page, "projects");
   const button = page.locator(".explode-btn");
   await button.click();
@@ -279,7 +272,8 @@ for (const [width, height] of [
     await go(page, "home");
     const expected = await chrome();
     await go(page, "program-01");
-    await roverReady(page);
+    // Once the rover story has set up (without WebGL, as its transcript).
+    await page.locator(".rover-narrative:not(.rover-is-loading)").waitFor();
     expect(await chrome()).toEqual(expected);
     await expect(page.locator("#site-contact-nav")).toHaveCount(1);
     await expect(page.locator("body.lab-site")).toHaveCount(0);
