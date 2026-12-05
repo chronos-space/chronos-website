@@ -11,9 +11,21 @@ const TWO_LINE_SLACK = 1.15;
 const NBSP = String.fromCharCode(160);
 const ENTITIES = { "&amp;": "&", "&nbsp;": " ", "&#39;": "'", "&quot;": '"' };
 
+// The text of a piece of headline HTML, only to measure it: it is never put
+// back into the page. Everything from a "<" to the next ">" is markup.
+function textOf(html) {
+  let text = "";
+  let inTag = false;
+  for (const c of html) {
+    if (c === "<") inTag = true;
+    else if (c === ">") inTag = false;
+    else if (!inTag) text += c;
+  }
+  return text;
+}
+
 const plain = (html) =>
-  html
-    .replace(/<[^>]+>/g, "")
+  textOf(html)
     .replace(/&[#\w]+;/g, (e) => ENTITIES[e] ?? "x")
     .replace(/\s+/g, " ")
     .trim();

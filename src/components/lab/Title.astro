@@ -11,6 +11,10 @@
 //
 // The fit is a class (fit-N, see title-fit.js), because the site's security
 // policy allows no inline styles.
+//
+// set:html puts back the slot's own HTML, as Astro rendered and escaped it;
+// glue() only swaps spaces between words for no-break spaces, never inside a
+// tag. No other HTML reaches it.
 import { fitClass, glue } from "./title-fit.js";
 
 const { as: Tag = "h2", class: className, ...rest } = Astro.props;
