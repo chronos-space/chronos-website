@@ -140,6 +140,11 @@ docs/              architecture, the refactor plan, official content, decisions 
   rule. Only an issue that needs a visible change goes in its `KNOWN` list,
   with the elements and the reason, for the owners to decide. The "Skip to
   content" link stays the first focusable element on every page.
+- **Releases.** Pull requests go into `development`, each with one `type:`
+  label. Only a release (a pull request from `development` into `main`,
+  labelled `release`) changes `main`. After its deploy, tag it and publish
+  the notes (README, Releases). Never push a tag or release without the
+  owners asking.
 - **Tag 3D tests `@webgl`.** A browser test that checks the 3D (WebGL) ends
   its title with `@webgl` and runs one at a time; every other test runs in
   parallel with WebGL off (`tests/e2e/helpers.js` explains). Tag a test only
@@ -150,8 +155,9 @@ docs/              architecture, the refactor plan, official content, decisions 
 - **Follow Astro's structure.** One file per page in `src/pages/`, built from
   components in `src/components/` (`lab/` for page sections, `rover/` for the
   rover story) with props and slots. No HTML built from strings, and no
-  `set:html` except for trusted inline data (JSON-LD). Prettier formats
-  everything.
+  `set:html` except for trusted inline data (JSON-LD) and `Title.astro`, which
+  puts back its own slot's rendered HTML with no-break spaces between short
+  words. Prettier formats everything.
 - **Interactive components carry their own `<script>`,** which imports and
   starts plain-JavaScript logic from `src/scripts/` (for example
   `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
@@ -181,7 +187,8 @@ docs/              architecture, the refactor plan, official content, decisions 
   Keep the text side of a journey frame dark and quiet. The films draw
   pictures, not WebGL: their tests are not tagged `@webgl`.
 - A part of the site that isn't ready gets an entry in `src/data/upcoming.js`
-  (shown on `/coming-soon/`) and a `ComingSoon` marker where it will go. State
+  (shown on `/coming-soon/`). Pages don't show empty frames, "pending" notes
+  or markers for it: the section is added when its content is real. State
   only what is true: no dates the team hasn't set.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no
   three.js on pages without 3D, one stylesheet, self-hosted fonts only.

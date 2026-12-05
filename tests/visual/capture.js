@@ -7,9 +7,9 @@
 //   position and however fast the machine is;
 // - we wait after scrolling, because Chrome first redraws scaled images at a
 //   lower quality;
-// - the film-grain overlay (.grain) is hidden. Chrome blends its SVG noise
-//   over the 3D canvases slightly differently from one capture to the next;
-//   visual.spec.js checks the overlay's own styles instead;
+// - the film-grain overlay (.grain), on baselines from before it was
+//   removed, is hidden. Chrome blends its SVG noise over the 3D canvases
+//   slightly differently from one capture to the next;
 // - while a full-page screenshot is taken, the page doesn't see resize events.
 //   Chrome fires some during the capture, and an exhibit that resizes its
 //   canvas then would show up blank;

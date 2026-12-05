@@ -29,71 +29,8 @@ body {
   outline-offset: 5px;
 }
 
-.grain {
-  opacity: 0.06;
-}
-
-.header {
-  height: 92px;
-  padding: 0 4.5vw;
-  background: #f3f2edf2;
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--line);
-}
-
-.header .brand-logo {
-  width: 167px;
-}
-
-.nav {
-  gap: 27px;
-}
-
-.nav a {
-  font-size: 12px;
-  font-weight: 500;
-  position: relative;
-  padding: 10px 0;
-}
-
-.nav a.active::after {
-  content: "";
-  height: 4px;
-  width: 4px;
-  background: var(--red);
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  border-radius: 50%;
-}
-
-.header-actions {
-  gap: 20px;
-}
-
-.lang {
-  font-weight: 500;
-  color: var(--gray);
-}
-
-.nav-cta {
-  border-radius: 30px;
-  background: var(--ink);
-  font-size: 12px;
-  padding: 13px 19px;
-  gap: 27px;
-}
-
-.nav-cta span {
-  font-size: 18px;
-}
-
-.nav-cta:hover {
-  background: var(--red);
-}
-
 .page {
-  padding-top: 92px;
+  padding-top: var(--header-h, 72px);
 }
 
 .btn {
@@ -164,7 +101,7 @@ body {
 }
 
 .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   gap: 10px;
   color: var(--gray);
@@ -231,7 +168,7 @@ body {
   gap: 16px;
   margin-top: 55px;
   color: var(--gray);
-  font: 8px/1.8 var(--mono);
+  font: 12px/1.8 var(--mono);
   letter-spacing: 0.08em;
   align-items: center;
 }
@@ -284,7 +221,7 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  font: 8px var(--mono);
+  font: 12px var(--mono);
   letter-spacing: 0.09em;
   color: #8b8e86;
   z-index: 2;
@@ -307,7 +244,7 @@ body {
 
 .exhibit-axis {
   position: absolute;
-  font: 8px var(--mono);
+  font: 12px var(--mono);
   color: #a1a49b;
   pointer-events: none;
 }
@@ -344,40 +281,9 @@ body {
 }
 
 .exhibit-bottom > div > span {
-  font: 7px var(--mono);
+  font: 12px var(--mono);
   color: var(--gray);
   letter-spacing: 0.05em;
-}
-
-.robot-controls {
-  position: static;
-  gap: 3px;
-}
-
-.robot-btn {
-  border: 0;
-  border-radius: 20px;
-  color: var(--gray);
-  background: none;
-  padding: 10px 12px;
-  font: 9px var(--mono);
-  letter-spacing: 0;
-}
-
-.robot-btn.selected {
-  background: var(--ink);
-  color: var(--paper);
-  border: 0;
-}
-
-.robot-btn:hover {
-  background: #e0e1d8;
-  color: var(--ink);
-}
-
-.robot-btn.selected:hover {
-  background: var(--red);
-  color: white;
 }
 
 .discipline-strip {
@@ -392,7 +298,7 @@ body {
 }
 
 .discipline-strip .micro {
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   color: var(--gray);
 }
@@ -426,7 +332,7 @@ body {
 
 .section-index,
 .kicker {
-  font: 9px var(--mono);
+  font: 12px var(--mono);
   color: var(--gray);
   letter-spacing: 0.1em;
   margin-bottom: 42px;
@@ -503,7 +409,7 @@ body {
 }
 
 .mission-notes > div > span {
-  font: 8px/1.8 var(--mono);
+  font: 12px/1.8 var(--mono);
   color: var(--gray);
   letter-spacing: 0.06em;
 }
@@ -564,7 +470,7 @@ body {
 }
 
 .program-number {
-  font: 10px var(--mono);
+  font: 12px var(--mono);
   color: var(--red);
 }
 
@@ -576,7 +482,7 @@ body {
 }
 
 .program-audience {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--gray);
   max-width: 230px;
@@ -610,7 +516,7 @@ body {
 }
 
 .section-end .micro {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--gray);
 }
 
@@ -641,27 +547,8 @@ body {
 }
 
 .drive-exhibit .micro {
-  font-size: 7px;
+  font-size: 12px;
   color: var(--gray);
-}
-
-.explode-btn {
-  border: 0;
-  background: none;
-  font-size: 10px;
-  color: var(--ink);
-  padding: 5px 0;
-  display: flex;
-  gap: 15px;
-  align-items: center;
-}
-
-.explode-btn span {
-  font-size: 18px;
-}
-
-.explode-btn:hover {
-  color: var(--red);
 }
 
 .engineering-copy {
@@ -669,7 +556,7 @@ body {
 }
 
 .engineering-copy .kicker {
-  font-size: 8px;
+  font-size: 12px;
   margin-bottom: 25px;
 }
 
@@ -684,7 +571,7 @@ body {
 .model-note {
   display: block;
   margin-top: 30px;
-  font: 8px/1.8 var(--mono);
+  font: 12px/1.8 var(--mono);
   color: #92958b;
   max-width: 320px;
 }
@@ -716,7 +603,7 @@ body {
 
 .visual-label {
   color: var(--gray) !important;
-  font-size: 7px !important;
+  font-size: 12px !important;
   letter-spacing: 0.06em;
   bottom: 18px !important;
   left: 18px !important;
@@ -738,7 +625,7 @@ body {
 }
 
 .feature-row span {
-  font-size: 10px;
+  font-size: 12px;
   min-width: 34px;
 }
 
@@ -767,7 +654,7 @@ body {
 }
 
 .cta-band > .micro {
-  font-size: 9px;
+  font-size: 12px;
   color: #e4c7be;
 }
 
@@ -808,47 +695,12 @@ body {
   padding-top: 24px;
   border-top: 1px solid #fff3;
   color: #ead4cb;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .cta-caption span:last-child {
-  font: 8px var(--mono);
+  font: 12px var(--mono);
   letter-spacing: 0.08em;
-}
-
-.footer {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 65px 5vw 25px;
-}
-
-.footer-brand .brand-logo {
-  width: 230px;
-}
-
-.footer-top p {
-  font-size: 12px;
-  color: var(--gray);
-  margin-top: 22px;
-}
-
-.footer-links {
-  gap: 20px 70px;
-}
-
-.footer-links a {
-  font-size: 12px;
-}
-
-.footer-links a:hover {
-  color: var(--red);
-}
-
-.footer-bottom {
-  border-color: var(--line);
-  color: var(--gray);
-  font-size: 8px;
-  margin-top: 55px;
 }
 
 /* The same visual language follows every routed page. */
@@ -867,7 +719,7 @@ body {
 }
 
 .breadcrumb {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--gray);
 }
 
@@ -924,14 +776,13 @@ body {
 }
 
 .mission-pillar .num {
-  font-size: 9px;
+  font-size: 12px;
   color: #c29a84;
 }
 
 .program-card,
 .program-card:nth-child(n),
 .project-card,
-.equip-card,
 .service-card {
   background: var(--paper);
   border-color: var(--line);
@@ -941,7 +792,6 @@ body {
 
 .program-card:hover,
 .project-card:hover,
-.equip-card:hover,
 .service-card:hover {
   transform: translateY(-3px);
   border-color: #8e988b;
@@ -976,7 +826,7 @@ body {
 }
 
 .project-meta small {
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .hand-illustration {
@@ -993,19 +843,11 @@ body {
   font-size: 40px;
 }
 
-.equip-card h3 {
-  font-weight: 400;
-}
-
-.equip-card p {
-  font-size: 8px;
-}
-
 .filter-chip {
   border-color: var(--line);
   border-radius: 25px;
   padding: 12px 20px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .filter-chip.selected {
@@ -1030,11 +872,11 @@ body {
 .tag {
   border-color: var(--line);
   border-radius: 3px;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .placeholder-note {
-  font-size: 11px;
+  font-size: 12px;
   background: var(--cream);
   color: var(--gray);
   border-left: 2px solid #c9a599;
@@ -1060,7 +902,7 @@ body {
 }
 
 .team-card .micro {
-  font-size: 7px;
+  font-size: 12px;
   color: var(--gray);
 }
 
@@ -1077,7 +919,7 @@ body {
 }
 
 .field label {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--gray);
 }
 
@@ -1147,7 +989,7 @@ body {
   position: absolute;
   top: 20px;
   left: 20px;
-  font-size: 7px;
+  font-size: 12px;
   color: var(--gray);
   z-index: 1;
   pointer-events: none;
@@ -1173,26 +1015,6 @@ body {
 }
 
 @media (max-width: 1120px) {
-  .header {
-    padding: 0 4vw;
-  }
-
-  .header .brand-logo {
-    width: 140px;
-  }
-
-  .nav {
-    gap: 18px;
-  }
-
-  .nav a {
-    font-size: 11px;
-  }
-
-  .header-actions {
-    gap: 12px;
-  }
-
   .hero {
     padding: 25px 4vw 35px;
     min-height: 620px;
@@ -1221,7 +1043,7 @@ body {
   }
 
   .hero .btn {
-    font-size: 11px;
+    font-size: 12px;
     padding: 14px 18px;
     gap: 18px;
   }
@@ -1233,7 +1055,7 @@ body {
 
   .discipline-strip > div {
     gap: 17px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .engineering-grid {
@@ -1251,46 +1073,8 @@ body {
 }
 
 @media (max-width: 900px) {
-  .header {
-    height: 76px;
-    padding: 0 24px;
-  }
-
-  .header .brand-logo {
-    width: 140px;
-  }
-
   .page {
     padding-top: 76px;
-  }
-
-  .nav {
-    top: 76px;
-    background: var(--paper);
-    box-shadow: 0 20px 20px #282d2e0a;
-    border-bottom: 1px solid var(--line);
-    padding: 25px;
-    gap: 14px;
-  }
-
-  .nav a {
-    font-size: 18px;
-    padding: 8px 0;
-  }
-
-  .nav a.active::after {
-    left: auto;
-    right: -15px;
-    bottom: 16px;
-  }
-
-  .header-actions {
-    gap: 17px;
-  }
-
-  .nav-cta {
-    display: inline-flex;
-    padding: 11px 18px;
   }
 
   .hero {
@@ -1309,7 +1093,7 @@ body {
   }
 
   .hero .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     max-width: 240px;
   }
 
@@ -1338,18 +1122,13 @@ body {
   }
 
   .exhibit-top {
-    font-size: 7px;
+    font-size: 12px;
     inset: 10px 3px auto;
   }
 
   .exhibit-bottom {
     left: 3px;
     right: 3px;
-  }
-
-  .robot-btn {
-    font-size: 8px;
-    padding: 9px;
   }
 
   .discipline-strip {
@@ -1363,7 +1142,7 @@ body {
 
   .discipline-strip > div {
     gap: 20px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .section {
@@ -1421,7 +1200,7 @@ body {
   }
 
   .program-audience {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .engineering-grid {
@@ -1471,22 +1250,6 @@ body {
     padding: 50px 24px 25px;
   }
 
-  .footer {
-    padding: 50px 24px 25px;
-  }
-
-  .footer-top {
-    gap: 35px;
-  }
-
-  .footer-links {
-    gap: 18px 35px;
-  }
-
-  .footer-bottom {
-    font-size: 7px;
-  }
-
   .page-hero {
     padding: 60px 24px;
   }
@@ -1502,33 +1265,8 @@ body {
 }
 
 @media (max-width: 600px) {
-  .header {
-    padding: 0 20px;
-    height: 72px;
-  }
-
   .page {
     padding-top: 72px;
-  }
-
-  .header .brand-logo {
-    width: 135px;
-  }
-
-  .header-actions {
-    gap: 14px;
-  }
-
-  .lang {
-    font-size: 11px;
-  }
-
-  .header .nav-cta {
-    display: none;
-  }
-
-  .nav {
-    top: 72px;
   }
 
   .hero {
@@ -1545,7 +1283,7 @@ body {
   }
 
   .hero .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     max-width: none;
     letter-spacing: 0.05em;
   }
@@ -1571,7 +1309,7 @@ body {
 
   .hero .btn {
     padding: 13px 19px;
-    font-size: 11px;
+    font-size: 12px;
     gap: 25px;
   }
 
@@ -1596,7 +1334,7 @@ body {
   }
 
   .exhibit-top {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .exhibit-bottom {
@@ -1607,24 +1345,15 @@ body {
   }
 
   .exhibit-bottom strong {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .exhibit-bottom > div > span {
-    font-size: 6px;
-  }
-
-  .robot-controls {
-    gap: 1px;
-  }
-
-  .robot-btn {
-    font-size: 7px;
-    padding: 9px 8px;
+    font-size: 12px;
   }
 
   .exhibit-axis {
-    font-size: 6px;
+    font-size: 12px;
   }
 
   .axis-y {
@@ -1644,7 +1373,7 @@ body {
   .discipline-strip > div {
     gap: 10px;
     flex-wrap: wrap;
-    font-size: 9px;
+    font-size: 12px;
     row-gap: 8px;
   }
 
@@ -1663,7 +1392,7 @@ body {
 
   .section-index,
   .kicker {
-    font-size: 8px;
+    font-size: 12px;
     margin-bottom: 30px;
   }
 
@@ -1709,7 +1438,7 @@ body {
   }
 
   .mission-notes > div > span {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .mission-notes h3 {
@@ -1719,7 +1448,7 @@ body {
   }
 
   .mission-notes p {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .section-header {
@@ -1757,7 +1486,7 @@ body {
     grid-row: 2;
     max-width: none;
     margin-top: -4px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .row-arrow {
@@ -1770,7 +1499,7 @@ body {
 
   .program-number {
     align-self: start;
-    font-size: 8px;
+    font-size: 12px;
     padding-top: 6px;
   }
 
@@ -1782,7 +1511,7 @@ body {
   }
 
   .section-end .micro {
-    font-size: 7px;
+    font-size: 12px;
     line-height: 1.8;
   }
 
@@ -1805,14 +1534,9 @@ body {
   }
 
   .drive-exhibit .micro {
-    font-size: 6px;
+    font-size: 12px;
     max-width: 150px;
     line-height: 1.8;
-  }
-
-  .explode-btn {
-    font-size: 9px;
-    gap: 8px;
   }
 
   .engineering-copy {
@@ -1820,7 +1544,7 @@ body {
   }
 
   .engineering-copy .kicker {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .engineering-copy .display br {
@@ -1832,7 +1556,7 @@ body {
   }
 
   .model-note {
-    font-size: 7px;
+    font-size: 12px;
     margin-top: 20px;
   }
 
@@ -1855,7 +1579,7 @@ body {
   }
 
   .visual-label {
-    font-size: 6px !important;
+    font-size: 12px !important;
   }
 
   .feature-row {
@@ -1877,7 +1601,7 @@ body {
   }
 
   .cta-band > .micro {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .cta-band > a {
@@ -1895,43 +1619,16 @@ body {
   }
 
   .cta-caption {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.7;
     align-items: start;
   }
 
   .cta-caption span:last-child {
-    font-size: 6px;
+    font-size: 12px;
     max-width: 100px;
     text-align: right;
     line-height: 1.8;
-  }
-
-  .footer {
-    padding: 45px 22px 23px;
-  }
-
-  .footer-top {
-    flex-direction: column;
-    gap: 30px;
-  }
-
-  .footer-brand .brand-logo {
-    width: 210px;
-  }
-
-  .footer-links {
-    gap: 18px 50px;
-  }
-
-  .footer-links a {
-    font-size: 11px;
-  }
-
-  .footer-bottom {
-    font-size: 7px;
-    gap: 14px;
-    margin-top: 35px;
   }
 
   .page-hero {
@@ -1967,7 +1664,7 @@ body {
   }
 
   .tag {
-    font-size: 7px;
+    font-size: 12px;
     padding: 8px;
   }
 
@@ -1992,7 +1689,7 @@ body {
   }
 
   .team-card .micro {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .schedule {
@@ -2013,11 +1710,6 @@ body {
 }
 
 @media (max-width: 600px) {
-  .footer-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-  }
-
   .hero-right {
     align-self: stretch;
     width: 100%;

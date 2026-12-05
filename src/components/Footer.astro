@@ -11,7 +11,6 @@ const LINKS = [
   ["services", "Services"],
   ["about", "Our story"],
   ["contact", "Contact"],
-  ["coming-soon", "Coming soon"],
 ];
 ---
 
@@ -23,19 +22,15 @@ const LINKS = [
           class="brand-logo"
           src={logo.src}
           alt="CHRONOS"
-          width="2170"
-          height="725"
+          width={logo.width}
+          height={logo.height}
         />
       </a>
-      <p>
-        Built for the work that lasts.
-        <br />
-        Made in Lebanon.
-      </p>
+      <p>Made in Lebanon.</p>
     </div>
     <div class="footer-links">
       {LINKS.map(([key, label]) => (
-        <a href={url(key)}>{label} ↗</a>
+        <a href={url(key)}>{label}</a>
       ))}
     </div>
   </div>
@@ -43,8 +38,6 @@ const LINKS = [
     <span>
       © <span id="year">{new Date().getFullYear()}</span> CHRONOS LAB
     </span>
-    <span>LEBANON · 33.8547° N</span>
-    <span>DESIGNED TO BUILD, NOT JUST IMAGINE.</span>
   </div>
 </footer>
 

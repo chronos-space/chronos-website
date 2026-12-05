@@ -6,10 +6,8 @@ export class Scene3D {
     this.element = element;
     this.kind = kind;
     this.alive = true;
-    this.pose = "build";
     this.angle = { x: 0.06, y: -0.55 };
     this.zoom = 1;
-    this.explode = 0;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     this.renderer = new THREE.WebGLRenderer({
@@ -26,9 +24,7 @@ export class Scene3D {
     const canvas = this.renderer.domElement;
     canvas.setAttribute(
       "aria-label",
-      kind === "robot"
-        ? "Interactive articulated industrial robot. Drag to rotate, use arrow keys to turn, plus or minus to zoom."
-        : "Interactive engineering concept. Drag to rotate, use arrow keys to turn, plus or minus to zoom.",
+      "Interactive engineering concept. Drag to rotate, use arrow keys to turn, plus or minus to zoom.",
     );
     canvas.tabIndex = 0;
     element.prepend(canvas);
@@ -49,9 +45,7 @@ export class Scene3D {
         emissiveIntensity: 2,
       }),
     };
-    if (kind === "robot") this.makeRobot();
-    else if (kind === "drive") this.makeDrive();
-    else if (kind === "hand") this.makeHand();
+    if (kind === "hand") this.makeHand();
     else this.makeCircuit();
     this.addStage();
     this.bindInput();
@@ -110,15 +104,6 @@ export class Scene3D {
       parent,
     );
   }
-  ring(radius, tube, mat, parent, pos) {
-    const m = this.mesh(
-      new THREE.TorusGeometry(radius, tube, 10, 64),
-      mat,
-      parent,
-      pos,
-    );
-    return m;
-  }
   lights() {
     this.scene.add(new THREE.HemisphereLight(0xf8f6ef, 0x777c79, 2));
     const key = new THREE.DirectionalLight(0xfff4df, 4.5);
@@ -164,172 +149,6 @@ export class Scene3D {
     pmrem.dispose();
     panels.forEach((p) => p.geometry.dispose());
     panelMat.dispose();
-  }
-  bearing(parent, pos, r = 0.38) {
-    const m = this.materials;
-    for (const side of [-1, 1]) {
-      const hub = this.cylinder(r, r, 0.15, m.dark, parent, [
-        pos[0],
-        pos[1],
-        pos[2] + side * 0.36,
-      ]);
-      hub.rotation.x = Math.PI / 2;
-      const cap = this.cylinder(r * 0.76, r * 0.76, 0.055, m.alloy, parent, [
-        pos[0],
-        pos[1],
-        pos[2] + side * 0.46,
-      ]);
-      cap.rotation.x = Math.PI / 2;
-      const center = this.cylinder(r * 0.32, r * 0.32, 0.07, m.red, parent, [
-        pos[0],
-        pos[1],
-        pos[2] + side * 0.5,
-      ]);
-      center.rotation.x = Math.PI / 2;
-      for (let i = 0; i < 6; i++) {
-        const a = (i * Math.PI) / 3;
-        const bolt = this.cylinder(
-          0.033,
-          0.033,
-          0.035,
-          m.dark,
-          parent,
-          [
-            pos[0] + Math.cos(a) * r * 0.57,
-            pos[1] + Math.sin(a) * r * 0.57,
-            pos[2] + side * 0.5,
-          ],
-          6,
-        );
-        bolt.rotation.x = Math.PI / 2;
-      }
-    }
-  }
-  housing(length, width, parent) {
-    const m = this.materials;
-    const shape = new THREE.Shape();
-    shape.moveTo(-width * 0.46, 0.2);
-    shape.lineTo(-width * 0.34, length - 0.18);
-    shape.quadraticCurveTo(0, length + 0.04, width * 0.34, length - 0.18);
-    shape.lineTo(width * 0.46, 0.2);
-    shape.quadraticCurveTo(0, -0.08, -width * 0.46, 0.2);
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.48,
-      bevelEnabled: true,
-      bevelSegments: 3,
-      steps: 1,
-      bevelSize: 0.075,
-      bevelThickness: 0.075,
-    });
-    geo.translate(0, 0, -0.24);
-    this.mesh(geo, m.red, parent);
-    this.box(width * 0.5, length * 0.58, 0.035, m.dark, parent, [
-      0,
-      length * 0.51,
-      0.33,
-    ]);
-    for (let i = 0; i < 5; i++)
-      this.box(width * 0.43, 0.035, 0.02, m.alloy, parent, [
-        0,
-        length * 0.4 + i * 0.12,
-        0.355,
-      ]);
-    for (const z of [-0.31, 0.31]) {
-      this.tube(
-        [
-          [-width * 0.28, 0.25, z],
-          [-width * 0.21, length * 0.55, z],
-          [-width * 0.18, length - 0.2, z],
-        ],
-        0.045,
-        m.alloy,
-        parent,
-      );
-    }
-  }
-  makeRobot() {
-    const m = this.materials;
-    this.robot = new THREE.Group();
-    this.root.add(this.robot);
-    this.robot.position.set(-0.65, -1.65, 0);
-    this.cylinder(1.02, 1.15, 0.18, m.dark, this.robot, [0, 0.1, 0]);
-    this.cylinder(0.85, 0.95, 0.23, m.alloy, this.robot, [0, 0.29, 0]);
-    this.cylinder(0.68, 0.75, 0.52, m.red, this.robot, [0, 0.66, 0]);
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      this.cylinder(
-        0.055,
-        0.055,
-        0.05,
-        m.alloy,
-        this.robot,
-        [Math.cos(a) * 0.91, 0.215, Math.sin(a) * 0.91],
-        6,
-      );
-    }
-    this.cylinder(0.66, 0.66, 0.1, m.dark, this.robot, [0, 0.98, 0]);
-    this.lowerPivot = new THREE.Group();
-    this.lowerPivot.position.y = 1.1;
-    this.robot.add(this.lowerPivot);
-    this.bearing(this.lowerPivot, [0, 0, 0], 0.47);
-    this.housing(2.25, 0.8, this.lowerPivot);
-    this.upperPivot = new THREE.Group();
-    this.upperPivot.position.y = 2.25;
-    this.lowerPivot.add(this.upperPivot);
-    this.bearing(this.upperPivot, [0, 0, 0], 0.4);
-    this.housing(1.85, 0.58, this.upperPivot);
-    this.wrist = new THREE.Group();
-    this.wrist.position.y = 1.85;
-    this.upperPivot.add(this.wrist);
-    this.bearing(this.wrist, [0, 0, 0], 0.29);
-    this.cylinder(0.27, 0.27, 0.4, m.alloy, this.wrist, [0, 0.26, 0]);
-    this.cylinder(0.29, 0.29, 0.12, m.dark, this.wrist, [0, 0.5, 0]);
-    this.box(0.85, 0.23, 0.42, m.alloy, this.wrist, [0, 0.67, 0]);
-    this.box(0.61, 0.07, 0.44, m.dark, this.wrist, [0, 0.81, 0]);
-    this.fingerL = new THREE.Group();
-    this.fingerR = new THREE.Group();
-    this.wrist.add(this.fingerL, this.fingerR);
-    for (const [finger, side] of [
-      [this.fingerL, -1],
-      [this.fingerR, 1],
-    ]) {
-      finger.position.set(side * 0.28, 0.82, 0);
-      this.box(0.15, 0.52, 0.25, m.dark, finger, [0, 0.25, 0]);
-      this.box(0.22, 0.12, 0.25, m.alloy, finger, [-side * 0.04, 0.53, 0]);
-      for (let i = 0; i < 4; i++)
-        this.box(0.015, 0.025, 0.26, m.black, finger, [
-          -side * 0.07,
-          0.3 + i * 0.045,
-          0,
-        ]);
-    }
-    this.tube(
-      [
-        [-0.3, 0.08, -0.4],
-        [-0.55, 0.5, -0.48],
-        [-0.5, 1.65, -0.42],
-        [0, 2.25, -0.4],
-      ],
-      0.072,
-      m.black,
-      this.lowerPivot,
-    );
-    this.tube(
-      [
-        [0, 0.05, -0.4],
-        [0.38, 0.3, -0.4],
-        [0.37, 1.5, -0.4],
-        [0, 1.8, -0.4],
-      ],
-      0.055,
-      m.black,
-      this.upperPivot,
-    );
-    this.box(0.22, 0.07, 0.07, m.led, this.robot, [0.24, 0.8, 0.69]);
-    this.addLabel("CHRONOS", this.robot, [0, 0.65, 0.755], 0.74, 0.16);
-    this.lowerPivot.rotation.z = -0.32;
-    this.upperPivot.rotation.z = -1.6;
-    this.wrist.rotation.z = -0.75;
   }
   addLabel(text, parent, pos, w, h) {
     const canvas = document.createElement("canvas");
@@ -431,47 +250,6 @@ export class Scene3D {
         this.cylinder(0.09, 0.09, 0.5, m.alloy, this.board, [x, -0.47, z]);
       }
   }
-  makeDrive() {
-    const m = this.materials;
-    this.drive = new THREE.Group();
-    this.root.add(this.drive);
-    this.drive.rotation.x = Math.PI / 2;
-    this.parts = [];
-    const rotor = this.cylinder(1.08, 1.08, 1.2, m.dark, this.drive);
-    this.parts.push(rotor);
-    for (let i = 0; i < 32; i++) {
-      const a = (i * Math.PI) / 16;
-      this.box(0.045, 1.14, 0.16, m.alloy, this.drive, [
-        Math.cos(a) * 1.06,
-        0,
-        Math.sin(a) * 1.06,
-      ]).rotation.y = -a;
-    }
-    for (const side of [-1, 1]) {
-      const part = new THREE.Group();
-      part.position.y = side * 0.8;
-      this.drive.add(part);
-      this.parts.push(part);
-      this.cylinder(1.22, 1.22, 0.16, m.red, part);
-      this.cylinder(0.86, 0.86, 0.21, m.alloy, part, [0, side * 0.12, 0]);
-      const ring = this.ring(0.63, 0.075, m.brass, part, [0, side * 0.27, 0]);
-      ring.rotation.x = Math.PI / 2;
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4;
-        this.cylinder(
-          0.055,
-          0.055,
-          0.09,
-          m.dark,
-          part,
-          [Math.cos(a) * 1.05, side * 0.12, Math.sin(a) * 1.05],
-          6,
-        );
-      }
-    }
-    this.cylinder(0.22, 0.22, 3.5, m.alloy, this.drive);
-    this.addLabel("CHRONOS / DRIVE", this.root, [0, -1.5, 1.35], 2, 0.17);
-  }
   makeHand() {
     const m = this.materials;
     this.hand = new THREE.Group();
@@ -536,7 +314,7 @@ export class Scene3D {
     this.hand.rotation.set(-0.1, 0, -0.12);
   }
   addStage() {
-    const y = this.kind === "robot" ? -1.72 : -1.65;
+    const y = -1.65;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(200, 200),
       new THREE.ShadowMaterial({ color: 0x323735, opacity: 0.16 }),
@@ -545,32 +323,6 @@ export class Scene3D {
     floor.position.y = y;
     floor.receiveShadow = true;
     this.scene.add(floor);
-    if (this.kind === "robot") {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(2.9, 2.91, 96),
-        new THREE.MeshBasicMaterial({
-          color: 0xb5b5ac,
-          transparent: true,
-          opacity: 0.55,
-          side: THREE.DoubleSide,
-        }),
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = y + 0.01;
-      this.scene.add(ring);
-      for (let i = 0; i < 60; i++) {
-        const a = (i * Math.PI) / 30;
-        const tick = this.box(
-          0.012,
-          0.008,
-          i % 5 === 0 ? 0.19 : 0.08,
-          this.materials.alloy,
-          this.scene,
-          [Math.cos(a) * 3, y + 0.015, Math.sin(a) * 3],
-        );
-        tick.rotation.y = -a + Math.PI / 2;
-      }
-    }
   }
   bindInput() {
     const canvas = this.renderer.domElement;
@@ -637,17 +389,14 @@ export class Scene3D {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
     const fit = Math.max(1, 0.95 / this.camera.aspect);
-    if (this.kind === "robot") {
-      this.camera.position.set(4.8 * fit, 3.2 * fit, 8.2 * fit);
-      this.camera.lookAt(0.4, 0.35, 0);
-    } else if (this.kind === "drive") {
-      this.camera.position.set(5 * fit, 3.6 * fit, 7 * fit);
-      this.camera.lookAt(0, 0, 0);
-    } else if (this.kind === "hand") {
+    if (this.kind === "hand") {
       this.camera.position.set(3 * fit, 2 * fit, 8 * fit);
       this.camera.lookAt(0, 0.25, 0);
     } else {
-      this.camera.position.set(5 * fit, 7 * fit, 7 * fit);
+      // The circuit board: a step further back, so its corners stay inside
+      // the frame while it turns.
+      const d = 1.15 * fit;
+      this.camera.position.set(5 * d, 7 * d, 7 * d);
       this.camera.lookAt(0, 0, 0);
     }
   }
@@ -664,34 +413,7 @@ export class Scene3D {
       0.065;
     this.root.rotation.x += (this.angle.x - this.root.rotation.x) * 0.065;
     this.root.scale.setScalar(this.zoom);
-    if (this.kind === "robot") {
-      const poses = {
-        build: [-0.32, -1.6, -0.75],
-        reach: [-0.85, -0.8, -0.5],
-        inspect: [0.1, -2.1, -0.5],
-      };
-      const p = poses[this.pose] || poses.build;
-      this.lowerPivot.rotation.z +=
-        (p[0] +
-          Math.sin(t * 0.55) * 0.055 * motion -
-          this.lowerPivot.rotation.z) *
-        0.035;
-      this.upperPivot.rotation.z +=
-        (p[1] +
-          Math.sin(t * 0.7) * 0.07 * motion -
-          this.upperPivot.rotation.z) *
-        0.035;
-      this.wrist.rotation.z += (p[2] - this.wrist.rotation.z) * 0.04;
-      this.wrist.rotation.y = Math.sin(t * 0.4) * 0.3 * motion;
-      this.fingerL.position.x = -0.26 - Math.sin(t) * 0.035 * motion;
-      this.fingerR.position.x = 0.26 + Math.sin(t) * 0.035 * motion;
-    } else if (this.kind === "drive") {
-      this.drive.rotation.y = t * 0.15 * motion;
-      const target = this.pose === "explode" ? 1 : 0;
-      this.explode += (target - this.explode) * 0.055;
-      this.parts[1].position.y = -0.8 - this.explode * 0.7;
-      this.parts[2].position.y = 0.8 + this.explode * 0.7;
-    } else if (this.kind === "hand")
+    if (this.kind === "hand")
       this.fingers.forEach((finger, i) => {
         finger.rotation.x = Math.sin(t * 0.55 + i * 0.25) * 0.12 * motion;
       });

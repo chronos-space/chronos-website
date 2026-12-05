@@ -193,12 +193,12 @@ export const productionConsiderations = [
 export const projectOrigins = [
   {
     id: "university",
-    title: "University-Initiated Projects",
+    title: "University-initiated projects",
     description: "Projects brought to Chronos by university students.",
   },
   {
     id: "chronos",
-    title: "Chronos-Initiated Projects",
+    title: "Chronos-initiated projects",
     description:
       "Product-development projects initiated by Chronos toward new productive enterprises.",
   },

@@ -30,7 +30,7 @@ export const chapters = [
   {
     name: "Production",
     shot: "production",
-    title: ["FROM KNOWLEDGE", "TO", "PRODUCTION."],
+    title: ["FROM KNOWLEDGE", "TO PRODUCTION."],
     copy: "Developing products and creating the foundations for enterprises that can sustain expertise and meaningful work.",
     note: "People develop, test, maintain, and improve the work together.",
     alt: "Morning sun in a small factory: a line of finished rovers moves down a conveyor past robot arms, machines and the people building them.",

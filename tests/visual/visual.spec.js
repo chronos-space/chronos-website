@@ -30,27 +30,6 @@ function compare(name, { page, scenes }) {
   expect.soft(String(scenes.length)).toMatchSnapshot(`${name}-canvases.txt`);
 }
 
-// The screenshots hide the film-grain overlay (see capture.js), so check its
-// styles here.
-test("film-grain overlay", async ({ page }, info) => {
-  await page.goto(urlFor("home", info.project.metadata.routing));
-  const styles = await page.evaluate(() => {
-    const s = getComputedStyle(document.querySelector(".grain"));
-    return [
-      "position",
-      "inset",
-      "zIndex",
-      "pointerEvents",
-      "opacity",
-      "backgroundImage",
-      "backgroundSize",
-      "mixBlendMode",
-      "animationName",
-    ].map((p) => `${p}: ${s[p]}`);
-  });
-  expect(styles.join("\n")).toMatchSnapshot("grain.txt");
-});
-
 for (const { name: size, width, height } of VIEWPORTS) {
   test.describe(size, () => {
     test.use({ viewport: { width, height } });

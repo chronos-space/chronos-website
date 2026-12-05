@@ -12,7 +12,7 @@ import { watchVisibility } from "../three/visibility.js";
 
 // Where each kind of frame keeps its subject (0-1 across, 0-1 down): the part
 // that stays in view when the stage is a different shape from the frame.
-const FOCUS = { wide: [0.64, 0.5], tall: [0.5, 0.36] };
+const FOCUS = { wide: [0.64, 0.5], tall: [0.5, 0.28] };
 
 export class JourneyFilm {
   // sources(aspect) resolves to { frames: [[url, …] × 5], stills: [url × 5] }.
@@ -34,6 +34,9 @@ export class JourneyFilm {
     this.loading = 0;
     this.motion = matchMedia("(prefers-reduced-motion: reduce)");
     this.portrait = matchMedia("(max-aspect-ratio: 9/10)");
+    // Phones and short screens set the words beside or below the film, not
+    // over it: there a chapter's words change quickly, never two at once.
+    this.split = matchMedia("(max-aspect-ratio: 9/10), (max-height: 520px)");
     const connection = navigator.connection;
     this.light =
       Boolean(connection?.saveData) ||
@@ -268,7 +271,7 @@ export class JourneyFilm {
       el.dataset.active = String(active);
       el.style.setProperty(
         "--chapter-opacity",
-        simple ? 1 : 1 - smooth(0.3, 0.5, d),
+        simple ? 1 : 1 - smooth(this.split.matches ? 0.42 : 0.3, 0.5, d),
       );
       el.style.setProperty(
         "--chapter-shift",
@@ -285,6 +288,13 @@ export class JourneyFilm {
       if (!simple && Number(el.dataset.journeyGo) === index)
         el.setAttribute("aria-current", "step");
       else el.removeAttribute("aria-current");
+    for (const el of this.root.querySelectorAll(
+      ".journey-nav [data-journey-go]",
+    ))
+      el.toggleAttribute(
+        "data-passed",
+        !simple && Number(el.dataset.journeyGo) < index,
+      );
     this.root.style.setProperty("--journey-progress", this.current / LAST);
   }
 

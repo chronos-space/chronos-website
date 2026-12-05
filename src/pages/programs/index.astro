@@ -4,10 +4,12 @@
 // a sticky stage as the visitor scrolls, and each exhibit's film plays; on
 // phones, short screens, with reduced motion or without JavaScript they're
 // ordinary sections with a still of the exhibit.
+import Cta from "../../components/lab/Cta.astro";
+import Arrow from "../../components/lab/Arrow.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LabPage from "../../components/lab/LabPage.astro";
 import { programs } from "../../data/programs.js";
-import { programPage, route, url } from "../../data/routes.js";
+import { programPage, route } from "../../data/routes.js";
 
 // A still of each exhibit, in the page so it shows at once and without
 // JavaScript (src/assets/exhibits/stills/, written by scripts/encode-film.mjs).
@@ -18,6 +20,14 @@ const stills = Object.entries(
     import: "default",
   }),
 );
+
+// Short names for the program navigation.
+const SHORT = [
+  "Pre-University",
+  "Applied Skills",
+  "Product Development",
+  "Consulting",
+];
 
 // The exhibit of each program, in order: its class and accessible name.
 const EXHIBITS = [
@@ -46,14 +56,12 @@ const EXHIBITS = [
     <section class="pe-sequence" aria-label="The four Chronos programs">
       <div class="pe-stage">
         <div class="pe-heading">
-          <span>CHRONOS / PROGRAMS</span>
-          <span>KNOWLEDGE INTO PRACTICE</span>
+          <h1>Programs</h1>
         </div>
         <div class="pe-scenes">
           {programs.map((p, i) => {
             const scene = p.exhibition;
             const exhibit = EXHIBITS[i];
-            const Heading = i ? "h2" : "h1";
             return (
               <article
                 class="pe-scene"
@@ -64,16 +72,16 @@ const EXHIBITS = [
                   <span class="pe-label">
                     PROGRAM {p.n} / {scene.verb}
                   </span>
-                  <Heading id={`program-heading-${p.n}`}>
+                  <h2 id={`program-heading-${p.n}`}>
                     {scene.headline.map((line, n) => (
                       <span class:list={{ "pe-accent": n > 0 }}>{line}</span>
                     ))}
-                  </Heading>
+                  </h2>
                   <h3>{p.title}</h3>
                   <p>{scene.text}</p>
                   <span class="pe-meta">{scene.meta}</span>
                   <a class="pe-action" href={programPage(p.n).path}>
-                    Explore Program <span aria-hidden="true">↗</span>
+                    Explore Program <Arrow />
                   </a>
                 </div>
                 <figure
@@ -110,7 +118,7 @@ const EXHIBITS = [
               aria-controls={`program-scene-${p.n}`}
               aria-label={`Program ${p.n}: ${p.title}`}
             >
-              {p.n}
+              <span>{p.n}</span> <b>{SHORT[Number(p.n) - 1]}</b>
             </button>
           ))}
           <span class="pe-scroll-hint">SCROLL TO EXPLORE ↓</span>
@@ -120,21 +128,11 @@ const EXHIBITS = [
         </nav>
       </div>
     </section>
-    <section class="pe-outro">
-      <span class="pe-label">FOUR PROGRAMS. ONE DIRECTION.</span>
-      <h2>
-        Build expertise.
-        <br />
-        <em>Build here.</em>
-      </h2>
-      <p>
-        Programs launch gradually as the lab’s people, equipment, and expertise
-        grow. Ask the team about current availability.
-      </p>
-      <a class="pe-action" href={url("contact")}>
-        Talk to Chronos <span aria-hidden="true">↗</span>
-      </a>
-    </section>
+    <Cta copy="Programs launch gradually as the lab’s people, equipment, and expertise grow. Ask the team about current availability.">
+      FOUR PROGRAMS.
+      <br />
+      <em>ONE DIRECTION.</em>
+    </Cta>
   </LabPage>
 </BaseLayout>
 

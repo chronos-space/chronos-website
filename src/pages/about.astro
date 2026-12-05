@@ -1,16 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ChapterNav from "../components/lab/ChapterNav.astro";
 import Cta from "../components/lab/Cta.astro";
 import Label from "../components/lab/Label.astro";
 import LabLink from "../components/lab/LabLink.astro";
 import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
 import Person from "../components/lab/Person.astro";
-import Pillars from "../components/lab/Pillars.astro";
 import SectionHead from "../components/lab/SectionHead.astro";
 import { people } from "../data/people.js";
 import { route } from "../data/routes.js";
+import Title from "../components/lab/Title.astro";
 ---
 
 <BaseLayout route={route("about")}>
@@ -24,17 +23,16 @@ import { route } from "../data/routes.js";
       Expertise compounds when people can commit to work that endures. That is
       the relationship with time behind the name Chronos.
     </Masthead>
-    <ChapterNav />
     <section class="lab-section lab-editorial" id="why">
-      <Label>01 / WHY CHRONOS?</Label>
+      <Label>WHY CHRONOS?</Label>
       <div class="lab-editorial-grid">
-        <h2 data-reveal>
+        <Title as="h2" data-reveal>
           PRODUCTION
           <br />
           REQUIRES
           <br />
           <em>INSTITUTIONS.</em>
-        </h2>
+        </Title>
         <div>
           <p class="lab-lead">
             The problem is not a lack of human talent or funds, but the absence
@@ -61,27 +59,16 @@ import { route } from "../data/routes.js";
         </div>
       </div>
     </section>
-    <section class="lab-section lab-tone" id="building">
-      <SectionHead
-        label="02 / WHAT WE’RE BUILDING"
-        copy="Chronos is part of a broader initiative to establish and strengthen productive enterprises in Lebanon. Long-term commitment by the people building it allows knowledge to compound and work to continue."
-      >
-        AN INSTITUTION
-        <br />
-        <em>THAT CAN ENDURE.</em>
-      </SectionHead>
-      <Pillars />
-    </section>
-    <section class="lab-section lab-editorial" id="expertise">
-      <Label>03 / BUILDING EXPERTISE</Label>
+    <section class="lab-section lab-tone lab-editorial" id="expertise">
+      <Label>BUILDING EXPERTISE</Label>
       <div class="lab-editorial-grid">
-        <h2 data-reveal>
+        <Title as="h2" data-reveal>
           WHAT KIND
           <br />
           OF ECONOMY
           <br />
           <em>DO WE WANT?</em>
-        </h2>
+        </Title>
         <div>
           <p class="lab-lead">
             A curriculum is never merely a collection of technical facts.
@@ -100,14 +87,14 @@ import { route } from "../data/routes.js";
         </div>
       </div>
     </section>
-    <section class="lab-section lab-tone lab-editorial" id="products">
-      <Label>04 / DEVELOPING PRODUCTS</Label>
+    <section class="lab-section lab-editorial" id="products">
+      <Label>DEVELOPING PRODUCTS</Label>
       <div class="lab-editorial-grid">
-        <h2 data-reveal>
+        <Title as="h2" data-reveal>
           DESIGN FOR
           <br />
           <em>THE REAL WORLD.</em>
-        </h2>
+        </Title>
         <div>
           <p class="lab-lead">
             Technical development and economic feasibility begin together.
@@ -133,8 +120,8 @@ import { route } from "../data/routes.js";
         </div>
       </div>
     </section>
-    <section class="lab-section lab-difference" id="difference">
-      <SectionHead label="05 / WHAT MAKES CHRONOS DIFFERENT">
+    <section class="lab-section lab-tone lab-difference" id="difference">
+      <SectionHead label="WHAT MAKES CHRONOS DIFFERENT">
         EXPERTISE TIED
         <br />
         <em>TO REAL POSSIBILITIES.</em>
@@ -150,10 +137,10 @@ import { route } from "../data/routes.js";
         <p>Build productive capacity that lasts beyond a single project.</p>
       </div>
     </section>
-    <section class="lab-section lab-tone" id="people">
+    <section class="lab-section" id="people">
       <SectionHead
-        label="06 / OUR PEOPLE"
-        copy="The founding team brings engineering and software work into one institution. Portraits and verified LinkedIn links will be added when supplied."
+        label="OUR PEOPLE"
+        copy="The founding team brings engineering and software work into one institution."
       >
         DIFFERENT DISCIPLINES.
         <br />

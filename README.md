@@ -48,8 +48,8 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   reopened or marked ready, and on each push to it. Draft pull requests and
   documentation-only changes skip it. Its `check` is required, so a pull
   request whose checks fail can't be merged.
-- **A merge to `main`:** `deploy.yml` checks again, then deploys (once
-  Cloudflare is set up: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)).
+- **A merge to `main` (a release, see [Releases](#releases)):** `deploy.yml`
+  checks again, then deploys to https://chronosleb.com.
 
 So the usual mistakes show up on your laptop within a minute, and CI, whose
 minutes are shared and limited, is what stops them. When the `pre-commit`
@@ -134,9 +134,9 @@ small red text that is below the 4.5:1 contrast ratio) are listed in its
 src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
                     plus 404.astro, robots.txt.js and llms.txt.js
 src/layouts/        BaseLayout.astro: the frame of every page and the global styles
-src/components/     Head, Header, Footer, ScrollProgress, Toast
-  lab/              page sections: Masthead, SectionHead, LabLink, Media, Cta, Exhibit,
-                    ProgramRows, EquipmentFilter, ContactForm, ...
+src/components/     Head, Header, Footer, Toast
+  lab/              page sections: Masthead, SectionHead, Title, LabLink, Cta, Exhibit,
+                    ProgramCards, Person, ContactForm, ...
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
   journey/          the homepage journey: a film that scrolling plays
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,
@@ -213,15 +213,59 @@ or block all); it allows all until the owners decide.
   requests from forks, and those that only change docs (`*.md`, `docs/`,
   `rover-blender/`), get no preview: check those out and run
   `npm run build && npm run serve`.
-- **Production:** `.github/workflows/deploy.yml` deploys `main` to Cloudflare,
-  only after `main-guard` has confirmed the push was an approved pull request.
-- Both are off until an admin sets up Cloudflare: see
+- **Production:** `.github/workflows/deploy.yml` deploys `main` to
+  https://chronosleb.com (Cloudflare) after every merge, once `main-guard`
+  has checked that the push came from a pull request. How it was set up:
   [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
+
+## Releases
+
+Work goes into `development`. A **release** brings `development` into `main`,
+which deploys it. Each release gets a version tag and release notes on
+GitHub's [Releases](https://github.com/chronos-space/chronos-website/releases)
+page, so anyone can see what's live and what changed.
+
+**Versions** follow `vMAJOR.MINOR.PATCH`:
+
+| Bump  | When                                                          | Example                         |
+| ----- | ------------------------------------------------------------- | ------------------------------- |
+| MAJOR | the site is rebuilt, or existing addresses or behaviour break | v2.0.0: the Astro rebuild       |
+| MINOR | new pages, sections or features                               | v2.1.0: rendered films          |
+| PATCH | fixes and small changes only                                  | text corrections, a broken link |
+
+**Labels.** Give every pull request into `development` one `type:` label:
+`type: feature`, `type: bug`, `type: security`, `type: docs`,
+`type: dependencies` or `type: task`. GitHub sorts the release notes by them
+(`.github/release.yml`).
+
+**To release:**
+
+1. Open a pull request from `development` into `main`, titled
+   `Release vX.Y.Z: <what's in it>`, with the label `release`. Its
+   description lists what's in it. The label keeps the release pull request
+   itself out of the notes.
+2. Check CI and the preview link. A code owner approves, then merge it (a
+   merge commit, not a squash, so `main` and `development` keep the same
+   history). The merge deploys.
+3. Once the deploy has finished and the live site looks right, tag the merge
+   commit and publish the notes:
+
+   ```bash
+   gh release create vX.Y.Z --target main --generate-notes --title "vX.Y.Z: <what's in it>"
+   ```
+
+   Then edit the release on GitHub: put a short summary for visitors above
+   the generated list.
+
+The earlier versions are tagged too: v1.0.0 (the original site), v1.1.0 (the
+cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0
+(the rendered films).
 
 ## How we work
 
-- Work on a branch and open a pull request. `main` only changes through
-  approved pull requests; the org's guardrails undo anything else.
+- Work on a branch from `development` and open a pull request into
+  `development`, with a `type:` label. It merges once its checks pass.
+  `main` only changes through releases (see [Releases](#releases)).
 - Still working on it? Open it as a draft: CI waits until you mark it ready
   for review. Your pushes are checked on your laptop either way.
 - **CodeRabbit** (an AI reviewer) comments on every pull request into `main`
