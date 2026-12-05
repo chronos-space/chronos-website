@@ -2,6 +2,7 @@ import { loadChronosRover } from "./chronos-rover-model.js";
 import { setupAssemblyRenderer } from "./robot-assembly.js";
 import { configureRoverEnvironment } from "./rover-environment.js";
 import { directRoverCamera } from "./rover-camera.js";
+import { watchVisibility } from "./visibility.js";
 
 // Overview-only exhibit. Model ownership is local; the shared URL uses the
 // browser HTTP cache without sharing disposable GPU resources with the story.
@@ -51,17 +52,17 @@ export class ProgramsRover {
     holder.addEventListener("pointerleave", this.leave);
     document.addEventListener("visibilitychange", this.visibility);
     this.motion.addEventListener("change", this.preference);
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        this.visible = entries[0].isIntersecting;
-        this.schedule();
-      },
+    this.observer = watchVisibility(
+      holder,
       {
         threshold: 0,
         rootMargin: `-${document.querySelector(".header").offsetHeight + (this.compact.matches ? 64 : 0)}px 0px 0px`,
       },
+      (visible) => {
+        this.visible = visible;
+        this.schedule();
+      },
     );
-    this.observer.observe(holder);
     this.resizeObserver = new ResizeObserver(this.resize);
     this.resizeObserver.observe(holder);
     holder.roverExhibit = this;

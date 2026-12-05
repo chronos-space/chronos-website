@@ -5,6 +5,7 @@ import {
   TRAVEL,
   LEAD_PITCH,
 } from "./programs-workspace-model.js";
+import { watchVisibility } from "./visibility.js";
 
 export class ProgramsWorkspace {
   constructor(holder) {
@@ -43,14 +44,14 @@ export class ProgramsWorkspace {
     holder.addEventListener("pointerleave", this.leave);
     document.addEventListener("visibilitychange", this.visibility);
     this.motion.addEventListener("change", this.preference);
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        this.visible = entries[0].isIntersecting;
+    this.observer = watchVisibility(
+      holder,
+      { rootMargin: "-140px 0px 0px 0px" },
+      (visible) => {
+        this.visible = visible;
         this.schedule();
       },
-      { rootMargin: "-140px 0px 0px 0px" },
     );
-    this.observer.observe(holder);
     this.resizeObserver = new ResizeObserver(this.resize);
     this.resizeObserver.observe(holder);
   }
