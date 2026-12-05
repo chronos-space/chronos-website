@@ -58,9 +58,15 @@ hook stops a commit, it says which command fixes it (such as
 failure, fix it before you ask for a review: the pull request's checks will
 fail the same way. Don't skip the hooks: that skips the org's guardrails too.
 
-Running the browser tests by hand on a slower laptop? They run a quarter as
-many browsers as the processor has threads; if they still time out, try
-`E2E_WORKERS=1 npm run test:e2e`.
+The browser tests run in two lanes, so they pass on a small laptop as well
+as on CI. Tests that check the 3D end their title with `@webgl`. They run
+one at a time (Playwright project `e2e-webgl`), because two browsers drawing
+WebGL without a GPU starve each other. Every other test runs in parallel
+with WebGL turned off (project `e2e`). A new test that needs the 3D but
+isn't tagged fails and says to tag it. A tagged test that draws no 3D fails
+too, which keeps the one-at-a-time lane short. `E2E_WORKERS` sets how many
+browsers run at once (a number or a percentage, such as
+`E2E_WORKERS=1 npm run test:e2e`).
 
 How the hooks work: the org's guardrails are global git hooks. They stop
 commits and pushes to `main` and scan for secrets, then hand over to this
@@ -116,7 +122,7 @@ then moves the tag: `git tag -f ui-baseline <commit> && git push -f origin ui-ba
 with the WCAG 2.2 A and AA rules on every page and the 404 page, at desktop
 and phone sizes, and on the rover's inspection mode. Any serious or critical
 issue fails it. It also checks the "Skip to content" link. Run it alone with
-`npx playwright test --project=e2e tests/e2e/a11y.spec.js`.
+`npm run test:e2e -- tests/e2e/a11y.spec.js`.
 
 Issues that can only be fixed by changing how the site looks (for now, some
 small red text that is below the 4.5:1 contrast ratio) are listed in its

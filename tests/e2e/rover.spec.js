@@ -21,7 +21,7 @@ async function openRover(page) {
   await roverReady(page);
 }
 
-test("all five stages are framed and readable, and scrolling back is exact", async ({
+test("all five stages are framed and readable, and scrolling back is exact @webgl", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -48,7 +48,7 @@ test("all five stages are framed and readable, and scrolling back is exact", asy
   expect(await roverPose(page)).toEqual(pose);
 });
 
-test("mouse and keyboard inspection, and choosing a component", async ({
+test("mouse and keyboard inspection, and choosing a component @webgl", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -87,7 +87,7 @@ test("mouse and keyboard inspection, and choosing a component", async ({
   );
 });
 
-test("a reload starts at the beginning, and other pages have no rover", async ({
+test("a reload starts at the beginning, and other pages have no rover @webgl", async ({
   page,
 }) => {
   await openRover(page);
@@ -108,7 +108,7 @@ test("a reload starts at the beginning, and other pages have no rover", async ({
   }
 });
 
-test("the programs page links to the rover, and the wheel scrolls past it", async ({
+test("the programs page links to the rover, and the wheel scrolls past it @webgl", async ({
   page,
   errors,
 }) => {
@@ -137,7 +137,7 @@ test("the programs page links to the rover, and the wheel scrolls past it", asyn
   );
 });
 
-test("the Chronos model loads once and the old NASA model never does", async ({
+test("the Chronos model loads once and the old NASA model never does @webgl", async ({
   page,
 }) => {
   const models = [];
@@ -151,7 +151,7 @@ test("the Chronos model loads once and the old NASA model never does", async ({
   expect(models[0]).not.toContain("perseverance");
 });
 
-test("on a phone: framed stages, touch orbit, and vertical swipes still scroll", async ({
+test("on a phone: framed stages, touch orbit, and vertical swipes still scroll @webgl", async ({
   browser,
 }) => {
   const context = await newContext(browser, {
@@ -190,7 +190,9 @@ for (const [width, height] of [
   [844, 390],
   [1024, 768],
 ]) {
-  test(`every stage is framed at ${width}×${height}`, async ({ page }) => {
+  test(`every stage is framed at ${width}×${height} @webgl`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     await openRover(page);
     for (const p of STAGES) {
@@ -204,7 +206,7 @@ for (const [width, height] of [
   });
 }
 
-test("with reduced motion the story is a readable transcript", async ({
+test("with reduced motion the story is a readable transcript @webgl", async ({
   browser,
 }) => {
   const context = await newContext(browser, {
@@ -219,7 +221,7 @@ test("with reduced motion the story is a readable transcript", async ({
   await context.close();
 });
 
-test("when the model can't load, the transcript is shown", async ({
+test("when the model can't load, the transcript is shown @webgl", async ({
   browser,
 }) => {
   const context = await newContext(browser);
@@ -231,7 +233,7 @@ test("when the model can't load, the transcript is shown", async ({
   await context.close();
 });
 
-test("the assembled rover matches the Blender export exactly", async ({
+test("the assembled rover matches the Blender export exactly @webgl", async ({
   page,
 }) => {
   await openRover(page);

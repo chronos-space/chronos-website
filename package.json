@@ -25,7 +25,7 @@
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "test:links": "node scripts/check-links.mjs",
     "test:budgets": "node scripts/check-budgets.mjs",
-    "test:e2e": "playwright test --project=e2e",
+    "test:e2e": "playwright test --project=e2e --project=e2e-webgl",
     "test:visual": "node scripts/test-visual.mjs",
     "lhci": "node scripts/lhci.mjs",
     "check:quick": "npm run format:check && npm run lint && npm run test:unit && npm run build && npm run test:links && npm run test:budgets",

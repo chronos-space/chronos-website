@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { HAS_3D } from "../tests/site.js";
 
 const DIST = "dist";
 const KB = 1000;
@@ -51,10 +52,7 @@ const pages = fs
   .sort();
 for (const page of pages) {
   const html = fs.readFileSync(path.join(DIST, page), "utf8");
-  const has3D =
-    /id="hero-canvas"|id="space-visual"|data-scene=|rover-narrative|chronos-journey|data-program-media/.test(
-      html,
-    );
+  const has3D = HAS_3D.test(html);
   const scripts = [...html.matchAll(/<script[^>]*\bsrc="\/([^"]+)"/g)].map(
     (m) => m[1],
   );
