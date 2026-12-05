@@ -1,7 +1,7 @@
 // The parts of the site that aren't ready, shown on the Coming soon page
-// (src/pages/coming-soon.astro). Other pages link to one of them by `id`
-// (src/components/lab/ComingSoon.astro). Only state what is true: no dates
-// until the team has set them. Remove an entry when its part goes live.
+// (src/pages/coming-soon.astro). Pages don't show placeholders for them. Only
+// state what is true: no dates until the team has set them. Remove an entry
+// when its part goes live.
 export const upcoming = [
   {
     id: "arabic",
@@ -26,7 +26,13 @@ export const upcoming = [
     id: "photography",
     title: "Photography of the space",
     status: "Awaiting approved media",
-    text: "Photos and video of the workspace, the equipment and the work in it, in place of the reserved frames across the site.",
+    text: "Photos and video of the workspace, the equipment and the work in it.",
+  },
+  {
+    id: "hours",
+    title: "Opening hours and access",
+    status: "To be confirmed",
+    text: "Public opening hours, and a way to plan time in the shared workspace or on the equipment. Until then, ask the team.",
   },
   {
     id: "schedule",
@@ -35,10 +41,3 @@ export const upcoming = [
     text: "Live dates and availability for the four programs. Programs launch gradually; ask the team what is running now.",
   },
 ];
-
-/** An upcoming part by id ("film", "arabic", ...). */
-export function upcomingPart(id) {
-  const found = upcoming.find((part) => part.id === id);
-  if (!found) throw new Error(`No upcoming part named ${id}`);
-  return found;
-}

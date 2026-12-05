@@ -7,6 +7,7 @@ import RoverChapter from "./RoverChapter.astro";
 import RoverFacts from "./RoverFacts.astro";
 import { ANNOTATIONS, PART_COPY } from "../../data/rover.js";
 import { CHAPTERS } from "../../three/rover-story-math.js";
+import Title from "../lab/Title.astro";
 ---
 
 <div class="page rover-program-page">
@@ -70,9 +71,7 @@ import { CHAPTERS } from "../../three/rover-story-math.js";
         <p></p>
       </div>
       <details class="story-inspection" hidden>
-        <summary>
-          Explore the rover <span>↗</span>
-        </summary>
+        <summary>Explore the rover</summary>
         <div>
           <label>
             Choose a system
@@ -104,9 +103,6 @@ import { CHAPTERS } from "../../three/rover-story-math.js";
         <span class="story-scroll-cue">
           SCROLL TO DISCOVER <i>↓</i>
         </span>
-        <span class="story-model-note">
-          CHRONOS / EDUCATIONAL ROVER - DESIGN STUDY
-        </span>
       </div>
     </div>
     <div class="story-transcript">
@@ -122,13 +118,13 @@ import { CHAPTERS } from "../../three/rover-story-math.js";
       THE PRE-UNIVERSITY PROGRAM / WHAT YOU TAKE WITH YOU
     </div>
     <div class="story-after-grid">
-      <h2>
+      <Title as="h2">
         EXPERIENCE FIRST.
         <br />
         CHOOSE WITH
         <br />
         <em>CLARITY.</em>
-      </h2>
+      </Title>
       <div>
         <p class="story-lead">
           Get a clearer picture of your interests and abilities before
@@ -172,12 +168,12 @@ import { CHAPTERS } from "../../three/rover-story-math.js";
   <section class="story-after story-program-information">
     <div class="story-section-label">THE FORMAT</div>
     <div class="story-after-grid">
-      <h2>
+      <Title as="h2">
         TWO MONTHS.
         <br />A DIFFERENT
         <br />
         <em>PERSPECTIVE.</em>
-      </h2>
+      </Title>
       <div>
         <RoverFacts />
         <p>

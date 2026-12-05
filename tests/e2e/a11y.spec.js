@@ -3,9 +3,8 @@
 // fails the test.
 //
 // Pages are checked as a reader finally sees them: with reduced motion, so
-// every block is already revealed; with every <details> open; with the 3D
-// exhibits loaded; and without the film-grain overlay, which is decoration
-// (6–9% opaque noise) that stops axe from measuring the text colours behind it.
+// every block is already revealed; with every <details> open; and with the 3D
+// exhibits loaded.
 import AxeBuilder from "@axe-core/playwright";
 import { ROUTES, pageHas3D } from "../site.js";
 import {
@@ -34,21 +33,13 @@ const KNOWN = {
     // Small text in the light red #b6544e on the dark #08151e or #0d202c
     // backgrounds: 3.84:1 and 3.46:1, where 4.5:1 is needed. Fixing it means a
     // lighter red (or larger text).
-    ".lab-number", // the numbers 01–04: home, programs, each program, services
+    ".lab-number", // the program numbers on the program cards, and services
     ".lab-phases span", // "01 / FIRST" … in the phased rollout: programs
-    ".lab-status", // "NO LIVE SCHEDULE CONNECTED": the space
-    ".pd-process span", // "01" … in the enterprise process: product development
     // The current chapter's number in the journey's chapter navigation: home.
     '.journey-nav button[aria-current="step"] span',
     // The huge, faint "01" behind each program map is decoration (aria-hidden),
     // which WCAG 1.4.3 exempts; making it readable would change the design.
     ".lab-map-number",
-  ],
-  "link-in-text-block": [
-    // The link to Program 03 in the renumbering note on the consulting page
-    // is told apart from the text only by its colour. An underline would fix
-    // it.
-    ".lab-route-migration .lab-link",
   ],
 };
 
@@ -119,12 +110,6 @@ async function settle(page) {
     for (const details of document.querySelectorAll("details"))
       details.open = true;
   });
-  // Through the element's style: the CSP blocks inline <style> tags.
-  await page.evaluate(() =>
-    document
-      .querySelector(".grain")
-      ?.style.setProperty("display", "none", "important"),
-  );
 }
 
 test.describe("with reduced motion", () => {

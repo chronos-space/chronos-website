@@ -4,6 +4,7 @@
 // and drawn by src/scripts/journey-film.js. The chapters are real text and
 // each has a still, so the story reads without JavaScript; where the visitor
 // prefers reduced motion it stays that way: a page of stills, no film.
+import Arrow from "../lab/Arrow.astro";
 import { chapters } from "../../data/journey.js";
 import { url } from "../../data/routes.js";
 
@@ -57,9 +58,8 @@ const last = chapters.length - 1;
     </div>
     <div class="journey-scrim" aria-hidden="true"></div>
     <div class="journey-top">
-      <span>CHRONOS / FROM CONSUMPTION TO PRODUCTION</span>
       <button type="button" data-journey-skip>
-        Skip story ↗
+        Skip story
       </button>
     </div>
     <div class="journey-captions">
@@ -89,7 +89,7 @@ const last = chapters.length - 1;
             </picture>
             <div class="journey-text">
               <span class="journey-eyebrow">
-                0{i + 1} / {c.name.toUpperCase()}
+                {c.name.toUpperCase()}
                 {i === last && " / A VISION"}
               </span>
               <Heading>
@@ -115,10 +115,10 @@ const last = chapters.length - 1;
               {i === last && (
                 <div class="journey-actions">
                   <a class="journey-action" href={url("programs")}>
-                    Explore our programs <span>↗</span>
+                    Explore our programs <Arrow />
                   </a>
                   <a class="journey-action" href={url("about")}>
-                    Why Chronos <span>↗</span>
+                    Why Chronos <Arrow />
                   </a>
                 </div>
               )}
@@ -142,10 +142,6 @@ const last = chapters.length - 1;
         <i></i>
       </span>
     </nav>
-    <div class="journey-foot">
-      <span>CHRONOS’S INSTITUTIONAL PERSPECTIVE / A CONCEPTUAL WORLD</span>
-      <span>ACCUMULATION DEMANDS A DIFFERENT RELATIONSHIP WITH TIME.</span>
-    </div>
   </div>
 </section>
 

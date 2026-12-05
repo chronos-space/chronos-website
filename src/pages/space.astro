@@ -1,14 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import AccessPreview from "../components/lab/AccessPreview.astro";
-import EquipmentFilter from "../components/lab/EquipmentFilter.astro";
+import Cta from "../components/lab/Cta.astro";
 import Exhibit from "../components/lab/Exhibit.astro";
-import Label from "../components/lab/Label.astro";
-import LabLink from "../components/lab/LabLink.astro";
 import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
-import Media from "../components/lab/Media.astro";
 import SectionHead from "../components/lab/SectionHead.astro";
+import { equipment } from "../data/equipment.js";
 import { route } from "../data/routes.js";
 ---
 
@@ -21,77 +18,35 @@ import { route } from "../data/routes.js";
         <em>PRODUCTIVE WORK.</em>
       </Fragment>
       Shared tools, workspace, and technical knowledge support hands-on training
-      and product development. The confirmed inventory and operating schedule
-      will be published when available.
+      and product development.
     </Masthead>
-    <section class="lab-section lab-space-overview">
-      <Media
-        name="Inside the laboratory"
-        kind="REAL LAB PHOTOGRAPHY / ENVIRONMENT"
-        detail="Space reserved for approved photographs or a future 3D laboratory environment."
-      />
-      <div class="lab-space-caption">
-        <span>EXPERIMENT / FABRICATE / ASSEMBLE / TEST</span>
-        <p>
-          A working environment for electronics, design, fabrication, and
-          assembly.
-        </p>
-      </div>
+    <section class="lab-section lab-project-stage">
+      <Exhibit kind="circuit" id="space-visual">
+        <span class="lab-live-label">ILLUSTRATION · DRAG TO ROTATE</span>
+      </Exhibit>
     </section>
     <section class="lab-section lab-tone">
       <SectionHead
         label="EQUIPMENT & TOOLS"
-        copy="The categories below are illustrative. Inventory, quantities, specifications, and access requirements remain unconfirmed."
+        copy="A working environment for electronics, design, fabrication, and assembly."
       >
         THE INFRASTRUCTURE
         <br />
         <em>BEHIND THE WORK.</em>
       </SectionHead>
-      <EquipmentFilter />
+      <ul class="lab-equipment-list">
+        {equipment.map(([category, name]) => (
+          <li>
+            <span class="lab-label">{category.toUpperCase()}</span>
+            <h3>{name}</h3>
+          </li>
+        ))}
+      </ul>
     </section>
-    <section class="lab-section lab-film">
-      <div>
-        <Label>EXISTING ELECTRONICS STUDY</Label>
-        <h2 data-reveal>
-          LOOK CLOSER.
-          <br />
-          <em>ASK HOW IT WORKS.</em>
-        </h2>
-        <p>
-          An interactive electronics concept retained from the existing site. It
-          does not represent a confirmed item in the equipment inventory.
-        </p>
-        <span class="lab-note">
-          Drag to rotate. Arrow keys and + / − work when focused.
-        </span>
-      </div>
-      <Exhibit kind="circuit" id="space-visual" />
-    </section>
-    <section class="lab-section lab-tone lab-access">
-      <div>
-        <Label>AVAILABILITY</Label>
-        <h2>
-          OPENING HOURS
-          <br />
-          <em>TO BE CONFIRMED.</em>
-        </h2>
-        <p>Public hours and live availability are not published yet.</p>
-        <p class="lab-status">NO LIVE SCHEDULE CONNECTED</p>
-      </div>
-      <div>
-        <Label>ACCESS / RESERVATIONS</Label>
-        <h2>
-          PLAN YOUR
-          <br />
-          <em>WORK AT THE LAB.</em>
-        </h2>
-        <p>
-          Choose the type of access you would like to discuss. This preview does
-          not reserve equipment or workspace.
-        </p>
-        <AccessPreview />
-        <LabLink to="contact">Ask the team about access</LabLink>
-      </div>
-    </section>
+    <Cta copy="Shared workspace or equipment: tell the team what you would like to use.">
+      PLAN YOUR
+      <br />
+      <em>WORK AT THE LAB.</em>
+    </Cta>
   </LabPage>
 </BaseLayout>

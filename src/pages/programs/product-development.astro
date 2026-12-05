@@ -1,14 +1,12 @@
 ---
 // Program 03, Product Development: its two streams (university projects and
-// Chronos-initiated enterprises), the production considerations they share,
-// and the project origins. The other programs use [slug].astro.
+// Chronos-initiated enterprises) and the production considerations they
+// share. The other programs use [slug].astro.
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Cta from "../../components/lab/Cta.astro";
 import Label from "../../components/lab/Label.astro";
 import LabLink from "../../components/lab/LabLink.astro";
 import LabPage from "../../components/lab/LabPage.astro";
-import Media from "../../components/lab/Media.astro";
-import ProjectOrigins from "../../components/lab/ProjectOrigins.astro";
 import SectionHead from "../../components/lab/SectionHead.astro";
 import {
   enterpriseProcess,
@@ -17,6 +15,7 @@ import {
   programs,
 } from "../../data/programs.js";
 import { programPage } from "../../data/routes.js";
+import Title from "../../components/lab/Title.astro";
 
 const p = programs.find((program) => program.n === "03");
 if (!p) throw new Error("Program 03 is missing from src/data/programs.js");
@@ -26,51 +25,25 @@ const [university, enterprise] = productStreams;
 <BaseLayout route={programPage(p.n)}>
   <LabPage name="program-detail lab-product-development">
     <section class="lab-masthead">
-      <Label>CHRONOS / PROGRAM {p.n}</Label>
+      <Label>PROGRAM {p.n}</Label>
       <div class="lab-mast-grid">
-        <h1>
+        <Title as="h1">
           FROM IDEAS
           <br />
           <em>TO PRODUCTION.</em>
-        </h1>
+        </Title>
         <div class="lab-mast-copy">
           <p class="lab-lead">{p.title}</p>
           <p>{p.detail}</p>
           <LabLink to="programs">All programs</LabLink>
         </div>
       </div>
-      <div class="lab-mast-line">
-        <span>TECHNICAL EXPERTISE. PRODUCTIVE CAPACITY.</span>
-        <span>LEBANON / CHRONOS LAB</span>
-      </div>
-    </section>
-    <section class="lab-section">
-      <SectionHead
-        label="TWO PATHS TO PRODUCT DEVELOPMENT"
-        copy="Both streams connect technical development with economic feasibility and the growth of productive capacity in Lebanon."
-      >
-        DIFFERENT ORIGINS.
-        <br />
-        <em>A PRODUCTIVE HORIZON.</em>
-      </SectionHead>
-      <nav class="pd-paths" aria-label="Product Development streams">
-        {productStreams.map((stream) => (
-          <a href={`#stream-${stream.id}`}>
-            <span class="lab-number">{stream.n}</span>
-            <div>
-              <small>{stream.origin}</small>
-              <h2>{stream.title}</h2>
-            </div>
-            <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </nav>
     </section>
     <section class="lab-section lab-tone pd-stream" id="stream-university">
       <Label>STREAM 01 / STUDENT-INITIATED PROJECTS</Label>
       <div class="pd-stream-grid">
         <div>
-          <h2>{university.title}</h2>
+          <Title as="h2">{university.title}</Title>
           <p class="lab-lead">
             Students bring the project.
             <br />
@@ -90,17 +63,12 @@ const [university, enterprise] = productStreams;
           </div>
         </div>
       </div>
-      <Media
-        name="University project examples"
-        kind="VERIFIED PROJECT MEDIA"
-        detail="Reserved for examples with confirmed origin and permission to publish. No project or outcome is invented here."
-      />
     </section>
     <section class="lab-section pd-stream" id="stream-enterprise">
       <Label>STREAM 02 / CHRONOS-INITIATED PROJECTS</Label>
       <div class="pd-stream-grid">
         <div>
-          <h2>{enterprise.title}</h2>
+          <Title as="h2">{enterprise.title}</Title>
           <p class="lab-lead">
             Chronos initiates the development.
             <br />
@@ -127,8 +95,7 @@ const [university, enterprise] = productStreams;
         {enterpriseProcess.map((step, i) => (
           <li>
             <span>0{i + 1}</span>
-            <strong>{step.toUpperCase()}</strong>
-            {i < enterpriseProcess.length - 1 && <b aria-hidden="true">→</b>}
+            <strong>{step}</strong>
           </li>
         ))}
       </ol>
@@ -151,40 +118,16 @@ const [university, enterprise] = productStreams;
         <br />
         <em>ECONOMIC FEASIBILITY.</em>
       </SectionHead>
-      <ol class="pd-considerations">
-        {productionConsiderations.map((item, i) => (
-          <li>
-            <span>0{i + 1}</span>
-            <h3>{item}</h3>
-          </li>
+      <ul class="pd-considerations">
+        {productionConsiderations.map((item) => (
+          <li>{item}</li>
         ))}
-      </ol>
-    </section>
-    <section class="lab-section" id="development-projects">
-      <SectionHead
-        label="PROJECTS / TWO ORIGINS"
-        copy="Project records will distinguish university-initiated work from Chronos-initiated development."
-      >
-        DOCUMENT THE WORK.
-        <br />
-        <em>IDENTIFY ITS ORIGIN.</em>
-      </SectionHead>
-      <ProjectOrigins unverified />
-      <p class="lab-note">
-        Each verified record will include its name, description, origin,
-        technical disciplines, development stage, approved media, technical
-        challenges and production considerations.
-      </p>
-      <LabLink to="projects">Explore project records</LabLink>
+      </ul>
     </section>
     <Cta copy="University teams seeking project incubation and people interested in developing new productive enterprises can start a conversation.">
       EXPLORE.
       <br />
       DEVELOP. <em>COLLABORATE.</em>
     </Cta>
-    <p class="pd-inquiry-note lab-note">
-      The contact form currently copies an inquiry. It does not send messages or
-      submit an application. No deadlines or prices are published.
-    </p>
   </LabPage>
 </BaseLayout>

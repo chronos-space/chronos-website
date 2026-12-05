@@ -134,9 +134,9 @@ small red text that is below the 4.5:1 contrast ratio) are listed in its
 src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
                     plus 404.astro, robots.txt.js and llms.txt.js
 src/layouts/        BaseLayout.astro: the frame of every page and the global styles
-src/components/     Head, Header, Footer, ScrollProgress, Toast
-  lab/              page sections: Masthead, SectionHead, LabLink, Media, Cta, Exhibit,
-                    ProgramRows, EquipmentFilter, ContactForm, ...
+src/components/     Head, Header, Footer, Toast
+  lab/              page sections: Masthead, SectionHead, Title, LabLink, Cta, Exhibit,
+                    ProgramCards, Person, ContactForm, ...
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
   journey/          the homepage journey: a film that scrolling plays
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,

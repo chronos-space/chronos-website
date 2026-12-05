@@ -11,10 +11,11 @@ import { route } from "../data/routes.js";
 import { upcoming } from "../data/upcoming.js";
 import wide from "../assets/journey/stills/wide-2-commitment.webp?url";
 import tall from "../assets/journey/stills/tall-2-commitment.webp?url";
+import Title from "../components/lab/Title.astro";
 ---
 
 <BaseLayout route={route("coming-soon")}>
-  <LabPage name="soon">
+  <LabPage name="coming-soon">
     <section class="soon-hero">
       <picture class="soon-backdrop">
         <source
@@ -33,12 +34,12 @@ import tall from "../assets/journey/stills/tall-2-commitment.webp?url";
         />
       </picture>
       <div class="soon-hero-text">
-        <Label>CHRONOS / COMING SOON</Label>
-        <h1>
+        <Label>COMING SOON</Label>
+        <Title as="h1">
           STILL BEING
           <br />
           <em>BUILT.</em>
-        </h1>
+        </Title>
         <p class="lab-lead">
           Some parts of Chronos aren’t ready to show. The lights are on.
         </p>
@@ -47,24 +48,19 @@ import tall from "../assets/journey/stills/tall-2-commitment.webp?url";
           and ready to use. Here is what is in the works.
         </p>
       </div>
-      <div class="soon-hero-line">
-        <span>{upcoming.length} PARTS IN THE WORKS</span>
-        <span>PUBLISHED WHEN READY, NOT BEFORE</span>
-      </div>
     </section>
     <section class="lab-section soon-section">
       <Label>IN THE WORKS</Label>
       <ol class="soon-list">
-        {upcoming.map((part, i) => (
+        {upcoming.map((part) => (
           <li id={part.id} class="soon-part" tabindex="-1">
-            <span class="lab-number">0{i + 1}</span>
             <div>
-              <h2>
+              <Title as="h2">
                 {part.title}
                 {part.native && (
                   <bdi lang={part.native.lang}>{part.native.text}</bdi>
                 )}
-              </h2>
+              </Title>
               <p>{part.text}</p>
             </div>
             <span class="soon-status">{part.status}</span>
@@ -76,7 +72,6 @@ import tall from "../assets/journey/stills/tall-2-commitment.webp?url";
           Ask the team
         </LabLink>
         <LabLink to="programs">See what is ready: our programs</LabLink>
-        <LabLink to="home">Back to the home page</LabLink>
       </div>
     </section>
   </LabPage>
