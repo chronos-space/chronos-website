@@ -2,7 +2,8 @@
 # https://developers.cloudflare.com/workers/static-assets/headers/
 # HTML keeps Cloudflare's default caching (always revalidated). Files with a
 # content hash in their name never change, so browsers keep them for a year.
-# Add Strict-Transport-Security once the domain is live and HTTPS-only.
+# Strict-Transport-Security: chronosleb.com is HTTPS-only (Cloudflare), so
+# browsers are told to use HTTPS for it and its subdomains for a year.
 # blob: in connect-src and worker-src is for three.js: its glTF loader reads
 # the textures packed inside a model from blob URLs, and the Draco decoder
 # (the homepage journey's compressed models) starts its workers from one.
@@ -19,3 +20,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
