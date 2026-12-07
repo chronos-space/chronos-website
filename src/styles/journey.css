@@ -8,18 +8,17 @@
    there is no such room: the film plays clean in its own part of the screen
    and the words sit beside or below it, on their own ground. */
 .chronos-journey {
-  --journey-header: var(--header-h, 72px);
-  --journey-ink: #050d14;
-  --journey-ground: #07121a;
+  --journey-header: var(--header-h);
+  --journey-ground: var(--color-night-deep);
   --journey-length: 6.25;
 
   /* The film fills the screen edge to edge, so its words keep to the film's
      dark left side on a wide screen rather than the page's centred column. */
-  --lab-gutter: clamp(22px, 5.5vw, 100px);
+  --page-gutter: var(--scene-gutter);
 
   position: relative;
   background: var(--journey-ground);
-  color: #e3ecef;
+  color: var(--color-text);
 }
 
 .journey-stage {
@@ -72,7 +71,7 @@
       calc(var(--journey-look-y, 0) * -0.9%),
       0
     );
-  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 1.2s var(--ease-settle);
 }
 
 .journey-loading {
@@ -80,8 +79,8 @@
   right: 5vw;
   bottom: 19%;
   max-width: 300px;
-  font: 13px/1.6 var(--mono);
-  color: #98b0bd;
+  font: 13px/1.6 var(--font-mono);
+  color: var(--color-text-muted);
   pointer-events: none;
 }
 
@@ -94,6 +93,8 @@
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+
+  /* One-off scrim stops, tuned to the film. */
   background:
     linear-gradient(
       90deg,
@@ -157,17 +158,17 @@
 .journey-top {
   display: flex;
   justify-content: flex-end;
-  padding: 20px var(--lab-gutter);
+  padding: 20px var(--page-gutter);
 }
 
 .journey-top button {
   min-height: 44px;
   padding: 10px 0;
-  color: #e3ecef;
+  color: var(--color-text);
   background: none;
   border: 0;
-  border-bottom: 1px solid #83a9bc66;
-  font: 500 14px/1.4 var(--head);
+  border-bottom: 1px solid var(--color-rule-strong);
+  font: 500 14px/1.4 var(--font-sans);
   cursor: pointer;
 }
 
@@ -178,7 +179,7 @@
 /* The page of stills: each chapter is its picture, then its words. */
 .journey-chapter {
   padding: 0 0 56px;
-  border-top: 1px solid #83a9bc33;
+  border-top: 1px solid var(--color-rule-firm);
 }
 
 .journey-still img {
@@ -188,19 +189,19 @@
   max-height: 76svh;
   object-fit: cover;
   object-position: 64% 50%;
-  background: #0a1723;
+  background: var(--color-journey-still-ground);
 }
 
 .journey-text {
   max-width: 850px;
-  padding: 40px var(--lab-gutter) 0;
+  padding: 40px var(--page-gutter) 0;
 }
 
 .journey-eyebrow {
   display: block;
-  font: 12px/1.4 var(--mono);
+  font: 12px/1.4 var(--font-mono);
   letter-spacing: 0.08em;
-  color: #9eb6c3;
+  color: var(--color-text-quiet);
   margin-bottom: 22px;
 }
 
@@ -218,7 +219,7 @@
 }
 
 .journey-accent {
-  color: #b6544e;
+  color: var(--color-red-text);
 }
 
 .lab-page .journey-chapter p {
@@ -226,38 +227,38 @@
   line-height: 1.6;
   max-width: 480px;
   margin: 0 0 16px;
-  color: #d3e0e7;
+  color: var(--color-journey-text);
 }
 
 .journey-chapter small {
   display: block;
   max-width: 440px;
-  font: 14px/1.55 var(--head);
-  color: #9eb6c3;
+  font: 14px/1.55 var(--font-sans);
+  color: var(--color-text-quiet);
 }
 
 .journey-action {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font: 500 15px/1.4 var(--head);
+  font: 500 15px/1.4 var(--font-sans);
   min-height: 48px;
   padding: 12px 0;
-  color: #e3ecef;
+  color: var(--color-text);
   border: 0;
-  border-bottom: 1px solid #83a9bc66;
+  border-bottom: 1px solid var(--color-rule-strong);
   background: none;
   margin-top: 22px;
   cursor: pointer;
 }
 
 .journey-action span {
-  color: #b6544e;
+  color: var(--color-red-text);
   font-size: 18px;
 }
 
 .journey-action .arrow {
-  color: #b6544e;
+  color: var(--color-red-text);
 }
 
 .journey-actions {
@@ -270,8 +271,8 @@
   display: flex;
   align-items: center;
   gap: 28px;
-  padding: 20px var(--lab-gutter);
-  background: #07121a66;
+  padding: 20px var(--page-gutter);
+  background: var(--color-journey-nav-ground);
 }
 
 .journey-nav button {
@@ -282,14 +283,14 @@
   border: 0;
   border-bottom: 1px solid transparent;
   padding: 12px 0;
-  font: 14px/1 var(--head);
-  color: #9eb6c3;
+  font: 14px/1 var(--font-sans);
+  color: var(--color-text-quiet);
   cursor: pointer;
   min-height: 44px;
 }
 
 .journey-nav button span {
-  font: 12px/1 var(--mono);
+  font: 12px/1 var(--font-mono);
 }
 
 .journey-nav b {
@@ -297,17 +298,17 @@
 }
 
 .journey-nav button[aria-current="step"] {
-  color: #e3ecef;
-  border-color: #b6544e;
+  color: var(--color-text);
+  border-color: var(--color-red-text);
 }
 
 .journey-nav button[aria-current="step"] span {
-  color: #cf6f68;
+  color: var(--color-red-number);
 }
 
 .journey-line {
   height: 1px;
-  background: #83a9bc33;
+  background: var(--color-rule-firm);
   flex: 1;
   margin-left: 20px;
   overflow: hidden;
@@ -317,13 +318,13 @@
   height: 1px;
   width: 100%;
   display: block;
-  background: #b6544e;
+  background: var(--color-red-text);
   transform: scaleX(var(--journey-progress, 0));
   transform-origin: left;
 }
 
 .chronos-journey :focus-visible {
-  outline: 2px solid #e3ecef;
+  outline: 2px solid var(--color-text);
   outline-offset: 5px;
 }
 
@@ -361,7 +362,7 @@
 
 .journey-enhanced .journey-chapter {
   position: absolute;
-  left: var(--lab-gutter);
+  left: var(--page-gutter);
   top: 47%;
   width: 56vw;
   max-width: 800px;
@@ -371,6 +372,8 @@
   opacity: var(--chapter-opacity, 0);
   visibility: hidden;
   pointer-events: none;
+
+  /* One-off shadow. */
   text-shadow: 0 1px 22px #050d1499;
   will-change: opacity, transform;
 }
@@ -402,7 +405,7 @@
   top: var(--journey-header);
   z-index: 4;
   order: -1;
-  background: #08151ef0;
+  background: var(--color-journey-nav-sticky);
 }
 
 .chronos-journey:not(.journey-enhanced) .journey-stage {
@@ -434,7 +437,7 @@
   position: relative;
   inset: auto;
   max-width: 600px;
-  padding: 20px var(--lab-gutter);
+  padding: 20px var(--page-gutter);
   margin: 0;
 }
 
@@ -465,6 +468,7 @@
 
   /* Only a soft edge where the film meets the words' ground. */
   .journey-enhanced .journey-scrim {
+    /* One-off scrim stops, tuned to the film. */
     background: linear-gradient(
       180deg,
       #07121a00 0%,
@@ -475,8 +479,8 @@
 
   .journey-enhanced .journey-chapter {
     top: calc(var(--journey-film) + 26px);
-    left: var(--lab-gutter);
-    width: calc(100% - 2 * var(--lab-gutter));
+    left: var(--page-gutter);
+    width: calc(100% - 2 * var(--page-gutter));
     max-width: 600px;
     transform: translateY(var(--chapter-shift, 0%));
     text-shadow: none;
@@ -521,7 +525,7 @@
     top: calc(var(--journey-film) - 22px);
     bottom: auto;
     gap: 6px;
-    padding: 0 var(--lab-gutter);
+    padding: 0 var(--page-gutter);
   }
 
   .journey-enhanced .journey-nav button {
@@ -543,16 +547,16 @@
     right: 0;
     top: 50%;
     height: 2px;
-    background: #e3ecef33;
+    background: var(--color-journey-step);
     transition: background-color 0.3s;
   }
 
   .journey-enhanced .journey-nav button[data-passed]::before {
-    background: #e3ecef99;
+    background: var(--color-journey-step-passed);
   }
 
   .journey-enhanced .journey-nav button[aria-current="step"]::before {
-    background: #c2706b;
+    background: var(--color-red-soft);
   }
 
   .journey-enhanced .journey-line {
@@ -600,12 +604,13 @@
   }
 
   .journey-enhanced .journey-scrim {
+    /* One-off scrim stops, tuned to the film. */
     background: linear-gradient(90deg, var(--journey-ground) 0%, #07121a00 16%);
   }
 
   .journey-enhanced .journey-chapter {
     top: 50%;
-    width: calc(var(--journey-words) - 2 * var(--lab-gutter));
+    width: calc(var(--journey-words) - 2 * var(--page-gutter));
     max-width: none;
     text-shadow: none;
   }

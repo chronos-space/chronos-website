@@ -211,5 +211,8 @@ docs/              architecture, the refactor plan, official content, decisions 
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and
   only inline scripts whose hash the build adds. Don't add `style="..."`
   attributes or `<style>` tags; use the stylesheets.
+- Colours, type sizes and layout constants come from `src/styles/tokens.css`.
+  Don't add raw colours to rules: use a token, or add one there, named for
+  its role.
 - Lint rules are on unless `eslint.config.js` or `.stylelintrc.json` turns
   them off with a reason. Fix the code rather than turning a rule off.

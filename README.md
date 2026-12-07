@@ -147,7 +147,8 @@ src/scripts/        browser code the components start: chrome.js, lab-controls.j
 src/three/          the rover story (three.js)
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
-src/styles/         fonts.css and the global stylesheets, in the order BaseLayout imports them
+src/styles/         fonts.css, tokens.css (colours, type sizes, layout constants) and the
+                    global stylesheets, in the order BaseLayout imports them
 src/assets/         logo, fonts, the rover model and the pre-rendered films' frames
                     (journey/ and exhibits/; hashed file names when built)
 public/             files served as they are: favicon and touch icon, _headers, og/ preview image
@@ -169,8 +170,9 @@ docs/               architecture, the refactor plan, going live, decisions (docs
   the structured data and `llms.txt` update together.
 - **A new page:** add it to `src/data/routes.js` and create its file in
   `src/pages/`; the navigation, sitemap and tests pick it up.
-- **Styles:** `src/styles/`. Only an owner-approved UI change may alter how
-  pages look.
+- **Styles:** `src/styles/`. Colours, type sizes and layout constants are
+  tokens in `src/styles/tokens.css`; the rules use them, not raw values. Only
+  an owner-approved UI change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
 Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).
@@ -180,7 +182,7 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 - Pages load 1 to 6 KB of JavaScript (gzip); the exhibits are pre-rendered
   films. Only the Pre-University page has live 3D (the rover story): it loads
   three.js after the page (171 KB gzip, within the 200 KB budget).
-- One stylesheet (21 KB gzip). Fonts are self-hosted and preloaded: no
+- One stylesheet (14 KB gzip). Fonts are self-hosted and preloaded: no
   requests to Google. The only outside request is Cloudflare Web Analytics
   (below).
 - The rover model is meshopt-compressed: 0.96 MB instead of 5.4 MB, with the
