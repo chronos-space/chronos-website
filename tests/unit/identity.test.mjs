@@ -40,6 +40,15 @@ test("docs/ENTITY-FACTS.md shows them as they are (run npm run facts)", () => {
 test("docs/ENTITY-FACTS.md lists the site's profiles with the same URLs", () => {
   const file = path.resolve(import.meta.dirname, "../../docs/ENTITY-FACTS.md");
   const text = fs.readFileSync(file, "utf8");
-  for (const [name, href] of PROFILES)
-    assert.match(text, new RegExp(`^\\| ${name} +\\| \`${href}\` `, "m"));
+  // The table's rows as cells, compared as plain strings: a URL is never
+  // turned into a regular expression, where its dots would match anything.
+  const rows = text
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .map((line) => line.split("|").map((cell) => cell.trim()));
+  for (const [name, href] of PROFILES) {
+    const row = rows.find((cells) => cells[1] === name);
+    assert.ok(row, `no row for ${name}`);
+    assert.equal(row[2], `\`${href}\``, name);
+  }
 });
