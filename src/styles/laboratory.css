@@ -457,6 +457,28 @@ body.lab-site {
   color: #87a9bd;
 }
 
+/* An exhibit film (Film.astro, films.js): the still in the page, then a
+   canvas over it. Both show the whole subject, never cropped. */
+.lab-film {
+  margin: 0;
+}
+
+.lab-film .lab-film-still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Once the film has a frame, the still under it has done its job. */
+.lab-film-glove[data-glove-ready="true"] .lab-film-still,
+.lab-film-circuit[data-circuit-ready="true"] .lab-film-still {
+  visibility: hidden;
+}
+
 .lab-cta {
   background: #0a1923;
 }

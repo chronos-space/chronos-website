@@ -162,8 +162,9 @@ docs/              architecture, the refactor plan, official content, decisions 
   starts plain-JavaScript logic from `src/scripts/` (for example
   `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
   Astro bundles each script once per page that uses the component.
-- New 3D exhibits use `src/components/lab/Exhibit.astro`; other scripts reach
-  a running scene with `whenScene(kind)` from `src/scripts/exhibits.js`.
+- Exhibits are pre-rendered films (`chronos-journey-blender/film/`), placed
+  with `src/components/lab/Film.astro` (or the Programs page's own explorer).
+  The rover story is the only live 3D.
 - Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
   `services.js`, `rover.js`); titles, descriptions and structured data in
   `src/data/seo.js`. Structured

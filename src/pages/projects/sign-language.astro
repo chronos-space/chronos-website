@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Cta from "../../components/lab/Cta.astro";
-import Exhibit from "../../components/lab/Exhibit.astro";
+import Film from "../../components/lab/Film.astro";
 import LabPage from "../../components/lab/LabPage.astro";
 import Masthead from "../../components/lab/Masthead.astro";
 import { route } from "../../data/routes.js";
@@ -19,9 +19,12 @@ import { route } from "../../data/routes.js";
       will be published as the work is documented.
     </Masthead>
     <section class="lab-section lab-project-stage">
-      <Exhibit kind="hand">
+      <Film
+        kind="glove"
+        label="The sensor glove concept: a knitted glove with flex sensors along the fingers and electronics at the wrist."
+      >
         <span class="lab-live-label">ILLUSTRATION</span>
-      </Exhibit>
+      </Film>
     </section>
     <Cta>
       AN IDEA.

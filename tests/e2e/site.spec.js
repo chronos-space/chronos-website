@@ -220,7 +220,7 @@ test("when the journey's film can't load, its story is shown as text", async ({
   );
 });
 
-test("without IntersectionObserver, the journey, the program exhibits and the rover still work @webgl", async ({
+test("without IntersectionObserver, the journey, the exhibit films and the rover still work @webgl", async ({
   page,
 }) => {
   await page.addInitScript(() => delete window.IntersectionObserver);
@@ -244,25 +244,32 @@ test("without IntersectionObserver, the journey, the program exhibits and the ro
       "true",
     );
   }
+  await go(page, "space");
+  await expect(page.locator('[data-film="circuit"]')).toHaveAttribute(
+    "data-circuit-ready",
+    "true",
+  );
   await go(page, "program-01");
   await roverReady(page);
 });
 
-test("the hand and the circuit board start, and answer the keyboard @webgl", async ({
+test("the glove and the circuit board films load and play as they scroll", async ({
   page,
 }) => {
   for (const [name, kind] of [
-    ["sign-language", "hand"],
+    ["projects", "glove"],
+    ["sign-language", "glove"],
     ["space", "circuit"],
   ]) {
     await go(page, name);
-    const canvas = page.locator(`[data-scene="${kind}"] canvas`);
-    await canvas.scrollIntoViewIfNeeded();
-    await expect(canvas, kind).toHaveCount(1);
-    await expect(canvas, kind).toHaveAttribute("aria-label", /Drag to rotate/);
-    await canvas.focus();
-    await page.keyboard.press("ArrowLeft");
-    await expect(canvas, kind).toBeFocused();
+    const film = page.locator(`[data-film="${kind}"]`);
+    await expect(film, name).toHaveAttribute("role", "img");
+    await expect(film, name).toHaveAttribute("aria-label", /\w/);
+    // The still is in the page before any script runs.
+    await expect(film.locator(".lab-film-still"), name).toHaveCount(1);
+    await film.scrollIntoViewIfNeeded();
+    await expect(film, name).toHaveAttribute(`data-${kind}-ready`, "true");
+    await expect(film.locator("canvas"), name).toHaveCount(1);
   }
 });
 

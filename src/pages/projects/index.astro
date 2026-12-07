@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Cta from "../../components/lab/Cta.astro";
-import Exhibit from "../../components/lab/Exhibit.astro";
+import Film from "../../components/lab/Film.astro";
 import Label from "../../components/lab/Label.astro";
 import LabLink from "../../components/lab/LabLink.astro";
 import LabPage from "../../components/lab/LabPage.astro";
@@ -55,9 +55,12 @@ const STAGES = [
         ))}
       </div>
       <article class="lab-project-feature">
-        <Exhibit kind="hand">
+        <Film
+          kind="glove"
+          label="The sensor glove concept: a knitted glove with flex sensors along the fingers and electronics at the wrist."
+        >
           <span class="lab-live-label">ILLUSTRATION</span>
-        </Exhibit>
+        </Film>
         <div>
           <Label>PROJECT</Label>
           <h3>Sign Language Project</h3>

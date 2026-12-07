@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Cta from "../components/lab/Cta.astro";
-import Exhibit from "../components/lab/Exhibit.astro";
+import Film from "../components/lab/Film.astro";
 import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
 import SectionHead from "../components/lab/SectionHead.astro";
@@ -21,9 +21,12 @@ import { route } from "../data/routes.js";
       and product development.
     </Masthead>
     <section class="lab-section lab-project-stage">
-      <Exhibit kind="circuit" id="space-visual">
-        <span class="lab-live-label">ILLUSTRATION · DRAG TO ROTATE</span>
-      </Exhibit>
+      <Film
+        kind="circuit"
+        label="A controller board on brass standoffs: a processor under a finned heatsink, capacitors, connectors and status lights."
+      >
+        <span class="lab-live-label">ILLUSTRATION</span>
+      </Film>
     </section>
     <section class="lab-section lab-tone">
       <SectionHead

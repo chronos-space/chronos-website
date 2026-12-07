@@ -104,12 +104,13 @@ console.log(
   `${written} frames encoded; the film is ${(bytes / 1e6).toFixed(1)} MB in all.`,
 );
 
-// The Programs page's exhibits (shots/exhibit_*.py): one subject each, on a
+// The exhibits (shots/exhibit_*.py), on Programs, Projects, Sign Language and
+// The space: one subject each, on a
 // transparent ground. Written to src/assets/exhibits/:
 // - <kind>/<frame>.avif: the film, with its transparency;
 // - stills/<kind>.webp: the frame the film rests on, for the page itself;
 // - network.json: where the network's nodes are in every frame.
-const EXHIBITS = ["rover", "network", "glove", "workspace"];
+const EXHIBITS = ["rover", "network", "glove", "workspace", "circuit"];
 
 /**
  * An exhibit frame made ready to sit on the page: the shadow on the floor
