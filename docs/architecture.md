@@ -35,6 +35,27 @@ that reads without JavaScript; scripts add the interactions and the 3D.
 `lab-chrome` gives every page the same header and footer. `lab-site` adds the
 shared content theme; the rover page doesn't get it.
 
+## Styles
+
+`BaseLayout` imports the stylesheets in this order; the build joins them into
+one file.
+
+- `fonts.css`: the self-hosted fonts.
+- `tokens.css`: the design tokens, as custom properties on `:root`: the
+  colours (by role: `--color-night`, `--color-text`, `--color-red-text`, ...),
+  the font families, the type scale (`--fs-*`), the header's height
+  (`--header-h`), the page's width and gutters, and the shared motion values.
+  Rules take their values from here.
+- `rover-experience.css`: the rover story (Program 01).
+- `laboratory.css`: the other pages' sections, forms and display titles.
+- `chrome.css`: the page itself (box model, body, links, focus, `.page` below
+  the fixed header), the header, the phone menu, the footer and the toast.
+- `journey.css` and `programs.css`: the homepage film and the Programs
+  exhibition.
+
+Later files override earlier ones in places, so moving a rule from one file
+to another can change which rule wins.
+
 ## Scripts
 
 Each interactive component has a `<script>` that imports and starts its

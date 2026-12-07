@@ -4,11 +4,11 @@ import Footer from "../components/Footer.astro";
 import Head from "../components/Head.astro";
 import Header from "../components/Header.astro";
 import Toast from "../components/Toast.astro";
-// Self-hosted fonts first, then the site's stylesheets in their original
-// order. They're global: every page shares the same design.
+// Self-hosted fonts first, then the design tokens (colours, type sizes,
+// layout constants), then the site's stylesheets in their original order.
+// They're global: every page shares the same design.
 import "../styles/fonts.css";
-import "../styles/styles.css";
-import "../styles/design.css";
+import "../styles/tokens.css";
 import "../styles/rover-experience.css";
 import "../styles/laboratory.css";
 import "../styles/chrome.css";
