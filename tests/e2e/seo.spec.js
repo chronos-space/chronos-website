@@ -2,6 +2,7 @@
 // structured data, the sitemap and robots.txt.
 import { FIELDS, PROFILES } from "../../src/data/identity.js";
 import { people, personalSites } from "../../src/data/people.js";
+import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
@@ -145,6 +146,16 @@ test("structured data describes the organisation, the site, each page, its progr
       ]);
     }
   }
+});
+
+test("the IndexNow key file is served as plain text", async ({ request }) => {
+  // Bing and the other IndexNow engines fetch it to check the deploy's notice
+  // (scripts/indexnow.mjs) comes from the site.
+  const key = findKey();
+  const response = await request.get(`/${key}.txt`);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/^text\/plain/);
+  expect(await response.text()).toBe(key);
 });
 
 test("the 404 page is not indexed", async ({ page, errors }) => {
