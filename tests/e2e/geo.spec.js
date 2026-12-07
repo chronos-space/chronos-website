@@ -1,4 +1,5 @@
 // AI search: llms.txt summarises the site from the same data as the pages.
+import { EMAIL, PHONE } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
@@ -18,5 +19,10 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   }
   for (const name of ["about", "projects", "space", "services", "contact"])
     expect(text).toContain(`${ROUTES.find((r) => r.name === name).path})`);
-  expect(text).not.toMatch(/@|\+961|\bphone:/i);
+  // The only contact details are the public ones (src/data/identity.js).
+  expect(text).toContain(EMAIL);
+  expect(text).toContain(PHONE);
+  expect(text.replaceAll(EMAIL, "").replaceAll(PHONE, "")).not.toMatch(
+    /@|\+961|\bphone:/i,
+  );
 });

@@ -6,6 +6,7 @@ import spaceGrotesk from "../assets/fonts/space-grotesk-latin.woff2?url";
 import dmMono from "../assets/fonts/dm-mono-400-latin.woff2?url";
 import { OLD_HASHES, ROUTES, route as pageNamed } from "../data/routes.js";
 import { ORGANIZATION, pageMeta, structuredData } from "../data/seo.js";
+import { X_HANDLE } from "../data/identity.js";
 
 // Props: route, the page from src/data/routes.js (none for the 404 page).
 const { route } = Astro.props;
@@ -66,6 +67,7 @@ const redirect =
   content="The Chronos home page: Build what stays."
 />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content={X_HANDLE} />
 <meta name="twitter:title" content={meta.title} />
 <meta name="twitter:description" content={meta.description} />
 <meta name="twitter:image" content={ogImage} />

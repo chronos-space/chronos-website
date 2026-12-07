@@ -44,3 +44,33 @@ export const PHONE = "+961 71 170 226";
 export const WHATSAPP = "https://wa.me/96171170226";
 export const CITY = "Beirut";
 export const COUNTRY = "Lebanon";
+
+/**
+ * Chronos's own profiles, one URL each, written exactly like this everywhere:
+ * the footer links them and structured data lists them (`sameAs`), which is
+ * how search engines tie the site and the profiles to one organisation.
+ */
+export const PROFILES = [
+  ["LinkedIn", "https://www.linkedin.com/company/chronosleb/"],
+  ["X", "https://x.com/chronosleb"],
+  ["GitHub", "https://github.com/chronos-space"],
+];
+export const X_HANDLE = "@chronosleb";
+
+/**
+ * The fields Chronos works in, as the pages name them (programs, services,
+ * the space). Structured data lists them (`knowsAbout`).
+ */
+export const FIELDS = [
+  "Engineering",
+  "Startup incubation",
+  "Product development",
+  "Prototyping",
+  "Robotics",
+  "Electronics",
+  "Mechanical design",
+  "Electrical engineering",
+  "Software development",
+  "3D printing",
+  "Engineering education",
+];
