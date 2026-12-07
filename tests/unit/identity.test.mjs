@@ -9,6 +9,7 @@ import {
   DESCRIPTION,
   NAME,
   ONE_LINE,
+  LISTINGS,
   PROFILES,
   TAGLINE,
 } from "../../src/data/identity.js";
@@ -46,7 +47,7 @@ test("docs/ENTITY-FACTS.md lists the site's profiles with the same URLs", () => 
     .split("\n")
     .filter((line) => line.startsWith("|"))
     .map((line) => line.split("|").map((cell) => cell.trim()));
-  for (const [name, href] of PROFILES) {
+  for (const [name, href] of [...PROFILES, ...LISTINGS]) {
     const row = rows.find((cells) => cells[1] === name);
     assert.ok(row, `no row for ${name}`);
     assert.equal(row[2], `\`${href}\``, name);

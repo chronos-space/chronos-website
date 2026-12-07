@@ -15,6 +15,7 @@ import {
   NAME,
   ONE_LINE,
   PHONE,
+  LISTINGS,
   PROFILES,
 } from "./identity.js";
 import { people, personalSites } from "./people.js";
@@ -146,7 +147,7 @@ export function structuredData({ route, site, logo }) {
       foundingDate: FOUNDING_DATE,
       foundingLocation: { "@type": "Place", name: `${CITY}, ${COUNTRY}` },
       // Linked in every page's footer.
-      sameAs: PROFILES.map(([, href]) => href),
+      sameAs: [...PROFILES, ...LISTINGS].map(([, href]) => href),
       knowsAbout: FIELDS,
       address: {
         "@type": "PostalAddress",

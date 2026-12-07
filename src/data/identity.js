@@ -73,6 +73,15 @@ export const PROFILES = [
 export const X_HANDLE = "@chronosleb";
 
 /**
+ * Directory listings that describe Chronos, by the same name and words.
+ * Structured data lists them with the profiles (`sameAs`); the footer links
+ * only the profiles.
+ */
+export const LISTINGS = [
+  ["Crunchbase", "https://www.crunchbase.com/organization/chronos-55f7"],
+];
+
+/**
  * The fields Chronos works in, as the pages name them (programs, services,
  * the space). Structured data lists them (`knowsAbout`).
  */
