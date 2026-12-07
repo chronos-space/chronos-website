@@ -1,6 +1,6 @@
 // Search and sharing: titles, descriptions, canonical URLs, preview images,
 // structured data, the sitemap and robots.txt.
-import { FIELDS, PROFILES } from "../../src/data/identity.js";
+import { FIELDS, LISTINGS, PROFILES } from "../../src/data/identity.js";
 import { people, personalSites } from "../../src/data/people.js";
 import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
@@ -92,7 +92,9 @@ test("structured data describes the organisation, the site, each page, its progr
     expect(org.additionalType).toBe("https://www.wikidata.org/wiki/Q1132207");
     expect(org.knowsAbout).toEqual(FIELDS);
     // The profiles linked in the footer, exactly.
-    expect(org.sameAs).toEqual(PROFILES.map(([, href]) => href));
+    expect(org.sameAs).toEqual(
+      [...PROFILES, ...LISTINGS].map(([, href]) => href),
+    );
     // Square and at least 112 × 112, as Google asks: the brand kit's gear.
     expect(org.logo).toMatch(/\/icon-512\.png$/);
     expect(org.address.addressCountry).toBe("LB");
