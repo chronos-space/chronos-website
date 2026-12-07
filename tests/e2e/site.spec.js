@@ -1,5 +1,6 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
 import { equipment } from "../../src/data/equipment.js";
+import { PROFILES } from "../../src/data/identity.js";
 import { people } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
 import {
@@ -151,7 +152,9 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   );
 });
 
-test("every page's footer gives the email and WhatsApp", async ({ page }) => {
+test("every page's footer gives the email, WhatsApp and the profiles", async ({
+  page,
+}) => {
   for (const name of ["home", "about", "contact"]) {
     await go(page, name);
     await expect(
@@ -162,6 +165,13 @@ test("every page's footer gives the email and WhatsApp", async ({ page }) => {
       page.locator('.footer-contact a[href="https://wa.me/96171170226"]'),
       name,
     ).toBeVisible();
+    // The same URLs as structured data's sameAs, marked as Chronos's own.
+    for (const [label, href] of PROFILES) {
+      const link = page.locator(`.footer-contact a[href="${href}"]`);
+      await expect(link, `${name}: ${label}`).toBeVisible();
+      await expect(link).toHaveText(label);
+      await expect(link).toHaveAttribute("rel", "me");
+    }
   }
 });
 

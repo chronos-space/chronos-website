@@ -9,6 +9,7 @@ import {
   DESCRIPTION,
   NAME,
   ONE_LINE,
+  PROFILES,
   TAGLINE,
 } from "../../src/data/identity.js";
 import { rewrite } from "../../scripts/entity-facts.mjs";
@@ -34,4 +35,11 @@ test("docs/ENTITY-FACTS.md shows them as they are (run npm run facts)", () => {
   const file = path.resolve(import.meta.dirname, "../../docs/ENTITY-FACTS.md");
   const text = fs.readFileSync(file, "utf8");
   assert.equal(rewrite(text), text);
+});
+
+test("docs/ENTITY-FACTS.md lists the site's profiles with the same URLs", () => {
+  const file = path.resolve(import.meta.dirname, "../../docs/ENTITY-FACTS.md");
+  const text = fs.readFileSync(file, "utf8");
+  for (const [name, href] of PROFILES)
+    assert.match(text, new RegExp(`^\\| ${name} +\\| \`${href}\` `, "m"));
 });
