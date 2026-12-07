@@ -7,7 +7,7 @@ export const people = [
     "Electromechanical engineer working in robotics development. Mentors university projects, leads the robotics course, and co-runs the Pre-University Program.",
   ],
   [
-    "Rami Kronby",
+    "Rami Kronbi",
     "Engineering project development and mentoring",
     "Electromechanical engineer working in robotics. Mentors university projects, leads the robotics course, and co-runs the Pre-University Program.",
   ],
