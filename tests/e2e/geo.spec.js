@@ -22,6 +22,7 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   // The only contact details are the public ones (src/data/identity.js).
   expect(text).toContain(EMAIL);
   expect(text).toContain(PHONE);
+  expect(text).toContain("Founded December 2026 in Beirut, Lebanon.");
   expect(text.replaceAll(EMAIL, "").replaceAll(PHONE, "")).not.toMatch(
     /@|\+961|\bphone:/i,
   );

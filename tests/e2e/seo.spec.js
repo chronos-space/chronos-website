@@ -89,13 +89,15 @@ test("structured data describes the organisation, the site, each page, its progr
     expect(org.logo).toMatch(/\/icon-512\.png$/);
     expect(org.address.addressCountry).toBe("LB");
     // Only facts the site shows: the city, email and phone (Contact page,
-    // footer), but no street address or founding date until it shows them.
+    // footer) and the founding date (Our story), but no street address or
+    // founders until it shows them.
     expect(org.address.addressLocality).toBe("Beirut");
     expect(org.email).toBe("team@chronosleb.com");
     expect(org.telephone).toBe("+96171170226");
     expect(org.contactPoint.email).toBe("team@chronosleb.com");
     expect(org.address.streetAddress).toBeUndefined();
-    expect(org.foundingDate).toBeUndefined();
+    expect(org.foundingDate).toBe("2026-12");
+    expect(org.foundingLocation.name).toBe("Beirut, Lebanon");
     expect(org.founder).toBeUndefined();
 
     const website = graph.find((n) => n["@type"] === "WebSite");

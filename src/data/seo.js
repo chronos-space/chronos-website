@@ -2,13 +2,16 @@
 //
 // Everything here comes from copy that is visible on the page, or from
 // the modules in src/data/. Structured data must match what people can read:
-// the city, email and phone (shown on Contact and in the footer), but no
-// street address, dates or prices until the site shows them.
+// the city, email and phone (shown on Contact and in the footer), the
+// founding date (Our story), but no street address, program dates or prices
+// until the site shows them.
 import {
   ALTERNATE_NAME,
   CITY,
+  COUNTRY,
   EMAIL,
   FIELDS,
+  FOUNDING_DATE,
   NAME,
   ONE_LINE,
   PHONE,
@@ -139,6 +142,9 @@ export function structuredData({ route, site, logo }) {
       description: ORGANIZATION.description,
       url: url("/"),
       logo: url(logo),
+      // Shown on Our story ("Chronos at a glance").
+      foundingDate: FOUNDING_DATE,
+      foundingLocation: { "@type": "Place", name: `${CITY}, ${COUNTRY}` },
       // Linked in every page's footer.
       sameAs: PROFILES.map(([, href]) => href),
       knowsAbout: FIELDS,

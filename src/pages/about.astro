@@ -7,9 +7,32 @@ import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
 import Person from "../components/lab/Person.astro";
 import SectionHead from "../components/lab/SectionHead.astro";
+import {
+  CITY,
+  COUNTRY,
+  EMAIL,
+  FOUNDED,
+  KIND,
+  PHONE,
+  PURPOSE,
+  WHATSAPP,
+  WORK,
+} from "../data/identity.js";
 import { people } from "../data/people.js";
-import { route } from "../data/routes.js";
+import { programs } from "../data/programs.js";
+import { programPage, route } from "../data/routes.js";
 import Title from "../components/lab/Title.astro";
+
+// "Chronos at a glance": plain facts, from the same modules as the rest of
+// the site, that search engines and AI assistants can quote as they are.
+const WORDS = new Map([
+  [8, "Eight"],
+  [9, "Nine"],
+  [10, "Ten"],
+  [11, "Eleven"],
+  [12, "Twelve"],
+]);
+const team = `${WORDS.get(people.length) ?? people.length} engineers and software developers`;
 ---
 
 <BaseLayout route={route("about")}>
@@ -23,6 +46,58 @@ import Title from "../components/lab/Title.astro";
       Expertise compounds when people can commit to work that endures. That is
       the relationship with time behind the name Chronos.
     </Masthead>
+    <section class="lab-section lab-tone lab-glance" id="at-a-glance">
+      <Label>CHRONOS AT A GLANCE</Label>
+      <dl class="lab-facts lab-glance-facts">
+        <div>
+          <dt>WHAT IT IS</dt>
+          <dd>{KIND}</dd>
+        </div>
+        <div>
+          <dt>FOUNDED</dt>
+          <dd>{FOUNDED}</dd>
+        </div>
+        <div>
+          <dt>BASED IN</dt>
+          <dd>
+            {CITY}, {COUNTRY}
+          </dd>
+        </div>
+        <div>
+          <dt>TEAM</dt>
+          <dd>
+            <a href="#people">{team}</a>
+          </dd>
+        </div>
+        <div class="lab-glance-wide">
+          <dt>WHAT IT DOES</dt>
+          <dd>{WORK}</dd>
+        </div>
+        <div class="lab-glance-wide">
+          <dt>PROGRAMS</dt>
+          <dd>
+            <ul class="lab-glance-list">
+              {programs.map((p) => (
+                <li>
+                  <a href={programPage(p.n).path}>{p.title}</a>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+        <div class="lab-glance-wide">
+          <dt>PURPOSE</dt>
+          <dd>{PURPOSE}.</dd>
+        </div>
+        <div class="lab-glance-wide">
+          <dt>CONTACT</dt>
+          <dd>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a> ·{" "}
+            <a href={WHATSAPP}>WhatsApp {PHONE}</a>
+          </dd>
+        </div>
+      </dl>
+    </section>
     <section class="lab-section lab-editorial" id="why">
       <Label>WHY CHRONOS?</Label>
       <div class="lab-editorial-grid">

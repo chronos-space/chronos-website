@@ -1,6 +1,7 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
 import { equipment } from "../../src/data/equipment.js";
-import { PROFILES } from "../../src/data/identity.js";
+import { FOUNDED, KIND, PROFILES, PURPOSE } from "../../src/data/identity.js";
+import { programs } from "../../src/data/programs.js";
 import { people } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
 import {
@@ -120,6 +121,34 @@ test("the team", async ({ page }) => {
     people.length,
   );
   await expect(page.locator(".lab-people a")).toHaveCount(0);
+});
+
+test("Our story gives Chronos at a glance", async ({ page }) => {
+  await go(page, "about");
+  const glance = page.locator("#at-a-glance");
+  const fact = (label) =>
+    glance.locator(".lab-facts > div", {
+      has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }),
+    });
+  await expect(fact("WHAT IT IS").locator("dd")).toHaveText(KIND);
+  await expect(fact("FOUNDED").locator("dd")).toHaveText(FOUNDED);
+  await expect(fact("BASED IN").locator("dd")).toHaveText("Beirut, Lebanon");
+  await expect(fact("TEAM").locator("dd")).toHaveText(
+    "Nine engineers and software developers",
+  );
+  await expect(fact("TEAM").locator("a")).toHaveAttribute("href", "#people");
+  await expect(fact("PURPOSE").locator("dd")).toHaveText(`${PURPOSE}.`);
+  // Each program, linked to its page.
+  const links = fact("PROGRAMS").locator("a");
+  await expect(links).toHaveText(programs.map((p) => p.title));
+  for (const p of programs)
+    await expect(links.filter({ hasText: p.title })).toHaveAttribute(
+      "href",
+      hrefFor(`program-${p.n}`),
+    );
+  await expect(
+    fact("CONTACT").locator('a[href="mailto:team@chronosleb.com"]'),
+  ).toBeVisible();
 });
 
 test("the contact form opens an email or a WhatsApp message, ready to send", async ({
