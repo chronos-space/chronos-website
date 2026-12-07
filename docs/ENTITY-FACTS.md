@@ -2,7 +2,7 @@
 
 The single source for how Chronos is named and described, its public facts, and the exact address of every profile. The website's structured data and `llms.txt`, the Google Business Profile, LinkedIn, X and every directory listing copy from here, word for word. Search engines and AI assistants trust facts that several sources state the same way; a fact that differs between two places weakens both.
 
-Change a fact here first, then everywhere it's used (the "Used in" column).
+Change a fact here first, then everywhere it's used (the "Used in" column). The name and the descriptions are the exception: they live in `src/data/identity.js` (see below).
 
 **Status:** ✅ confirmed by the owners · ❓ to confirm · 🔒 not public.
 
@@ -19,23 +19,29 @@ Change a fact here first, then everywhere it's used (the "Used in" column).
 
 ## Descriptions
 
-Use these exact texts. Don't paraphrase them per platform: the repetition is the point.
+Use these exact texts. Don't paraphrase them per platform: the repetition is the point. They are written once, in `src/data/identity.js`, which the site itself reads; to change them, edit that file and run `npm run facts`, which rewrites this section (a test fails until it's run). Then update the profiles listed under "Profiles" by hand.
 
-**Tagline** (LinkedIn tagline, X bio's first line):
+<!-- identity:start (written by npm run facts from src/data/identity.js) -->
 
-> Engineering lab and startup incubator in Beirut, Lebanon. Build what stays.
+**Name:** Chronos. **Alternate name** (structured data only): Chronos Lab.
 
-**One line** (bios, directory summaries; 151 characters):
+**Tagline** (LinkedIn tagline, X bio's first line; 104 characters, at most 120):
 
-> Chronos is an engineering lab and startup incubator in Beirut, Lebanon: products that solve real problems, made in Lebanon for local and export markets.
+> Engineering lab and startup incubator in Beirut. Accumulating time and effort into a productive society.
 
-**Full** (Google Business Profile, LinkedIn "About", Crunchbase, Kompass; under 750 characters):
+**One line** (bios, directory summaries, the home page's description; 155 characters, at most 160):
 
-> Chronos is an engineering lab and startup incubator in Beirut, Lebanon. It incubates startups that solve real-life problems, starting with Lebanon's, and develops products made in Lebanon for local and export markets.
+> Chronos is an engineering lab in Beirut that incubates Lebanese projects, startups and initiatives, accumulating time and effort into a productive society.
+
+**Full** (Google Business Profile, LinkedIn "About", Crunchbase, Kompass, llms.txt; 725 characters, at most 750):
+
+> Chronos is an engineering lab and startup incubator in Beirut, Lebanon, with a social purpose: accumulating time and effort into a productive society. Lebanon does not lack talent; it lacks institutions that let expertise compound instead of leaving.
 >
-> It helps students build their projects, from the Pre-University Program for grades 11–12 to university projects it develops into viable products, and trains university students and graduates in applied skills. It also offers engineering, software and 3D printing services to individuals, businesses and institutions.
+> Chronos incubates Lebanese projects, startups and initiatives that solve real problems, starting with Lebanon's, and develops products made in Lebanon for local and export markets. It helps students build their projects, from the Pre-University Program for grades 11–12 to university projects, trains graduates in applied skills, and offers engineering, software and 3D printing services.
 >
 > The lab is a working environment for electronics, design, fabrication and assembly.
+
+<!-- identity:end -->
 
 ## Facts
 
@@ -59,7 +65,7 @@ Structured data may only state a fact once the site shows it (AGENTS.md). "On th
 | Programs                | Pre-University Program, Applied Skills Training, Product Development, Consulting and Engineering Services (`src/data/programs.js`)    | ✅              | Yes                                                                                                                                  | Everywhere                                                                      |
 | What the lab works with | Electronics, design, fabrication and assembly                                                                                         | ✅              | Yes (The space)                                                                                                                      | Descriptions, `knowsAbout`                                                      |
 | Disciplines taught      | Mechanical, electrical and electromechanical engineering, programming, architecture and civil engineering, media                      | ✅              | Yes (Applied Skills)                                                                                                                 | `knowsAbout`                                                                    |
-| Tagline                 | Build what stays.                                                                                                                     | ✅              | Yes                                                                                                                                  | Profiles, the brand kit                                                         |
+| Motto                   | Build what stays.                                                                                                                     | ✅              | Yes                                                                                                                                  | Profiles, the brand kit                                                         |
 
 ## Profiles
 

@@ -46,17 +46,18 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                       | Command                                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
-| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
-| Add or change a dependency | `npm install <package>` (saves the exact version)                                             |
-| Run locally                | `npm run dev` (http://localhost:4321/)                                                        |
-| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
-| Format and lint            | `npm run format`, `npm run lint`                                                              |
-| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
-| Quick loop                 | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
-| **What CI runs**           | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
+| What                            | Command                                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| Node                            | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
+| Install                         | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
+| Add or change a dependency      | `npm install <package>` (saves the exact version)                                             |
+| Change how Chronos is described | edit `src/data/identity.js`, then `npm run facts`                                             |
+| Run locally                     | `npm run dev` (http://localhost:4321/)                                                        |
+| The built site                  | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
+| Format and lint                 | `npm run format`, `npm run lint`                                                              |
+| Test                            | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
+| Quick loop                      | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
+| **What CI runs**                | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
 
 ### First-time setup (agents: do this before any work)
 
@@ -173,7 +174,10 @@ docs/              architecture, the refactor plan, official content, decisions 
 - **How Chronos is named and described, its public facts and its profile
   URLs are in `docs/ENTITY-FACTS.md`.** Use its wording exactly (the name is
   "Chronos"; "Chronos Lab" only as the structured data's alternate name), and
-  change a fact there first.
+  change a fact there first. The name, tagline and descriptions themselves
+  are written once, in `src/data/identity.js`: edit them there and run
+  `npm run facts`, which copies them into ENTITY-FACTS.md (a unit test fails
+  until you do).
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.
 - three.js is pinned to an exact version. Upgrade it in its own pull request:
