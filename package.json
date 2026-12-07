@@ -26,6 +26,7 @@
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "facts": "node scripts/entity-facts.mjs",
     "indexnow": "node scripts/indexnow.mjs",
+    "og:cards": "node scripts/make-og-cards.mjs",
     "test:links": "node scripts/check-links.mjs",
     "test:budgets": "node scripts/check-budgets.mjs",
     "test:e2e": "playwright test --project=e2e --project=e2e-webgl",
