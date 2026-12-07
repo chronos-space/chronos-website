@@ -556,8 +556,12 @@
   display: none;
 }
 
+/* The story as text (no JavaScript, reduced motion, no 3D) stands in for
+   the scene, so it keeps the scene's gutter, like .rover-world. The page's
+   centred-column gutter would eat its 1000px box on screens about 2280px
+   and wider, leaving the text no width. */
 .story-transcript > section {
-  padding: 60px var(--page-gutter);
+  padding: 60px var(--scene-gutter);
   color: var(--color-story-copy);
   max-width: 1000px;
 }
