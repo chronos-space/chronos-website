@@ -1,7 +1,15 @@
 // llms.txt (https://llmstxt.org/): a short, plain summary of the site for AI
 // tools, generated from src/data so it never disagrees with the pages.
+import {
+  CITY,
+  COUNTRY,
+  DESCRIPTION,
+  EMAIL,
+  FOUNDED,
+  PHONE,
+} from "../data/identity.js";
 import { ROUTES } from "../data/routes.js";
-import { ORGANIZATION, pageMeta } from "../data/seo.js";
+import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
 
 export function GET({ site }) {
@@ -9,7 +17,7 @@ export function GET({ site }) {
   const page = (name) => {
     const route = ROUTES.find((r) => r.name === name);
     const { title, description } = pageMeta(route);
-    return `- [${title.replace(/ — CHRONOS$/, "")}](${url(route.path)}): ${description}`;
+    return `- [${title.replace(` — ${SITE_NAME}`, "")}](${url(route.path)}): ${description}`;
   };
   const program = (p) => {
     const route = ROUTES.find((r) => r.program === p.n);
@@ -20,7 +28,9 @@ export function GET({ site }) {
     "",
     `> ${ORGANIZATION.description}`,
     "",
-    "Chronos builds technical expertise and develops products that can be manufactured in Lebanon. Its programs launch gradually, as expertise, equipment, people and funding come together; ask the team about current availability. Public contact details are not published yet: use the contact page.",
+    DESCRIPTION.join("\n\n"),
+    "",
+    `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Programs launch gradually; ask the team about current availability. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page.`,
     "",
     "## Programs",
     "",

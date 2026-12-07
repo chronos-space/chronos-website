@@ -8,6 +8,7 @@ import Masthead from "../components/lab/Masthead.astro";
 import SectionHead from "../components/lab/SectionHead.astro";
 import { route } from "../data/routes.js";
 import { services } from "../data/services.js";
+import Title from "../components/lab/Title.astro";
 ---
 
 <BaseLayout route={route("services")}>
@@ -24,26 +25,26 @@ import { services } from "../data/services.js";
     </Masthead>
     <section class="lab-section">
       <div class="lab-service-audiences">
-        <article data-reveal>
-          <Label>01 / INDIVIDUALS & TEAMS</Label>
-          <h2>
+        <article>
+          <Label>INDIVIDUALS & TEAMS</Label>
+          <Title as="h2">
             DEVELOP
             <br />
             YOUR <em>IDEA.</em>
-          </h2>
+          </Title>
           <p>
             Discuss engineering assistance, prototyping guidance,
             software-related work, and technical consultation.
           </p>
           <LabLink to="contact">Discuss your needs</LabLink>
         </article>
-        <article data-reveal>
-          <Label>02 / BUSINESSES & INSTITUTIONS</Label>
-          <h2>
+        <article>
+          <Label>BUSINESSES & INSTITUTIONS</Label>
+          <Title as="h2">
             STRENGTHEN
             <br />
             YOUR <em>CAPACITY.</em>
-          </h2>
+          </Title>
           <p>
             Software, mechanical design, electronic and robotic systems, custom
             engineering, and product development support.
@@ -63,7 +64,7 @@ import { services } from "../data/services.js";
       </SectionHead>
       <div class="lab-service-list">
         {services.map(([name, summary], i) => (
-          <details data-reveal>
+          <details>
             <summary>
               <span class="lab-number">0{i + 1}</span>
               <h3>{name}</h3>

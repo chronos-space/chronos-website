@@ -1,7 +1,8 @@
 # Chronos website
 
 The website of Chronos, an independent engineering laboratory in Lebanon: a
-static site with real three.js exhibits and a scroll-controlled 3D rover.
+static site with exhibits rendered in Blender and a scroll-controlled 3D
+rover.
 
 The site is moving to Astro and Cloudflare in small steps, without changing
 how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
@@ -48,8 +49,8 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   reopened or marked ready, and on each push to it. Draft pull requests and
   documentation-only changes skip it. Its `check` is required, so a pull
   request whose checks fail can't be merged.
-- **A merge to `main`:** `deploy.yml` checks again, then deploys (once
-  Cloudflare is set up: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)).
+- **A merge to `main` (a release, see [Releases](#releases)):** `deploy.yml`
+  checks again, then deploys to https://chronosleb.com.
 
 So the usual mistakes show up on your laptop within a minute, and CI, whose
 minutes are shared and limited, is what stops them. When the `pre-commit`
@@ -134,22 +135,23 @@ small red text that is below the 4.5:1 contrast ratio) are listed in its
 src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
                     plus 404.astro, robots.txt.js and llms.txt.js
 src/layouts/        BaseLayout.astro: the frame of every page and the global styles
-src/components/     Head, Header, Footer, ScrollProgress, Toast
-  lab/              page sections: Masthead, SectionHead, LabLink, Media, Cta, Exhibit,
-                    ProgramRows, EquipmentFilter, ContactForm, ...
+src/components/     Head, Header, Footer, Toast
+  lab/              page sections: Masthead, SectionHead, Title, LabLink, Cta, Exhibit,
+                    ProgramCards, Person, ContactForm, ...
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
   journey/          the homepage journey: a film that scrolling plays
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,
-                    lab-page.js (reveals), exhibits.js (lazy 3D), journey.js and
+                    films.js (exhibit films), journey.js and
                     journey-film.js (the homepage film), programs-explorer.js and
                     exhibit-film.js (the Programs exhibits), toast.js
-src/three/          the 3D exhibits and the rover story (three.js)
+src/three/          the rover story (three.js)
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
-src/styles/         fonts.css and the global stylesheets, in the order BaseLayout imports them
+src/styles/         fonts.css, tokens.css (colours, type sizes, layout constants) and the
+                    global stylesheets, in the order BaseLayout imports them
 src/assets/         logo, fonts, the rover model and the pre-rendered films' frames
                     (journey/ and exhibits/; hashed file names when built)
-public/             files served as they are: favicon, _headers, og/ preview image
+public/             files served as they are: favicon and touch icon, _headers, og/ preview image
 tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
 scripts/            test server, link check, budgets, model compression, test runners,
                     and the git hooks (git-hooks/, installed by npm ci)
@@ -168,19 +170,19 @@ docs/               architecture, the refactor plan, going live, decisions (docs
   the structured data and `llms.txt` update together.
 - **A new page:** add it to `src/data/routes.js` and create its file in
   `src/pages/`; the navigation, sitemap and tests pick it up.
-- **Styles:** `src/styles/`. Only an owner-approved UI change may alter how
-  pages look.
+- **Styles:** `src/styles/`. Colours, type sizes and layout constants are
+  tokens in `src/styles/tokens.css`; the rules use them, not raw values. Only
+  an owner-approved UI change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
 Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).
 
 ## Performance
 
-- Pages without 3D load 1 to 4 KB of JavaScript (gzip). The pages with 3D
-  load three.js after the page or when an exhibit comes near the screen
-  (165 to 199 KB gzip; the home page and Programs are closest to the 200 KB
-  budget).
-- One stylesheet (21 KB gzip). Fonts are self-hosted and preloaded: no
+- Pages load 1 to 6 KB of JavaScript (gzip); the exhibits are pre-rendered
+  films. Only the Pre-University page has live 3D (the rover story): it loads
+  three.js after the page (171 KB gzip, within the 200 KB budget).
+- One stylesheet (14 KB gzip). Fonts are self-hosted and preloaded: no
   requests to Google. The only outside request is Cloudflare Web Analytics
   (below).
 - The rover model is meshopt-compressed: 0.96 MB instead of 5.4 MB, with the
@@ -197,8 +199,12 @@ Each page gets its title and description from its own visible copy
 (`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
 1200×630 preview image (`public/og/chronos.jpg`, made from the real home page
 by `node scripts/make-og-image.mjs`), and structured data (JSON-LD) built only
-from facts the site shows. Astro writes `sitemap-index.xml`; `robots.txt`
-points to it. Builds use `SITE_URL` for absolute URLs; deploys must set it.
+from facts the site shows. Its logo for search engines is the brand kit's
+square gear (`public/icon-512.png`). Pages allow large image previews and full
+snippets (`max-image-preview:large`). Astro writes `sitemap-index.xml`, with
+each page's `lastmod`: the last commit that changed the page's own file or the
+`src/data` modules it uses (`scripts/content-dates.mjs`); `robots.txt` points
+to it. Builds use `SITE_URL` for absolute URLs; deploys must set it.
 
 For AI search (GEO): every page reads without JavaScript, and `llms.txt`
 summarises the site from the same data. The policy for AI crawlers is one
@@ -213,15 +219,59 @@ or block all); it allows all until the owners decide.
   requests from forks, and those that only change docs (`*.md`, `docs/`,
   `rover-blender/`), get no preview: check those out and run
   `npm run build && npm run serve`.
-- **Production:** `.github/workflows/deploy.yml` deploys `main` to Cloudflare,
-  only after `main-guard` has confirmed the push was an approved pull request.
-- Both are off until an admin sets up Cloudflare: see
+- **Production:** `.github/workflows/deploy.yml` deploys `main` to
+  https://chronosleb.com (Cloudflare) after every merge, once `main-guard`
+  has checked that the push came from a pull request. How it was set up:
   [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
+
+## Releases
+
+Work goes into `development`. A **release** brings `development` into `main`,
+which deploys it. Each release gets a version tag and release notes on
+GitHub's [Releases](https://github.com/chronos-space/chronos-website/releases)
+page, so anyone can see what's live and what changed.
+
+**Versions** follow `vMAJOR.MINOR.PATCH`:
+
+| Bump  | When                                                          | Example                         |
+| ----- | ------------------------------------------------------------- | ------------------------------- |
+| MAJOR | the site is rebuilt, or existing addresses or behaviour break | v2.0.0: the Astro rebuild       |
+| MINOR | new pages, sections or features                               | v2.1.0: rendered films          |
+| PATCH | fixes and small changes only                                  | text corrections, a broken link |
+
+**Labels.** Give every pull request into `development` one `type:` label:
+`type: feature`, `type: bug`, `type: security`, `type: docs`,
+`type: dependencies` or `type: task`. GitHub sorts the release notes by them
+(`.github/release.yml`).
+
+**To release:**
+
+1. Open a pull request from `development` into `main`, titled
+   `Release vX.Y.Z: <what's in it>`, with the label `release`. Its
+   description lists what's in it. The label keeps the release pull request
+   itself out of the notes.
+2. Check CI and the preview link. A code owner approves, then merge it (a
+   merge commit, not a squash, so `main` and `development` keep the same
+   history). The merge deploys.
+3. Once the deploy has finished and the live site looks right, tag the merge
+   commit and publish the notes:
+
+   ```bash
+   gh release create vX.Y.Z --target main --generate-notes --title "vX.Y.Z: <what's in it>"
+   ```
+
+   Then edit the release on GitHub: put a short summary for visitors above
+   the generated list.
+
+The earlier versions are tagged too: v1.0.0 (the original site), v1.1.0 (the
+cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0
+(the rendered films).
 
 ## How we work
 
-- Work on a branch and open a pull request. `main` only changes through
-  approved pull requests; the org's guardrails undo anything else.
+- Work on a branch from `development` and open a pull request into
+  `development`, with a `type:` label. It merges once its checks pass.
+  `main` only changes through releases (see [Releases](#releases)).
 - Still working on it? Open it as a draft: CI waits until you mark it ready
   for review. Your pushes are checked on your laptop either way.
 - **CodeRabbit** (an AI reviewer) comments on every pull request into `main`

@@ -61,7 +61,7 @@ test("on a metered connection the film is one still per chapter", async ({
   expect(frames).toHaveLength(0);
 });
 
-test("the Coming soon page lists what isn't ready, and a marker links to its entry", async ({
+test("the Coming soon page lists what isn't ready, and a link can point at one entry", async ({
   page,
 }) => {
   await go(page, "coming-soon");
@@ -69,10 +69,8 @@ test("the Coming soon page lists what isn't ready, and a marker links to its ent
   await expect(parts).toHaveCount(upcoming.length);
   for (const [i, part] of upcoming.entries())
     await expect(parts.nth(i)).toContainText(part.title);
-  // The home page's film section says the film is coming and links to it.
-  await go(page, "home");
-  await page.locator('.lab-soon a[href$="#film"]').click();
-  await expect(page).toHaveURL(/\/coming-soon\/#film$/);
+  // A link to one entry scrolls to it and marks it.
+  await page.goto(`${urlFor("coming-soon")}#film`);
   await expect(page.locator("#film")).toBeInViewport();
   await expect(page.locator(".soon-part:target")).toContainText(
     "The Chronos film",

@@ -14,7 +14,7 @@ export default {
     // Keep `(max-width: 760px)`: the range form `(width <= 760px)` needs
     // Safari 16.4 or newer.
     "media-feature-range-notation": "prefix",
-    // The stylesheets override earlier rules on purpose (68 places). Fixing
+    // The stylesheets override earlier rules on purpose (22 places). Fixing
     // this means reordering rules, which can change the cascade: do it only
     // with the visual tests at zero difference.
     "no-descending-specificity": null,

@@ -5,6 +5,7 @@ import Label from "../components/lab/Label.astro";
 import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
 import { route } from "../data/routes.js";
+import { CITY, COUNTRY, EMAIL, PHONE, WHATSAPP } from "../data/identity.js";
 ---
 
 <BaseLayout route={route("contact")}>
@@ -18,23 +19,30 @@ import { route } from "../data/routes.js";
       A program, a project, a technical question, or a collaboration. Tell the
       team what you have in mind.
     </Masthead>
-    <section class="lab-section lab-contact-grid">
-      <div>
-        <Label>CHRONOS LAB / LEBANON</Label>
-        <h2>
-          THE NEXT
-          <br />
-          <em>CONNECTION.</em>
-        </h2>
-        <p>
-          Official address, public email, telephone, and social links are
-          pending confirmation.
-        </p>
-        <p class="lab-note">
-          This prototype composes an inquiry you can copy. It does not send
-          messages or confirm bookings. No contact details have been invented.
-        </p>
-      </div>
+    <section class="lab-section lab-inquiry lab-detail-grid">
+      <aside class="lab-contact">
+        <Label>REACH THE TEAM</Label>
+        <dl class="lab-facts lab-facts-single">
+          <div>
+            <dt>EMAIL</dt>
+            <dd>
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>WHATSAPP</dt>
+            <dd>
+              <a href={WHATSAPP}>{PHONE}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>LOCATION</dt>
+            <dd>
+              {CITY}, {COUNTRY}
+            </dd>
+          </div>
+        </dl>
+      </aside>
       <ContactForm />
     </section>
   </LabPage>

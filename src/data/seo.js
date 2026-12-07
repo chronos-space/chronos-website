@@ -2,39 +2,55 @@
 //
 // Everything here comes from copy that is visible on the page, or from
 // the modules in src/data/. Structured data must match what people can read:
-// no address, phone, email, dates or prices until the site shows them.
+// the city, email and phone (shown on Contact and in the footer), the
+// founding date (Our story), but no street address, program dates or prices
+// until the site shows them.
+import {
+  ALTERNATE_NAME,
+  CITY,
+  COUNTRY,
+  EMAIL,
+  FIELDS,
+  FOUNDING_DATE,
+  NAME,
+  ONE_LINE,
+  PHONE,
+  PROFILES,
+} from "./identity.js";
+import { people, personalSites } from "./people.js";
 import { programs } from "./programs.js";
 
-export const SITE_NAME = "CHRONOS";
+// The name and description come from identity.js, the one place they are
+// written (the owners' wording, 2026-12-07).
+export const SITE_NAME = NAME;
 
 /** Facts about Chronos that the site shows (header, footer, home page). */
 export const ORGANIZATION = {
-  name: "Chronos",
-  alternateName: "CHRONOS LAB",
-  description:
-    "Chronos is a technology and engineering laboratory in Lebanon. Develop skills. Build products. Create what stays.",
+  name: NAME,
+  alternateName: ALTERNATE_NAME,
+  description: ONE_LINE,
   country: "LB",
 };
 
 const PAGES = {
   home: {
-    title: "CHRONOS — Build what stays.",
+    title: "Chronos — Engineering lab and startup incubator in Lebanon",
     description: ORGANIZATION.description,
   },
   programs: {
     title: "Programs",
     description:
-      "Four connected programs develop expertise, advance products, and support productive enterprises. Launch is phased as the laboratory’s capacity grows.",
+      "Four connected programs: pre-university and applied-skills training, product development and startup incubation, and engineering services. They launch gradually.",
   },
   projects: {
     title: "Projects and product development",
     description:
-      "University-initiated and Chronos-initiated projects connect research, technical development and economic feasibility. Project origin is identified only when verified.",
+      "Products and startups in development at Chronos: university projects and Chronos’s own, from idea to production.",
   },
   "sign-language": {
     title: "Sign Language Project",
     description:
-      "A project identified in the existing Chronos content. Its origin, technical brief, development stage, team information, and approved media remain to be supplied.",
+      "A project in development at Chronos. Its technical brief, team and stage will be published as the work is documented.",
   },
   space: {
     title: "The space",
@@ -42,9 +58,9 @@ const PAGES = {
       "Shared tools, workspace, and technical knowledge support hands-on training and product development.",
   },
   services: {
-    title: "Engineering services",
+    title: "Engineering, software and 3D printing services",
     description:
-      "Technical work connects the lab’s team and students to real business challenges. Service revenue is reinvested into the laboratory’s infrastructure.",
+      "Engineering, software and 3D printing for individuals, businesses and institutions, by the lab’s team and students. Revenue is reinvested in the lab.",
   },
   about: {
     title: "Our story",
@@ -87,8 +103,25 @@ export function pageMeta(route) {
 
 // --- Structured data ------------------------------------------------------
 
+// schema.org has no type for an incubator, so the organisation is a plain
+// Organization and Wikidata's "business incubator" says what kind. It isn't
+// an EducationalOrganization (a school): teaching is one part of the work.
+const INCUBATOR = "https://www.wikidata.org/wiki/Q1132207";
+
+/** What kind of page each route is; the others are plain WebPages. */
+const PAGE_TYPES = {
+  about: "AboutPage",
+  contact: "ContactPage",
+  programs: "CollectionPage",
+  projects: "CollectionPage",
+};
+
+/** Pages that are about Chronos itself. */
+const ABOUT_CHRONOS = ["home", "about", "contact"];
+
 /**
- * The JSON-LD objects for a page.
+ * The JSON-LD objects for a page: the organisation and the website on every
+ * page, then the page itself, its program, its people and its breadcrumbs.
  * @param {object} options
  * @param {object} [options.route] the route, or nothing for the 404 page
  * @param {URL} options.site the site's base URL
@@ -97,39 +130,81 @@ export function pageMeta(route) {
 export function structuredData({ route, site, logo }) {
   const url = (path) => new URL(path, site).href;
   const orgId = url("/#organization");
+  const siteId = url("/#website");
+  const telephone = PHONE.replaceAll(" ", "");
   const graph = [
     {
-      "@type": "EducationalOrganization",
+      "@type": "Organization",
       "@id": orgId,
+      additionalType: INCUBATOR,
       name: ORGANIZATION.name,
       alternateName: ORGANIZATION.alternateName,
       description: ORGANIZATION.description,
       url: url("/"),
       logo: url(logo),
+      // Shown on Our story ("Chronos at a glance").
+      foundingDate: FOUNDING_DATE,
+      foundingLocation: { "@type": "Place", name: `${CITY}, ${COUNTRY}` },
+      // Linked in every page's footer.
+      sameAs: PROFILES.map(([, href]) => href),
+      knowsAbout: FIELDS,
       address: {
         "@type": "PostalAddress",
+        addressLocality: CITY,
         addressCountry: ORGANIZATION.country,
       },
+      // Shown on the Contact page and in every page's footer.
+      email: EMAIL,
+      telephone,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "general inquiries",
+        email: EMAIL,
+        telephone,
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": siteId,
+      name: ORGANIZATION.name,
+      alternateName: ORGANIZATION.alternateName,
+      url: url("/"),
+      inLanguage: "en",
+      publisher: { "@id": orgId },
     },
   ];
-  if (route?.name === "home")
-    graph.push({
-      "@type": "WebSite",
-      name: ORGANIZATION.name,
-      url: url("/"),
-      publisher: { "@id": orgId },
-    });
+  const data = { "@context": "https://schema.org", "@graph": graph };
+  if (!route) return data;
 
-  const program = programs.find((p) => p.n === route?.program);
+  const pageUrl = url(route.path);
+  const program = programs.find((p) => p.n === route.program);
+  const crumbs = breadcrumbs(route);
+  const { title, description } = pageMeta(route);
+  graph.push({
+    "@type": PAGE_TYPES[route.name] ?? "WebPage",
+    "@id": `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: title,
+    description,
+    inLanguage: "en",
+    isPartOf: { "@id": siteId },
+    ...(ABOUT_CHRONOS.includes(route.name) && { about: { "@id": orgId } }),
+    ...(program && { mainEntity: { "@id": `${pageUrl}#program` } }),
+    ...(crumbs.length > 1 && {
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+    }),
+  });
+
   if (program) {
     // Programs 01 and 02 are courses. 03 (product development) and 04
     // (consulting) are services.
     const isCourse = ["01", "02"].includes(program.n);
     graph.push({
       "@type": isCourse ? "Course" : "Service",
+      "@id": `${pageUrl}#program`,
       name: program.title,
       description: `${program.summary} ${program.detail}`,
-      url: url(route.path),
+      url: pageUrl,
       provider: { "@id": orgId },
       ...(isCourse
         ? {
@@ -145,10 +220,25 @@ export function structuredData({ route, site, logo }) {
     });
   }
 
-  const crumbs = breadcrumbs(route);
+  // The team, as Our story shows it: name and role, and the person's own
+  // site where the page links it (with that site's ID for them). Nobody is
+  // a founder until the owners decide (docs/ENTITY-FACTS.md).
+  if (route.name === "about")
+    for (const [name, role] of people) {
+      const site = personalSites[name];
+      graph.push({
+        "@type": "Person",
+        ...(site && { "@id": site.id, url: site.url, sameAs: site.profiles }),
+        name,
+        jobTitle: role,
+        memberOf: { "@id": orgId },
+      });
+    }
+
   if (crumbs.length > 1)
     graph.push({
       "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
       itemListElement: crumbs.map(([name, path], i) => ({
         "@type": "ListItem",
         position: i + 1,
@@ -157,7 +247,7 @@ export function structuredData({ route, site, logo }) {
       })),
     });
 
-  return { "@context": "https://schema.org", "@graph": graph };
+  return data;
 }
 
 function breadcrumbs(route) {

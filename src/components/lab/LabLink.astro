@@ -1,12 +1,20 @@
 ---
-// A text link with an arrow. `to` is a page name from src/data/routes.js;
-// `href` takes any address instead. `primary` is the filled style.
+// A link. `to` is a page name from src/data/routes.js; `href` takes any
+// address instead. `primary` is the filled button (the only one with an
+// arrow), `secondary` the outlined one; neither is a text link.
+import Arrow from "./Arrow.astro";
 import { url } from "../../data/routes.js";
 
-const { to, href = url(to), primary = false } = Astro.props;
+const { to, href = url(to), primary = false, secondary = false } = Astro.props;
 ---
 
-<a class:list={["lab-link", { "lab-link-primary": primary }]} href={href}>
+<a
+  class:list={[
+    "lab-link",
+    { "lab-link-primary": primary, "lab-link-secondary": secondary },
+  ]}
+  href={href}
+>
   <slot />
-  <span aria-hidden="true">↗</span>
+  {primary && <Arrow />}
 </a>

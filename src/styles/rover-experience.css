@@ -1,10 +1,13 @@
 /* One continuous 3D page composition. No viewer frame or dashboard layout. */
 .rover-program-page .rover-world {
+  /* One-off glows, tuned to the scene. */
   background:
-    radial-gradient(ellipse at 65% 45%, #243b4966, transparent 65%), #08151e;
+    radial-gradient(ellipse at 65% 45%, #243b4966, transparent 65%),
+    var(--color-night);
 }
 
 .rover-program-page .story-shade {
+  /* One-off shading and blueprint grid, tuned to the scene. */
   background-image:
     linear-gradient(90deg, #08151e66, transparent 45%),
     linear-gradient(#3c82a209 1px, transparent 1px),
@@ -17,31 +20,34 @@
 }
 
 .rover-program-page {
-  --ink: #e3ecef;
-  --gray: #a0b4c0;
-  --line: #e3ecef22;
-
-  background: #08151e;
-  color: #e3ecef;
+  background: var(--color-night);
+  color: var(--color-text);
 }
 
 .rover-narrative {
-  --story-header: 92px;
+  --story-header: var(--header-h);
 
   position: relative;
-  height: calc(580svh - 92px);
-  background: #08151e;
+  height: calc(580svh - var(--header-h));
+  background: var(--color-night);
   isolation: isolate;
   overflow-anchor: none;
 }
 
 .rover-world {
+  /* A full-screen scene, like the homepage film: its words keep to its own
+     left margin on a wide screen, not the page's centred column. */
+  --page-gutter: var(--scene-gutter);
+
   position: sticky;
   top: var(--story-header);
   height: calc(100svh - var(--story-header));
   width: 100%;
+
+  /* One-off glow, tuned to the scene. */
   background:
-    radial-gradient(ellipse at 83% 65%, #9c323112, transparent 65%), #08151e;
+    radial-gradient(ellipse at 83% 65%, #9c323112, transparent 65%),
+    var(--color-night);
   touch-action: pan-y;
 }
 
@@ -52,7 +58,7 @@
   right: 0;
   bottom: 0;
   height: 12%;
-  background: linear-gradient(transparent, #08151e);
+  background: linear-gradient(transparent, var(--color-night));
   pointer-events: none;
   z-index: 1;
 }
@@ -86,6 +92,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+
+  /* One-off shading, tuned to the scene. */
   background: linear-gradient(
     90deg,
     #08151e42,
@@ -105,13 +113,13 @@
 
 .story-caption {
   position: absolute;
-  left: 5.5vw;
+  left: var(--page-gutter);
   top: 48%;
   transform: translateY(-50%);
   width: 36vw;
   max-width: 510px;
   pointer-events: auto;
-  color: #e3ecef;
+  color: var(--color-text);
   opacity: 0;
   visibility: hidden;
   will-change: opacity;
@@ -127,16 +135,16 @@
 .story-caption-1,
 .story-caption-3 {
   left: auto;
-  right: 5.5vw;
+  right: var(--page-gutter);
   width: 26vw;
   max-width: 385px;
 }
 
 .story-eyebrow {
   display: block;
-  font: 8px/1.8 var(--mono);
+  font: 12px/1.8 var(--font-mono);
   letter-spacing: 0.12em;
-  color: #8eb0c5;
+  color: var(--color-story-eyebrow);
   margin-bottom: 27px;
 }
 
@@ -145,7 +153,7 @@
   display: inline-block;
   width: 5px;
   height: 5px;
-  background: #9c3231;
+  background: var(--color-red);
   border-radius: 50%;
   margin-right: 11px;
   vertical-align: 1px;
@@ -155,17 +163,23 @@
 .story-caption h2,
 .story-after h2,
 .story-transcript h2 {
-  font-family: var(--head);
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: clamp(50px, 5.6vw, 86px);
+
+  --title-max: clamp(50px, 5.6vw, 86px);
+
   line-height: 0.98;
   letter-spacing: -0.065em;
   margin: 0 0 27px;
-  color: #e3ecef;
+  color: var(--color-text);
 }
 
 .story-caption h1 {
   font-size: clamp(76px, 8vw, 124px);
+
+  --title-max: clamp(76px, 8vw, 124px);
+
   line-height: 0.91;
   letter-spacing: -0.075em;
   margin-bottom: 31px;
@@ -184,7 +198,7 @@
 .story-after em,
 .story-transcript em {
   font-style: normal;
-  color: #b75b54;
+  color: var(--color-story-red);
 }
 
 .story-tagline {
@@ -192,20 +206,20 @@
   font-weight: 400;
   letter-spacing: -0.025em;
   margin: 0 0 19px;
-  color: #d1e0e9;
+  color: var(--color-story-tagline);
 }
 
 .story-copy {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.95;
-  color: #a7becd;
+  color: var(--color-story-copy);
   max-width: 355px;
   margin: 15px 0;
 }
 
 .story-aside {
-  font: 9px/1.9 var(--mono);
-  color: #6e91a8;
+  font: 13px/1.9 var(--font-mono);
+  color: var(--color-story-aside);
   max-width: 340px;
   margin-top: 25px;
 }
@@ -213,24 +227,8 @@
 .story-caption-1 h2,
 .story-caption-3 h2 {
   font-size: clamp(43px, 4.5vw, 69px);
-}
 
-.story-disciplines {
-  list-style: none;
-  padding: 0;
-  margin: 23px 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px 20px;
-  color: #c5d7e3;
-  font-size: 11px;
-  line-height: 1.7;
-}
-
-.story-disciplines li::before {
-  content: "+";
-  color: #9c3231;
-  margin-right: 9px;
+  --title-max: clamp(43px, 4.5vw, 69px);
 }
 
 .story-facts {
@@ -238,19 +236,19 @@
   grid-template-columns: 1fr 1fr;
   gap: 19px 30px;
   margin: 26px 0;
-  color: #e3ecef;
+  color: var(--color-text);
   max-width: 395px;
 }
 
 .story-facts dt {
-  font: 7px/1.7 var(--mono);
-  color: #6c91a9;
+  font: 12px/1.7 var(--font-mono);
+  color: var(--color-story-term);
   letter-spacing: 0.09em;
   margin: 0 0 6px;
 }
 
 .story-facts dd {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   font-weight: 400;
   margin: 0;
@@ -260,28 +258,28 @@
   display: inline-flex;
   align-items: center;
   gap: 35px;
-  background: #9c3231;
-  color: #e3ecef;
+  background: var(--color-red);
+  color: var(--color-text);
   padding: 14px 20px;
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 2px;
   margin-top: 6px;
-  transition: background 0.2s;
+  transition: background var(--duration-fast);
 }
 
-.story-cta span {
-  font-size: 20px;
-  line-height: 1;
+.story-cta .arrow {
+  width: 18px;
+  height: 18px;
 }
 
 .story-cta:hover {
-  background: #b44841;
+  background: var(--color-story-cta-hover);
 }
 
 .story-footer {
   position: absolute;
-  left: 5.5vw;
-  right: 5.5vw;
+  left: var(--page-gutter);
+  right: var(--page-gutter);
   bottom: 29px;
   display: flex;
   align-items: center;
@@ -289,33 +287,30 @@
   gap: 20px;
   z-index: 3;
   pointer-events: none;
-  font: 7px/1.6 var(--mono);
+  font: 12px/1.6 var(--font-mono);
   letter-spacing: 0.08em;
-  color: #68899f;
+  color: var(--color-story-footer);
 }
 
 .story-scroll-cue {
   display: flex;
   align-items: center;
   gap: 17px;
-  color: #9eb9cb;
+  color: var(--color-story-note);
+  white-space: nowrap;
 }
 
 .story-scroll-cue::before {
   content: "";
   width: 25px;
   height: 1px;
-  background: #9c3231;
+  background: var(--color-red);
 }
 
 .story-scroll-cue i {
   font-size: 17px;
   font-style: normal;
-  color: #b75b54;
-}
-
-.story-model-note {
-  text-align: right;
+  color: var(--color-story-red);
 }
 
 .story-annotations {
@@ -332,13 +327,15 @@
   align-items: flex-start;
   border: 0;
   background: transparent;
-  color: #d7e4eb;
+  color: var(--color-story-label);
   padding: 4px;
   pointer-events: auto;
   text-align: left;
   opacity: 0;
   visibility: hidden;
   max-width: 140px;
+
+  /* One-off shadow. */
   text-shadow: 0 1px 12px #000;
 }
 
@@ -348,25 +345,27 @@
   height: 4px;
   width: 4px;
   border-radius: 50%;
-  background: #90b0c6;
+  background: var(--color-story-label-dot);
+
+  /* One-off shadow. */
   box-shadow: 0 0 0 3px #08151e88;
 }
 
 .story-label > span {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
 .story-label small {
   display: block;
-  font: 6px/1.8 var(--mono);
+  font: 12px/1.8 var(--font-mono);
   letter-spacing: 0.07em;
-  color: #7499b3;
+  color: var(--color-story-label-note);
   margin-top: 2px;
 }
 
 .story-label:hover > span {
-  color: #d58a80;
+  color: var(--color-story-label-hover);
 }
 
 .story-over-model {
@@ -379,19 +378,19 @@
 
 .story-inspection {
   position: absolute;
-  right: 5.5vw;
+  right: var(--page-gutter);
   bottom: 63px;
   z-index: 5;
   width: 265px;
-  font-size: 10px;
-  color: #a8c2d3;
+  font-size: 12px;
+  color: var(--color-story-panel-text);
 }
 
 .story-inspection > summary {
   list-style: none;
   cursor: pointer;
   text-align: right;
-  font: 9px/1.8 var(--mono);
+  font: 12px/1.8 var(--font-mono);
   letter-spacing: 0.02em;
   padding: 7px 0;
 }
@@ -400,45 +399,41 @@
   display: none;
 }
 
-.story-inspection summary > span {
-  font-size: 15px;
-  color: #b75b54;
-  margin-left: 12px;
-}
-
 .story-inspection > div {
   position: absolute;
   bottom: 100%;
   left: 0;
   right: 0;
-  background: #08151ef5;
+  background: var(--color-night-veil);
   padding: 20px 17px;
   margin-bottom: 8px;
-  border-left: 1px solid #3c82a2;
+  border-left: 1px solid var(--color-blue);
+
+  /* One-off shadow. */
   box-shadow: 0 15px 40px #0002;
 }
 
 .story-inspection label {
   display: block;
-  font: 8px/1.7 var(--mono);
-  color: #779eb7;
+  font: 12px/1.7 var(--font-mono);
+  color: var(--color-story-panel-label);
 }
 
 .story-inspection select {
   width: 100%;
   display: block;
   margin: 10px 0;
-  background: #0b1d2a;
+  background: var(--color-story-field);
   border: 0;
-  border-bottom: 1px solid #577a9144;
-  color: #d0e0e9;
-  font: 11px var(--head);
+  border-bottom: 1px solid var(--color-story-field-rule);
+  color: var(--color-story-field-text);
+  font: 12px var(--font-sans);
   padding: 10px 8px;
   border-radius: 0;
 }
 
 .story-inspection option {
-  background: #0b1d2a;
+  background: var(--color-story-field);
 }
 
 .story-view-actions {
@@ -452,27 +447,27 @@
   background: none;
   border: 0;
   padding: 0;
-  color: #bdd2e0;
-  font-size: 9px;
+  color: var(--color-story-panel-action);
+  font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .story-inspection p {
-  font: 8px/1.9 var(--mono);
-  color: #6f94ad;
+  font: 12px/1.9 var(--font-mono);
+  color: var(--color-story-panel-note);
   margin: 14px 0 0;
 }
 
 .story-selection {
   position: absolute;
-  right: 5.5vw;
+  right: var(--page-gutter);
   bottom: 133px;
   z-index: 4;
   width: 265px;
-  border-left: 1px solid #3c82a2;
+  border-left: 1px solid var(--color-blue);
   padding: 0 0 0 15px;
-  color: #c6d9e6;
+  color: var(--color-story-selection);
 }
 
 .story-selection > button {
@@ -482,7 +477,7 @@
   border: 0;
   background: transparent;
   padding: 3px;
-  color: #7095ae;
+  color: var(--color-story-selection-close);
   font-size: 18px;
 }
 
@@ -494,9 +489,9 @@
 }
 
 .story-selection p {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
-  color: #8caabd;
+  color: var(--color-story-selection-note);
   margin-bottom: 0;
 }
 
@@ -506,7 +501,7 @@
 
 .rover-narrative[data-chapter="1"] .story-selection,
 .rover-narrative[data-chapter="3"] .story-selection {
-  left: 5.5vw;
+  left: var(--page-gutter);
   right: auto;
 }
 
@@ -519,7 +514,7 @@
   align-items: center;
   gap: 12px;
   pointer-events: none;
-  color: #8daec3;
+  color: var(--color-story-loading);
 }
 
 .rover-is-loading .story-loading {
@@ -527,15 +522,15 @@
 }
 
 .story-loading p {
-  font: 9px var(--mono);
+  font: 12px var(--font-mono);
 }
 
 .story-loading > span {
   display: block;
   width: 19px;
   height: 19px;
-  border: 1px solid #3c82a244;
-  border-top-color: #9c3231;
+  border: 1px solid var(--color-story-loader-track);
+  border-top-color: var(--color-red);
   border-radius: 50%;
   animation: story-loader 1.5s linear infinite;
 }
@@ -552,7 +547,7 @@
   right: 8%;
   top: 55%;
   max-width: 280px;
-  color: #9eb9cb;
+  color: var(--color-story-note);
   font-size: 12px;
   line-height: 1.9;
 }
@@ -561,21 +556,23 @@
   display: none;
 }
 
+/* The story as text (no JavaScript, reduced motion, no 3D) stands in for
+   the scene, so it keeps the scene's gutter, like .rover-world. The page's
+   centred-column gutter would eat its 1000px box on screens about 2280px
+   and wider, leaving the text no width. */
 .story-transcript > section {
-  padding: 60px 5.5vw;
-  color: #a7becd;
+  padding: 60px var(--scene-gutter);
+  color: var(--color-story-copy);
   max-width: 1000px;
 }
 
 .story-transcript h2 {
   font-size: 45px;
+
+  --title-max: 45px;
 }
 
 .story-transcript .story-copy {
-  max-width: 600px;
-}
-
-.story-transcript .story-disciplines {
   max-width: 600px;
 }
 
@@ -627,23 +624,17 @@
 }
 
 .story-after {
-  padding: 100px 5.5vw;
-  background: #08151e;
-  color: #e3ecef;
+  padding: 100px var(--page-gutter);
+  background: var(--color-night);
+  color: var(--color-text);
   position: relative;
 }
 
 .story-section-label {
-  font: 8px/1.8 var(--mono);
+  font: 12px/1.8 var(--font-mono);
   letter-spacing: 0.09em;
-  color: #7699af;
+  color: var(--color-story-section-label);
   margin-bottom: 50px;
-}
-
-.story-section-label::before {
-  content: "+";
-  color: #9c3231;
-  margin-right: 18px;
 }
 
 .story-after-grid {
@@ -655,13 +646,16 @@
 
 .story-after h2 {
   font-size: clamp(43px, 4.8vw, 74px);
+
+  --title-max: clamp(43px, 4.8vw, 74px);
+
   margin: 0;
 }
 
 .story-after p {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.95;
-  color: #96b1c2;
+  color: var(--color-story-after-text);
   max-width: 460px;
   margin: 0 0 22px;
 }
@@ -670,12 +664,12 @@
   font-size: 26px;
   line-height: 1.4;
   letter-spacing: -0.04em;
-  color: #d3e1ea;
+  color: var(--color-story-lead);
 }
 
 .story-after .story-metaphor {
-  font-size: 11px;
-  color: #64869f;
+  font-size: 15px;
+  color: var(--color-story-metaphor);
   line-height: 1.9;
 }
 
@@ -685,7 +679,7 @@
   gap: 7vw;
   margin-top: 65px;
   padding-top: 28px;
-  border-top: 1px solid #e3ecef15;
+  border-top: 1px solid var(--color-story-outcome-rule);
 }
 
 .story-outcome-notes h3 {
@@ -693,17 +687,18 @@
   font-weight: 400;
   letter-spacing: -0.03em;
   margin: 0 0 14px;
-  color: #c1d6e3;
+  color: var(--color-story-outcome-title);
 }
 
 .story-outcome-notes p {
-  font-size: 12px;
+  font-size: 15px;
   margin: 0;
   max-width: 290px;
 }
 
 .story-program-information {
-  background: linear-gradient(#08151e, #0b1c27);
+  /* One-off gradient stop. */
+  background: linear-gradient(var(--color-night), #0b1c27);
 }
 
 .story-program-information .story-facts {
@@ -717,11 +712,11 @@
 }
 
 .story-program-information .story-facts dt {
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .rover-program-page :focus-visible {
-  outline: 2px solid #9c3231;
+  outline: 2px solid var(--color-red);
   outline-offset: 5px;
 }
 
@@ -733,6 +728,8 @@
 
   .story-caption-0 h1 {
     font-size: 8.7vw;
+
+    --title-max: 8.7vw;
   }
 
   .story-caption-1,
@@ -744,30 +741,29 @@
 
   .story-caption h2 {
     font-size: 5.8vw;
+
+    --title-max: 5.8vw;
   }
 
   .story-caption-1 h2,
   .story-caption-3 h2 {
     font-size: 4.7vw;
+
+    --title-max: 4.7vw;
   }
 
   .story-copy {
-    font-size: 12px;
+    font-size: 15px;
     line-height: 1.9;
   }
 
   .story-eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     margin-bottom: 22px;
   }
 
   .story-aside {
-    font-size: 8px;
-  }
-
-  .story-disciplines {
-    gap: 7px 12px;
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .story-facts {
@@ -775,19 +771,15 @@
   }
 
   .story-facts dd {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .story-facts dt {
-    font-size: 6px;
+    font-size: 12px;
   }
 }
 
 @media (max-width: 760px) {
-  .rover-narrative {
-    --story-header: 72px;
-  }
-
   .story-caption,
   .story-caption-0,
   .story-caption-1,
@@ -801,13 +793,16 @@
   }
 
   .story-eyebrow {
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 0.08em;
     margin-bottom: 15px;
   }
 
   .story-caption h1 {
     font-size: clamp(38px, 10.5vw, 64px);
+
+    --title-max: clamp(38px, 10.5vw, 64px);
+
     line-height: 0.93;
     letter-spacing: -0.065em;
     margin-bottom: 16px;
@@ -823,7 +818,7 @@
   }
 
   .story-copy {
-    font-size: 11px;
+    font-size: 15px;
     line-height: 1.8;
     max-width: 360px;
     margin: 10px 0;
@@ -833,6 +828,9 @@
   .story-caption-1 h2,
   .story-caption-3 h2 {
     font-size: clamp(33px, 8.5vw, 48px);
+
+    --title-max: clamp(33px, 8.5vw, 48px);
+
     line-height: 0.99;
     letter-spacing: -0.06em;
     margin-bottom: 14px;
@@ -844,22 +842,10 @@
   }
 
   .story-aside {
-    font-size: 8px;
+    font-size: 13px;
     line-height: 1.7;
     margin-top: 14px;
     max-width: 340px;
-  }
-
-  .story-disciplines {
-    grid-template-columns: 1fr 1fr;
-    font-size: 10px;
-    gap: 4px 15px;
-    line-height: 1.6;
-    margin: 12px 0;
-  }
-
-  .story-disciplines li::before {
-    margin-right: 6px;
   }
 
   .story-caption-3 .story-aside {
@@ -873,19 +859,19 @@
   }
 
   .story-caption-4 .story-facts dt {
-    font-size: 5px;
+    font-size: 12px;
     letter-spacing: 0.02em;
     margin-bottom: 5px;
   }
 
   .story-caption-4 .story-facts dd {
-    font-size: 9px;
+    font-size: 14px;
     line-height: 1.55;
   }
 
   .story-cta {
     padding: 10px 15px;
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 0;
     gap: 25px;
   }
@@ -898,7 +884,7 @@
     left: 22px;
     right: 22px;
     bottom: 17px;
-    font-size: 5px;
+    font-size: 12px;
     letter-spacing: 0.03em;
     gap: 14px;
   }
@@ -911,11 +897,6 @@
     width: 17px;
   }
 
-  .story-model-note {
-    max-width: 180px;
-    line-height: 1.7;
-  }
-
   .story-inspection {
     right: 22px;
     bottom: 42px;
@@ -923,7 +904,7 @@
   }
 
   .story-inspection > summary {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .story-inspection > div {
@@ -934,7 +915,7 @@
     right: 22px;
     bottom: 91px;
     width: 220px;
-    background: #08151ecc;
+    background: var(--color-story-selection-ground);
     padding-left: 13px;
   }
 
@@ -943,16 +924,16 @@
   }
 
   .story-selection p {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.7;
   }
 
   .story-label > span {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .story-label small {
-    font-size: 5px;
+    font-size: 12px;
   }
 
   .story-label {
@@ -968,14 +949,14 @@
   }
 
   .story-loading p {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .story-fallback {
     left: 22px;
     right: 22px;
     top: 60%;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .story-after {
@@ -983,7 +964,7 @@
   }
 
   .story-section-label {
-    font-size: 7px;
+    font-size: 12px;
     margin-bottom: 32px;
   }
 
@@ -994,6 +975,8 @@
 
   .story-after h2 {
     font-size: 43px;
+
+    --title-max: 43px;
   }
 
   .story-after .story-lead {
@@ -1001,7 +984,7 @@
   }
 
   .story-after p {
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.9;
   }
 
@@ -1019,7 +1002,7 @@
 
   .story-outcome-notes p {
     max-width: 340px;
-    font-size: 11px;
+    font-size: 15px;
   }
 
   .story-program-information .story-facts {
@@ -1032,7 +1015,7 @@
   }
 
   .story-program-information .story-facts dt {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .story-transcript > section {
@@ -1041,10 +1024,12 @@
 
   .story-transcript h2 {
     font-size: 36px;
+
+    --title-max: 36px;
   }
 
   .story-transcript .story-copy {
-    font-size: 12px;
+    font-size: 15px;
     max-width: none;
   }
 }
@@ -1052,15 +1037,17 @@
 @media (max-height: 700px) and (min-width: 761px) {
   .story-caption h1 {
     font-size: clamp(62px, 7.2vw, 96px);
+
+    --title-max: clamp(62px, 7.2vw, 96px);
   }
 
   .story-eyebrow {
     margin-bottom: 17px;
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .story-copy {
-    font-size: 11px;
+    font-size: 15px;
     line-height: 1.8;
   }
 
@@ -1070,16 +1057,20 @@
 
   .story-caption h2 {
     font-size: clamp(40px, 4.8vw, 67px);
+
+    --title-max: clamp(40px, 4.8vw, 67px);
   }
 
   .story-caption-1 h2,
   .story-caption-3 h2 {
     font-size: 4vw;
+
+    --title-max: 4vw;
   }
 
   .story-aside {
     margin-top: 14px;
-    font-size: 7px;
+    font-size: 13px;
   }
 
   .story-facts {
@@ -1088,13 +1079,7 @@
   }
 
   .story-facts dd {
-    font-size: 10px;
-  }
-
-  .story-disciplines {
-    font-size: 9px;
-    gap: 5px 14px;
-    margin: 15px 0;
+    font-size: 14px;
   }
 }
 
@@ -1107,12 +1092,15 @@
   }
 
   .story-eyebrow {
-    font-size: 5px;
+    font-size: 12px;
     margin-bottom: 10px;
   }
 
   .story-caption h1 {
     font-size: clamp(33px, 10vw, 45px);
+
+    --title-max: clamp(33px, 10vw, 45px);
+
     margin-bottom: 11px;
   }
 
@@ -1122,7 +1110,7 @@
   }
 
   .story-copy {
-    font-size: 10px;
+    font-size: 15px;
     line-height: 1.65;
     margin: 8px 0;
   }
@@ -1131,14 +1119,10 @@
   .story-caption-1 h2,
   .story-caption-3 h2 {
     font-size: clamp(28px, 8vw, 38px);
-    margin-bottom: 10px;
-  }
 
-  .story-disciplines {
-    font-size: 9px;
-    line-height: 1.5;
-    gap: 3px 10px;
-    margin: 9px 0;
+    --title-max: clamp(28px, 8vw, 38px);
+
+    margin-bottom: 10px;
   }
 
   .story-caption-3 .story-copy {
@@ -1151,16 +1135,16 @@
   }
 
   .story-caption-4 .story-facts dd {
-    font-size: 8px;
+    font-size: 14px;
   }
 
   .story-cta {
     padding: 8px 12px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .story-aside {
-    font-size: 7px;
+    font-size: 13px;
     margin-top: 10px;
   }
 }
@@ -1172,12 +1156,16 @@
 
   .story-caption h1 {
     font-size: 52px;
+
+    --title-max: 52px;
   }
 
   .story-caption h2,
   .story-caption-1 h2,
   .story-caption-3 h2 {
     font-size: 36px;
+
+    --title-max: 36px;
   }
 
   .story-tagline {
@@ -1186,25 +1174,18 @@
   }
 
   .story-eyebrow {
-    font-size: 5px;
+    font-size: 12px;
     margin-bottom: 10px;
   }
 
   .story-copy {
-    font-size: 10px;
+    font-size: 15px;
     line-height: 1.6;
     margin: 8px 0;
   }
 
   .story-aside {
     display: none;
-  }
-
-  .story-disciplines {
-    font-size: 8px;
-    line-height: 1.4;
-    gap: 3px 8px;
-    margin: 10px 0;
   }
 
   .story-caption-4 .story-facts {
@@ -1214,15 +1195,15 @@
   }
 
   .story-caption-4 .story-facts dd {
-    font-size: 8px;
+    font-size: 14px;
   }
 
   .story-caption-4 .story-facts dt {
-    font-size: 5px;
+    font-size: 12px;
   }
 
   .story-cta {
-    font-size: 9px;
+    font-size: 12px;
     padding: 9px 12px;
   }
 
@@ -1266,78 +1247,37 @@
 /* Six-chapter custom-rover typography and final program facts. */
 .rover-program-page .story-caption-4 h2 {
   font-size: clamp(38px, 4.25vw, 66px);
-}
 
-.rover-program-page .story-caption-5 h2 {
-  font-size: clamp(40px, 4.5vw, 70px);
+  --title-max: clamp(38px, 4.25vw, 66px);
 }
 
 @media (max-width: 760px) {
-  .rover-program-page .story-caption-4 h2,
-  .rover-program-page .story-caption-5 h2 {
+  .rover-program-page .story-caption-4 h2 {
     font-size: clamp(29px, 8.4vw, 46px);
+
+    --title-max: clamp(29px, 8.4vw, 46px);
   }
 
   .rover-program-page .story-caption-4 h2 br {
     display: block;
   }
-
-  .story-caption-5 .story-facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px;
-    margin: 14px 0;
-  }
-
-  .story-caption-5 .story-facts dt {
-    font-size: 5px;
-    letter-spacing: 0;
-    margin-bottom: 5px;
-  }
-
-  .story-caption-5 .story-facts dd {
-    font-size: 9px;
-    line-height: 1.55;
-  }
-
-  .story-caption-5 .story-copy {
-    max-width: 360px;
-  }
 }
 
 @media (max-height: 650px) and (max-width: 760px) {
-  .rover-program-page .story-caption-4 h2,
-  .rover-program-page .story-caption-5 h2 {
+  .rover-program-page .story-caption-4 h2 {
     font-size: 29px;
+
+    --title-max: 29px;
+
     margin-bottom: 10px;
-  }
-
-  .story-caption-5 .story-facts {
-    margin: 10px 0;
-  }
-
-  .story-caption-5 .story-facts dd {
-    font-size: 8px;
   }
 }
 
 @media (max-height: 480px) and (min-width: 761px) {
-  .rover-program-page .story-caption-5 h2,
   .rover-program-page .story-caption-4 h2 {
     font-size: 34px;
-  }
 
-  .story-caption-5 .story-facts {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin: 12px 0;
-  }
-
-  .story-caption-5 .story-facts dd {
-    font-size: 8px;
-  }
-
-  .story-caption-5 .story-facts dt {
-    font-size: 5px;
+    --title-max: 34px;
   }
 }
 
@@ -1352,6 +1292,9 @@
 
 .rover-program-page .story-caption-0 h1 {
   font-size: clamp(70px, 7.3vw, 116px);
+
+  --title-max: clamp(70px, 7.3vw, 116px);
+
   line-height: 0.91;
   letter-spacing: -0.065em;
   display: block;
@@ -1360,11 +1303,16 @@
 .rover-program-page .story-caption-1 h2,
 .rover-program-page .story-caption-2 h2 {
   font-size: clamp(48px, 5.5vw, 84px);
+
+  --title-max: clamp(48px, 5.5vw, 84px);
 }
 
 .rover-program-page .story-caption-3 h2,
 .rover-program-page .story-caption-4 h2 {
   font-size: clamp(36px, 3.7vw, 60px);
+
+  --title-max: clamp(36px, 3.7vw, 60px);
+
   display: block;
 }
 
@@ -1392,17 +1340,19 @@
   height: 1px;
   left: -18px;
   top: 10px;
-  background: #83a9bc66;
+  background: var(--color-rule-strong);
 }
 
 .rover-program-page .story-label > span {
-  font: 8px/1.6 var(--mono);
+  font: 12px/1.6 var(--font-mono);
 }
 
 .rover-program-page .rover-world {
+  /* One-off glows, tuned to the scene. */
   background:
     radial-gradient(ellipse at 70% 40%, #243b4988, transparent 64%),
-    radial-gradient(ellipse at 65% 88%, #9c32310b, transparent 50%), #08151e;
+    radial-gradient(ellipse at 65% 88%, #9c32310b, transparent 50%),
+    var(--color-night);
 }
 
 .rover-program-page .story-shade {
@@ -1416,7 +1366,9 @@
 .rover-program-page .story-after {
   padding-top: 76px;
   padding-bottom: 76px;
-  background-color: #08151e;
+  background-color: var(--color-night);
+
+  /* One-off blueprint grid. */
   background-image:
     linear-gradient(#3c82a207 1px, transparent 1px),
     linear-gradient(90deg, #3c82a207 1px, transparent 1px);
@@ -1429,7 +1381,7 @@
 
 .rover-program-page .story-section-label {
   padding-top: 22px;
-  border-top: 1px solid #83a9bc22;
+  border-top: 1px solid var(--color-rule-faint);
   margin-bottom: 36px;
 }
 
@@ -1440,6 +1392,8 @@
 
 .rover-program-page .story-after h2 {
   font-size: clamp(40px, 4.3vw, 68px);
+
+  --title-max: clamp(40px, 4.3vw, 68px);
 }
 
 .rover-program-page .story-outcome-notes {
@@ -1447,21 +1401,14 @@
   margin-top: 46px;
 }
 
-.rover-program-page .story-outcome-notes h3::before {
-  content: "+";
-  color: #9c3231;
-  margin-right: 12px;
-  font-family: var(--mono);
-}
-
 .rover-program-page .story-program-information {
-  background-color: #0a1923;
+  background-color: var(--color-panel);
 }
 
 .rover-program-page .story-program-information .story-facts {
   max-width: none;
   padding: 0 0 25px;
-  border-bottom: 1px solid #83a9bc22;
+  border-bottom: 1px solid var(--color-rule-faint);
 }
 
 @media (max-width: 760px) {
@@ -1476,6 +1423,9 @@
 
   .rover-program-page .story-caption-0 h1 {
     font-size: clamp(40px, 12vw, 62px);
+
+    --title-max: clamp(40px, 12vw, 62px);
+
     margin-bottom: 12px;
     line-height: 0.95;
   }
@@ -1483,11 +1433,16 @@
   .rover-program-page .story-caption-1 h2,
   .rover-program-page .story-caption-2 h2 {
     font-size: clamp(33px, 9vw, 46px);
+
+    --title-max: clamp(33px, 9vw, 46px);
   }
 
   .rover-program-page .story-caption-3 h2,
   .rover-program-page .story-caption-4 h2 {
     font-size: clamp(28px, 7.6vw, 38px);
+
+    --title-max: clamp(28px, 7.6vw, 38px);
+
     line-height: 1;
   }
 
@@ -1497,22 +1452,22 @@
   }
 
   .rover-program-page .story-copy {
-    font-size: 11px;
+    font-size: 15px;
     line-height: 1.75;
   }
 
   .rover-program-page .story-aside {
-    font-size: 7px;
+    font-size: 13px;
     max-width: 330px;
     margin-top: 10px;
   }
 
   .rover-program-page .story-label > span {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .rover-program-page .story-caption-4 .story-facts dd {
-    font-size: 9px;
+    font-size: 14px;
   }
 
   .rover-program-page .story-after {
@@ -1530,10 +1485,12 @@
 
   .rover-program-page .story-after h2 {
     font-size: 41px;
+
+    --title-max: 41px;
   }
 
   .rover-program-page .story-section-label {
-    font-size: 6px;
+    font-size: 12px;
     margin-bottom: 26px;
   }
 
@@ -1550,22 +1507,30 @@
 
   .rover-program-page .story-caption-0 h1 {
     font-size: 37px;
+
+    --title-max: 37px;
+
     margin-bottom: 9px;
   }
 
   .rover-program-page .story-caption-1 h2,
   .rover-program-page .story-caption-2 h2 {
     font-size: 30px;
+
+    --title-max: 30px;
   }
 
   .rover-program-page .story-caption-3 h2,
   .rover-program-page .story-caption-4 h2 {
     font-size: 27px;
+
+    --title-max: 27px;
+
     margin-bottom: 9px;
   }
 
   .rover-program-page .story-copy {
-    font-size: 10px;
+    font-size: 15px;
     line-height: 1.6;
   }
 
@@ -1576,40 +1541,72 @@
 
 @media (max-height: 480px) and (min-width: 761px) {
   .rover-program-page .story-caption {
-    width: 29vw;
-    top: 46%;
+    width: 36vw;
+    top: 50%;
+  }
+
+  /* A short landscape screen has room for the story, not for its chapter
+     labels, which repeat the headings below them. */
+  .rover-program-page .story-caption-4 .story-eyebrow {
+    display: none;
+  }
+
+  .rover-program-page .story-caption-4 h2 {
+    margin-bottom: 10px;
+  }
+
+  .rover-program-page .story-caption-4 .story-copy {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .rover-program-page .story-caption-4 .story-cta {
+    margin-top: 2px;
   }
 
   .rover-program-page .story-caption-0 h1 {
     font-size: 49px;
+
+    --title-max: 49px;
   }
 
   .rover-program-page .story-caption-1 h2,
   .rover-program-page .story-caption-2 h2 {
     font-size: 38px;
+
+    --title-max: 38px;
   }
 
   .rover-program-page .story-caption-3 h2,
   .rover-program-page .story-caption-4 h2 {
     font-size: 29px;
+
+    --title-max: 29px;
   }
 
   .rover-program-page .story-copy {
-    font-size: 10px;
+    font-size: 15px;
     line-height: 1.5;
   }
 
+  /* The facts as two pairs: four columns don't fit in a short landscape
+     screen's text column at a readable size. */
   .rover-program-page .story-caption-4 .story-facts {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin: 10px 0;
-  }
-
-  .rover-program-page .story-caption-4 .story-facts dd {
-    font-size: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 20px;
+    margin: 8px 0;
   }
 
   .rover-program-page .story-caption-4 .story-facts dt {
-    font-size: 5px;
+    margin-bottom: 0;
+  }
+
+  .rover-program-page .story-caption-4 .story-facts dd {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .rover-program-page .story-caption-4 .story-facts dt {
+    font-size: 12px;
   }
 }

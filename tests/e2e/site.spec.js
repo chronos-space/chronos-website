@@ -1,4 +1,8 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
+import { equipment } from "../../src/data/equipment.js";
+import { FOUNDED, KIND, PROFILES, PURPOSE } from "../../src/data/identity.js";
+import { programs } from "../../src/data/programs.js";
+import { people, personalSites } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
 import {
   expect,
@@ -38,7 +42,11 @@ test("the navigation marks the current page", async ({ page }) => {
   await expect(page.locator('.nav a[aria-current="page"]')).toHaveText(
     "Programs",
   );
-  await expect(page.locator("#site-contact-nav")).toHaveCount(1);
+  // One call to action in the header, "Let's talk", to the contact page.
+  await expect(page.locator(".nav-header-cta")).toHaveAttribute(
+    "href",
+    hrefFor("contact"),
+  );
 });
 
 // Only the scrolling and links: the exhibits have their own test below.
@@ -89,20 +97,14 @@ test("each program's exhibit film loads", async ({ page }) => {
   }
 });
 
-test("equipment filters and the access preview", async ({ page }) => {
+test("the space lists its areas of work", async ({ page }) => {
   await go(page, "space");
-  await page.locator('[data-filter="Electronics"]').click();
-  await expect(page.locator(".lab-equipment:visible")).toHaveCount(2);
-  await expect(page.locator('[data-filter="Electronics"]')).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.selectOption("#access-kind", "Equipment access");
-  await page.fill("#access-date", "2027-01-15");
-  await page.locator("#access-preview").click();
-  await expect(page.locator("#access-result")).toContainText(
-    "No reservation has been made",
-  );
+  const areas = page.locator(".lab-equipment-list li");
+  await expect(areas).toHaveCount(equipment.length);
+  for (const [i, [category, name]] of equipment.entries()) {
+    await expect(areas.nth(i).locator("h3")).toHaveText(name);
+    await expect(areas.nth(i)).toContainText(category.toUpperCase());
+  }
 });
 
 test("service details open", async ({ page }) => {
@@ -113,31 +115,99 @@ test("service details open", async ({ page }) => {
   ).toHaveAttribute("open", "");
 });
 
-test("the team and the story chapter links", async ({ page }) => {
+test("the team", async ({ page }) => {
   await go(page, "about");
-  await expect(page.locator(".lab-people article")).toHaveCount(9);
-  await expect(page.locator(".lab-people a")).toHaveCount(0);
-  await page.locator('[data-jump="people"]').click();
-  await page.waitForFunction(
-    () => document.querySelector("#people").getBoundingClientRect().y < 150,
+  await expect(page.locator(".lab-people .lab-person")).toHaveCount(
+    people.length,
   );
+  // Only names with a personal site are links, to that site.
+  const linked = Object.entries(personalSites);
+  await expect(page.locator(".lab-people a")).toHaveCount(linked.length);
+  for (const [name, site] of linked)
+    await expect(
+      page.locator(".lab-person h3 a", { hasText: name }),
+    ).toHaveAttribute("href", site.url);
 });
 
-test("the contact form copies the inquiry and sends nothing", async ({
+test("Our story gives Chronos at a glance", async ({ page }) => {
+  await go(page, "about");
+  const glance = page.locator("#at-a-glance");
+  const fact = (label) =>
+    glance.locator(".lab-facts > div", {
+      has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }),
+    });
+  await expect(fact("WHAT IT IS").locator("dd")).toHaveText(KIND);
+  await expect(fact("FOUNDED").locator("dd")).toHaveText(FOUNDED);
+  await expect(fact("BASED IN").locator("dd")).toHaveText("Beirut, Lebanon");
+  await expect(fact("TEAM").locator("dd")).toHaveText(
+    "Nine engineers and software developers",
+  );
+  await expect(fact("TEAM").locator("a")).toHaveAttribute("href", "#people");
+  await expect(fact("PURPOSE").locator("dd")).toHaveText(`${PURPOSE}.`);
+  // Each program, linked to its page.
+  const links = fact("PROGRAMS").locator("a");
+  await expect(links).toHaveText(programs.map((p) => p.title));
+  for (const p of programs)
+    await expect(links.filter({ hasText: p.title })).toHaveAttribute(
+      "href",
+      hrefFor(`program-${p.n}`),
+    );
+  await expect(
+    fact("CONTACT").locator('a[href="mailto:team@chronosleb.com"]'),
+  ).toBeVisible();
+});
+
+test("the contact form opens an email or a WhatsApp message, ready to send", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // WhatsApp opens in a new window: record it instead.
+  await page.addInitScript(() => {
+    window.open = (url) => (document.documentElement.dataset.opened = url);
+  });
   await go(page, "contact");
+  // The details beside the form, as links.
+  await expect(
+    page.locator('.lab-contact a[href="mailto:team@chronosleb.com"]'),
+  ).toHaveText("team@chronosleb.com");
+  await expect(
+    page.locator('.lab-contact a[href="https://wa.me/96171170226"]'),
+  ).toHaveText("+961 71 170 226");
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
-  await page.getByRole("button", { name: "Copy inquiry" }).click();
-  await expect(page.locator("#toast")).toContainText("No message was sent");
-  await expect(page.locator("#toast")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "Test inquiry",
+  await page.getByRole("button", { name: "Send by email" }).click();
+  const mail = await page.locator("#contact-form").getAttribute("data-sent");
+  expect(mail).toMatch(/^mailto:team@chronosleb\.com\?subject=/);
+  expect(decodeURIComponent(mail)).toContain("Test inquiry, not sent.");
+  expect(decodeURIComponent(mail)).toContain("Browser QA (qa@example.com)");
+  await page.getByRole("button", { name: "Send on WhatsApp" }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-opened",
+    /^https:\/\/wa\.me\/96171170226\?text=.*Test%20inquiry/,
   );
+});
+
+test("every page's footer gives the email, WhatsApp and the profiles", async ({
+  page,
+}) => {
+  for (const name of ["home", "about", "contact"]) {
+    await go(page, name);
+    await expect(
+      page.locator('.footer-contact a[href="mailto:team@chronosleb.com"]'),
+      name,
+    ).toBeVisible();
+    await expect(
+      page.locator('.footer-contact a[href="https://wa.me/96171170226"]'),
+      name,
+    ).toBeVisible();
+    // The same URLs as structured data's sameAs, marked as Chronos's own.
+    for (const [label, href] of PROFILES) {
+      const link = page.locator(`.footer-contact a[href="${href}"]`);
+      await expect(link, `${name}: ${label}`).toBeVisible();
+      await expect(link).toHaveText(label);
+      await expect(link).toHaveAttribute("rel", "me");
+    }
+  }
 });
 
 test("without JavaScript: the contact form can't send, the rover story reads", async ({
@@ -150,7 +220,10 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
   await expect(
-    page.getByRole("button", { name: "Copy inquiry" }),
+    page.getByRole("button", { name: "Send by email" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Send on WhatsApp" }),
   ).toBeDisabled();
   await page.press("#name", "Enter");
   expect(page.url()).not.toContain("qa%40example.com");
@@ -222,7 +295,7 @@ test("when the journey's film can't load, its story is shown as text", async ({
   );
 });
 
-test("without IntersectionObserver, the journey, the program exhibits and the rover still work @webgl", async ({
+test("without IntersectionObserver, the journey, the exhibit films and the rover still work @webgl", async ({
   page,
 }) => {
   await page.addInitScript(() => delete window.IntersectionObserver);
@@ -246,30 +319,33 @@ test("without IntersectionObserver, the journey, the program exhibits and the ro
       "true",
     );
   }
+  await go(page, "space");
+  await expect(page.locator('[data-film="circuit"]')).toHaveAttribute(
+    "data-circuit-ready",
+    "true",
+  );
   await go(page, "program-01");
   await roverReady(page);
 });
 
-test("the drive exhibit explodes and assembles @webgl", async ({ page }) => {
-  await go(page, "projects");
-  const button = page.locator(".explode-btn");
-  await button.click();
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await expect(button).toContainText("Assemble components");
-  await button.click();
-  await expect(button).toContainText("Explode assembly");
-});
-
-test("the language button says Arabic is planned", async ({ page }) => {
-  await go(page, "home");
-  // Its name keeps the visible "عربي" (WCAG 2.5.3) and says what it does.
-  await expect(page.locator("#lang-switch")).toHaveAccessibleName(
-    "عربي, Arabic version (planned)",
-  );
-  await page.locator("#lang-switch").click();
-  await expect(page.locator("#toast")).toContainText(
-    "Arabic translation is planned",
-  );
+test("the glove and the circuit board films load and play as they scroll", async ({
+  page,
+}) => {
+  for (const [name, kind] of [
+    ["projects", "glove"],
+    ["sign-language", "glove"],
+    ["space", "circuit"],
+  ]) {
+    await go(page, name);
+    const film = page.locator(`[data-film="${kind}"]`);
+    await expect(film, name).toHaveAttribute("role", "img");
+    await expect(film, name).toHaveAttribute("aria-label", /\w/);
+    // The still is in the page before any script runs.
+    await expect(film.locator(".lab-film-still"), name).toHaveCount(1);
+    await film.scrollIntoViewIfNeeded();
+    await expect(film, name).toHaveAttribute(`data-${kind}-ready`, "true");
+    await expect(film.locator("canvas"), name).toHaveCount(1);
+  }
 });
 
 test("the mobile menu opens, closes with Escape, and closes on navigation", async ({
@@ -288,17 +364,19 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
-test("with reduced motion every block is visible at once", async ({
+test("content is in place as the page loads, without fading in", async ({
   browser,
 }) => {
   const context = await newContext(browser, {
     viewport: { width: 390, height: 844 },
-    reducedMotion: "reduce",
   });
   const page = await context.newPage();
   await go(page, "about");
-  await expect(page.locator(".lab-reveal-ready")).toHaveCount(0);
-  await expect(page.locator(".lab-portrait")).toHaveCount(9);
+  const persons = page.locator(".lab-person");
+  await expect(persons).toHaveCount(people.length);
+  // The last person, far below the fold, before any scrolling.
+  await expect(persons.last()).toHaveCSS("opacity", "1");
+  await expect(persons.last()).toHaveCSS("transform", "none");
   await context.close();
 });
 
@@ -348,16 +426,16 @@ for (const [width, height] of [
     // Once the rover story has set up (without WebGL, as its transcript).
     await page.locator(".rover-narrative:not(.rover-is-loading)").waitFor();
     expect(await chrome()).toEqual(expected);
-    await expect(page.locator("#site-contact-nav")).toHaveCount(1);
+    await expect(page.locator(".nav-header-cta")).toHaveCount(1);
     await expect(page.locator("body.lab-site")).toHaveCount(0);
     if (width === 390) {
       await page.locator("#menu-toggle").click();
-      await expect(page.locator("#site-contact-nav")).toBeVisible();
+      await expect(page.locator(".nav-sheet-cta")).toBeVisible();
       await expect(page.locator("#nav")).toHaveCSS(
         "background-color",
         "rgb(8, 21, 30)",
       );
-      await page.locator("#site-contact-nav").click();
+      await page.locator(".nav-sheet-cta").click();
       await expectAt(page, "contact");
       await expect(page.locator("#menu-toggle")).toHaveAttribute(
         "aria-expanded",

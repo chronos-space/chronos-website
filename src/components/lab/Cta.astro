@@ -4,6 +4,7 @@
 import Label from "./Label.astro";
 import LabLink from "./LabLink.astro";
 import { url } from "../../data/routes.js";
+import Title from "./Title.astro";
 
 const { copy = "A program. A project. A productive collaboration." } =
   Astro.props;
@@ -12,17 +13,18 @@ const { copy = "A program. A project. A productive collaboration." } =
 <section class="lab-cta">
   <Label>THE NEXT STEP</Label>
   <a href={url("contact")}>
-    <h2 data-reveal>
+    <Title as="h2">
       <slot>
         WHAT WILL
         <br />
         YOU <em>BUILD?</em>
       </slot>
-    </h2>
-    <span aria-hidden="true">↗</span>
+    </Title>
   </a>
   <div>
     <p>{copy}</p>
-    <LabLink to="contact">Start a conversation</LabLink>
+    <LabLink to="contact" primary>
+      Start a conversation
+    </LabLink>
   </div>
 </section>

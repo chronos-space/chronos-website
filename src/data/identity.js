@@ -1,0 +1,91 @@
+// Who Chronos is, in the words used word for word everywhere: the site's
+// titles, descriptions, structured data and llms.txt, and every profile
+// (LinkedIn, X, GitHub, Google). Search engines and AI assistants recognise
+// an organisation by the same name and description appearing in many places,
+// so these are written once, here. Lebanon comes first, Beirut only as the
+// location (the owners' preference).
+//
+// To change them: edit this file, then run `npm run facts`, which copies them
+// into docs/ENTITY-FACTS.md for the profiles (a test fails until it's run).
+// The profiles outside the site are updated by hand; ENTITY-FACTS.md lists
+// them.
+
+/** The name, as written. Only the logo sets it in capitals. */
+export const NAME = "Chronos";
+
+/** Only for structured data, so a search for it still finds the site. */
+export const ALTERNATE_NAME = "Chronos Lab";
+
+/** What Chronos is, and what for (the tagline's two halves). */
+export const KIND = "Lebanese engineering lab and startup incubator";
+export const PURPOSE = "Accumulating time and effort into a productive society";
+
+/** LinkedIn tagline, X bio's first line (at most 120 characters). */
+export const TAGLINE = `${KIND}. ${PURPOSE}.`;
+
+/** Bios, directory summaries, the home page's description (at most 160). */
+export const ONE_LINE =
+  "Chronos is a Lebanese engineering lab that incubates projects, startups and initiatives, accumulating time and effort into a productive society.";
+
+/**
+ * Google Business Profile, LinkedIn "About", Crunchbase, Kompass, llms.txt
+ * (paragraphs; at most 750 characters in all, blank lines included).
+ */
+export const DESCRIPTION = [
+  "Chronos is a Lebanese engineering lab and startup incubator in Beirut, with a social purpose: accumulating time and effort into a productive society. Lebanon does not lack talent; it lacks institutions that let expertise compound instead of leaving.",
+  "Chronos incubates Lebanese projects, startups and initiatives that solve real problems, starting with Lebanon's, and develops products made in Lebanon for local and export markets. It helps students build their projects, from the Pre-University Program for grades 11–12 to university projects, trains graduates in applied skills, and offers engineering, software and 3D printing services.",
+  "The lab is a working environment for electronics, design, fabrication and assembly.",
+];
+
+/** What Chronos does, in one sentence (Our story's "Chronos at a glance"). */
+export const WORK =
+  "Incubates Lebanese projects, startups and initiatives, helps students build their projects, trains graduates in applied skills, and offers engineering, software and 3D printing services.";
+
+/**
+ * When Chronos was founded (the owners, 2026-12-07). Our story shows it, so
+ * structured data states it too (foundingDate, with the city as the
+ * founding place).
+ */
+export const FOUNDED = "December 2026";
+export const FOUNDING_DATE = "2026-12";
+
+/**
+ * Public contact details (the owners, 2026-12-07). They show on the Contact
+ * page and in the footer, so structured data may state them too. The street
+ * address and opening hours stay private until the public launch.
+ */
+export const EMAIL = "team@chronosleb.com";
+export const PHONE = "+961 71 170 226";
+export const WHATSAPP = "https://wa.me/96171170226";
+export const CITY = "Beirut";
+export const COUNTRY = "Lebanon";
+
+/**
+ * Chronos's own profiles, one URL each, written exactly like this everywhere:
+ * the footer links them and structured data lists them (`sameAs`), which is
+ * how search engines tie the site and the profiles to one organisation.
+ */
+export const PROFILES = [
+  ["LinkedIn", "https://www.linkedin.com/company/chronosleb/"],
+  ["X", "https://x.com/chronosleb"],
+  ["GitHub", "https://github.com/chronos-space"],
+];
+export const X_HANDLE = "@chronosleb";
+
+/**
+ * The fields Chronos works in, as the pages name them (programs, services,
+ * the space). Structured data lists them (`knowsAbout`).
+ */
+export const FIELDS = [
+  "Engineering",
+  "Startup incubation",
+  "Product development",
+  "Prototyping",
+  "Robotics",
+  "Electronics",
+  "Mechanical design",
+  "Electrical engineering",
+  "Software development",
+  "3D printing",
+  "Engineering education",
+];

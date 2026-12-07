@@ -46,17 +46,18 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                       | Command                                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| Node                       | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
-| Install                    | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
-| Add or change a dependency | `npm install <package>` (saves the exact version)                                             |
-| Run locally                | `npm run dev` (http://localhost:4321/)                                                        |
-| The built site             | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
-| Format and lint            | `npm run format`, `npm run lint`                                                              |
-| Test                       | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
-| Quick loop                 | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
-| **What CI runs**           | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
+| What                            | Command                                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| Node                            | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
+| Install                         | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
+| Add or change a dependency      | `npm install <package>` (saves the exact version)                                             |
+| Change how Chronos is described | edit `src/data/identity.js`, then `npm run facts`                                             |
+| Run locally                     | `npm run dev` (http://localhost:4321/)                                                        |
+| The built site                  | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
+| Format and lint                 | `npm run format`, `npm run lint`                                                              |
+| Test                            | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
+| Quick loop                      | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
+| **What CI runs**                | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
 
 ### First-time setup (agents: do this before any work)
 
@@ -140,6 +141,11 @@ docs/              architecture, the refactor plan, official content, decisions 
   rule. Only an issue that needs a visible change goes in its `KNOWN` list,
   with the elements and the reason, for the owners to decide. The "Skip to
   content" link stays the first focusable element on every page.
+- **Releases.** Pull requests go into `development`, each with one `type:`
+  label. Only a release (a pull request from `development` into `main`,
+  labelled `release`) changes `main`. After its deploy, tag it and publish
+  the notes (README, Releases). Never push a tag or release without the
+  owners asking.
 - **Tag 3D tests `@webgl`.** A browser test that checks the 3D (WebGL) ends
   its title with `@webgl` and runs one at a time; every other test runs in
   parallel with WebGL off (`tests/e2e/helpers.js` explains). Tag a test only
@@ -150,19 +156,28 @@ docs/              architecture, the refactor plan, official content, decisions 
 - **Follow Astro's structure.** One file per page in `src/pages/`, built from
   components in `src/components/` (`lab/` for page sections, `rover/` for the
   rover story) with props and slots. No HTML built from strings, and no
-  `set:html` except for trusted inline data (JSON-LD). Prettier formats
-  everything.
+  `set:html` except for trusted inline data (JSON-LD) and `Title.astro`, which
+  puts back its own slot's rendered HTML with no-break spaces between short
+  words. Prettier formats everything.
 - **Interactive components carry their own `<script>`,** which imports and
   starts plain-JavaScript logic from `src/scripts/` (for example
   `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
   Astro bundles each script once per page that uses the component.
-- New 3D exhibits use `src/components/lab/Exhibit.astro`; other scripts reach
-  a running scene with `whenScene(kind)` from `src/scripts/exhibits.js`.
+- Exhibits are pre-rendered films (`chronos-journey-blender/film/`), placed
+  with `src/components/lab/Film.astro` (or the Programs page's own explorer).
+  The rover story is the only live 3D.
 - Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
   `services.js`, `rover.js`); titles, descriptions and structured data in
   `src/data/seo.js`. Structured
   data only states what the page shows.
   Don't invent contact details, dates or results.
+- **How Chronos is named and described, its public facts and its profile
+  URLs are in `docs/ENTITY-FACTS.md`.** Use its wording exactly (the name is
+  "Chronos"; "Chronos Lab" only as the structured data's alternate name), and
+  change a fact there first. The name, tagline and descriptions themselves
+  are written once, in `src/data/identity.js`: edit them there and run
+  `npm run facts`, which copies them into ENTITY-FACTS.md (a unit test fails
+  until you do).
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.
 - three.js is pinned to an exact version. Upgrade it in its own pull request:
@@ -173,6 +188,13 @@ docs/              architecture, the refactor plan, official content, decisions 
 - `@playwright/test` and the Playwright image in `ci.yml` and `deploy.yml`
   (`mcr.microsoft.com/playwright:v<version>-noble`) must be the same version:
   upgrade them together, by hand. Dependabot skips it.
+- `package.json` overrides the `chrome-launcher` of `@lhci/cli` with the
+  version Lighthouse itself uses. Lighthouse CI 0.16.1 asks for 0.13.4, which
+  brings in `rimraf` 3 and a `glob` with a security advisory
+  (GHSA-c6wh-w8c3-cv3g); it only calls `Launcher.getInstallations()`, which
+  works the same in 1.x. When Lighthouse moves to a newer `chrome-launcher`,
+  move the override with it; drop it once a Lighthouse CI release asks for
+  1.x itself.
 - Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
   Blender export in `rover-blender/` and run `npm run model:optimize`.
 - Never edit the films' frames (`src/assets/journey/`, `src/assets/exhibits/`)
@@ -181,12 +203,16 @@ docs/              architecture, the refactor plan, official content, decisions 
   Keep the text side of a journey frame dark and quiet. The films draw
   pictures, not WebGL: their tests are not tagged `@webgl`.
 - A part of the site that isn't ready gets an entry in `src/data/upcoming.js`
-  (shown on `/coming-soon/`) and a `ComingSoon` marker where it will go. State
+  (shown on `/coming-soon/`). Pages don't show empty frames, "pending" notes
+  or markers for it: the section is added when its content is real. State
   only what is true: no dates the team hasn't set.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no
   three.js on pages without 3D, one stylesheet, self-hosted fonts only.
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and
   only inline scripts whose hash the build adds. Don't add `style="..."`
   attributes or `<style>` tags; use the stylesheets.
+- Colours, type sizes and layout constants come from `src/styles/tokens.css`.
+  Don't add raw colours to rules: use a token, or add one there, named for
+  its role.
 - Lint rules are on unless `eslint.config.js` or `.stylelintrc.json` turns
   them off with a reason. Fix the code rather than turning a rule off.

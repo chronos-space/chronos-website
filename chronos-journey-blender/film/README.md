@@ -13,15 +13,16 @@ needs no 3D engine. This folder builds it.
 | 04 Production  | `production.py`  | A factory floor in morning sun: a line of rovers                   |
 | 05 Society     | `society.py`     | A rooftop at sunset over a town of workshops                       |
 
-The same folder renders the Programs page's four exhibits: one subject each,
-alone in a dark studio, on a transparent ground so it sits on the page.
+The same folder renders the exhibits: one subject each, alone in a dark
+studio, on a transparent ground so it sits on the page.
 
-| Program | Scene (`shots/`)       | What it shows                                                     |
-| ------- | ---------------------- | ----------------------------------------------------------------- |
-| 01      | `exhibit_rover.py`     | The lab's rover (`rover-blender/`), rolling as the camera circles |
-| 02      | `exhibit_network.py`   | Fields of expertise as lit glass nodes joined by rods             |
-| 03      | `exhibit_glove.py`     | The sensor glove concept (`glove-blender/`), fingers closing      |
-| 04      | `exhibit_workspace.py` | A monitor and a lead-screw stage whose carriage travels           |
+| Where                                 | Scene (`shots/`)       | What it shows                                                     |
+| ------------------------------------- | ---------------------- | ----------------------------------------------------------------- |
+| Programs, 01                          | `exhibit_rover.py`     | The lab's rover (`rover-blender/`), rolling as the camera circles |
+| Programs, 02                          | `exhibit_network.py`   | Fields of expertise as lit glass nodes joined by rods             |
+| Programs, 03; Projects; Sign Language | `exhibit_glove.py`     | The sensor glove concept (`glove-blender/`), fingers closing      |
+| Programs, 04                          | `exhibit_workspace.py` | A monitor and a lead-screw stage whose carriage travels           |
+| The space                             | `exhibit_circuit.py`   | A controller board on standoffs, the camera circling it           |
 
 Each scene is a Python file that builds everything from code: there is no
 `.blend` to keep in sync. `kit/` holds what they share: meshes, materials,

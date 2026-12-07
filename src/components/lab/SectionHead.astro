@@ -1,6 +1,7 @@
 ---
 // A section's heading: label, title (default slot) and optional intro text.
 import Label from "./Label.astro";
+import Title from "./Title.astro";
 
 const { label, copy } = Astro.props;
 ---
@@ -8,9 +9,9 @@ const { label, copy } = Astro.props;
 <div class="lab-section-head">
   <div>
     <Label>{label}</Label>
-    <h2 data-reveal>
+    <Title as="h2">
       <slot />
-    </h2>
+    </Title>
   </div>
   {copy && <p>{copy}</p>}
 </div>

@@ -1,9 +1,10 @@
 ---
-// The contact form. It sends nothing: it copies the inquiry to the
-// clipboard, because no contact details or messaging are connected yet.
-// The button stays disabled until the script takes over, so without
-// JavaScript the browser never submits the fields (method="post" too, so
-// they'd never land in a URL).
+// The contact form. The site itself sends nothing: the script composes the
+// inquiry and opens the visitor's email app (to the address in
+// src/data/identity.js) or WhatsApp with it, ready to send. The buttons stay
+// disabled until the script takes over, so without JavaScript the browser
+// never submits the fields (method="post" too, so they'd never land in a
+// URL); the email and WhatsApp links beside the form still work.
 const TOPICS = [
   "General inquiry",
   "Academic programs",
@@ -53,11 +54,21 @@ const TOPICS = [
       placeholder="Describe your question, project, or technical need."
     ></textarea>
   </div>
-  <div class="lab-full">
-    <button class="lab-link lab-link-primary" type="submit" disabled>
-      Copy inquiry <span>↗</span>
+  <div class="lab-full lab-form-actions">
+    <button
+      class="lab-link lab-link-primary"
+      type="submit"
+      data-send="email"
+      disabled
+    >
+      Send by email
     </button>
-    <p class="lab-note">Copies to your clipboard. Nothing is sent.</p>
+    <button class="lab-link" type="submit" data-send="whatsapp" disabled>
+      Send on WhatsApp
+    </button>
+    <p class="lab-note">
+      Opens your email app, or WhatsApp, with your message ready to send.
+    </p>
   </div>
 </form>
 

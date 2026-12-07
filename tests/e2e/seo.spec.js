@@ -1,5 +1,7 @@
 // Search and sharing: titles, descriptions, canonical URLs, preview images,
 // structured data, the sitemap and robots.txt.
+import { FIELDS, PROFILES } from "../../src/data/identity.js";
+import { people, personalSites } from "../../src/data/people.js";
 import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
@@ -15,6 +17,7 @@ const head = (page) =>
       ogUrl: meta('meta[property="og:url"]'),
       ogImage: meta('meta[property="og:image"]'),
       twitterCard: meta('meta[name="twitter:card"]'),
+      twitterSite: meta('meta[name="twitter:site"]'),
       robots: meta('meta[name="robots"]'),
       jsonLd: [
         ...document.querySelectorAll('script[type="application/ld+json"]'),
@@ -30,7 +33,7 @@ test("every page has its own title, description, canonical URL and preview", asy
   for (const route of ROUTES) {
     await page.goto(route.path);
     const h = await head(page);
-    expect(h.title, route.path).toMatch(/CHRONOS/);
+    expect(h.title, route.path).toMatch(/Chronos/);
     expect(h.description?.length, route.path).toBeGreaterThan(50);
     expect(h.description.length, route.path).toBeLessThanOrEqual(200);
     expect(new URL(h.canonical).pathname, route.path).toBe(route.path);
@@ -38,7 +41,11 @@ test("every page has its own title, description, canonical URL and preview", asy
     expect(h.ogTitle).toBe(h.title);
     expect(h.ogImage).toMatch(/^https?:\/\/.+\/og\/chronos\.jpg$/);
     expect(h.twitterCard).toBe("summary_large_image");
-    expect(h.robots, route.path).toBeUndefined();
+    expect(h.twitterSite).toBe("@chronosleb");
+    // Indexed, with large image previews and full snippets allowed.
+    expect(h.robots, route.path).toBe(
+      "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    );
     titles.add(h.title);
     descriptions.add(h.description);
   }
@@ -46,39 +53,91 @@ test("every page has its own title, description, canonical URL and preview", asy
   expect(descriptions.size).toBe(ROUTES.length);
 });
 
-test("the preview image exists", async ({ request }) => {
-  const response = await request.get("/og/chronos.jpg");
-  expect(response.status()).toBe(200);
+test("the preview image and the logo for search engines exist", async ({
+  request,
+}) => {
+  expect((await request.get("/og/chronos.jpg")).status()).toBe(200);
+  const logo = await request.get("/icon-512.png");
+  expect(logo.status()).toBe(200);
+  expect(logo.headers()["content-type"]).toBe("image/png");
 });
 
-test("structured data describes the organisation, programs and breadcrumbs", async ({
+test("structured data describes the organisation, the site, each page, its program, people and breadcrumbs", async ({
   page,
 }) => {
   for (const route of ROUTES) {
     await page.goto(route.path);
-    const [data] = (await head(page)).jsonLd;
+    const h = await head(page);
+    const [data] = h.jsonLd;
     expect(data["@context"]).toBe("https://schema.org");
-    const types = data["@graph"].map((n) => n["@type"]);
-    expect(types, route.path).toContain("EducationalOrganization");
-    const org = data["@graph"].find(
-      (n) => n["@type"] === "EducationalOrganization",
-    );
+    const graph = data["@graph"];
+    const byId = new Map(graph.map((n) => [n["@id"], n]));
+    // Every reference points to a node on the same page.
+    const refs = JSON.stringify(graph).matchAll(/\{"@id":"([^"]+)"\}/g);
+    for (const [, id] of refs)
+      expect(byId.has(id), `${route.path} ${id}`).toBe(true);
+
+    const org = graph.find((n) => n["@type"] === "Organization");
+    expect(org, route.path).toBeTruthy();
     expect(org.name).toBe("Chronos");
+    // Not a school: an organisation of the kind "business incubator".
+    expect(org.additionalType).toBe("https://www.wikidata.org/wiki/Q1132207");
+    expect(org.knowsAbout).toEqual(FIELDS);
+    // The profiles linked in the footer, exactly.
+    expect(org.sameAs).toEqual(PROFILES.map(([, href]) => href));
+    // Square and at least 112 × 112, as Google asks: the brand kit's gear.
+    expect(org.logo).toMatch(/\/icon-512\.png$/);
     expect(org.address.addressCountry).toBe("LB");
-    // Only facts the site shows: no invented contact details.
-    expect(
-      org.telephone ?? org.email ?? org.address.streetAddress,
-    ).toBeUndefined();
+    // Only facts the site shows: the city, email and phone (Contact page,
+    // footer) and the founding date (Our story), but no street address or
+    // founders until it shows them.
+    expect(org.address.addressLocality).toBe("Beirut");
+    expect(org.email).toBe("team@chronosleb.com");
+    expect(org.telephone).toBe("+96171170226");
+    expect(org.contactPoint.email).toBe("team@chronosleb.com");
+    expect(org.address.streetAddress).toBeUndefined();
+    expect(org.foundingDate).toBe("2026-12");
+    expect(org.foundingLocation.name).toBe("Beirut, Lebanon");
+    expect(org.founder).toBeUndefined();
+
+    const website = graph.find((n) => n["@type"] === "WebSite");
+    expect(website.publisher["@id"]).toBe(org["@id"]);
+    const webpage = byId.get(`${h.canonical}#webpage`);
+    expect(webpage, route.path).toBeTruthy();
+    expect(webpage.url).toBe(h.canonical);
+    expect(webpage.name).toBe(h.title);
+    expect(webpage.description).toBe(h.description);
+    expect(webpage.isPartOf["@id"]).toBe(website["@id"]);
+    const pageType = {
+      about: "AboutPage",
+      contact: "ContactPage",
+      programs: "CollectionPage",
+      projects: "CollectionPage",
+    }[route.name];
+    expect(webpage["@type"], route.path).toBe(pageType ?? "WebPage");
+
+    const persons = graph.filter((n) => n["@type"] === "Person");
+    if (route.name === "about") {
+      expect(persons.map((p) => p.name)).toEqual(people.map(([name]) => name));
+      for (const p of persons) expect(p.memberOf["@id"]).toBe(org["@id"]);
+      // A person with their own site gets that site's ID for them.
+      const rami = persons.find((p) => p.name === "Rami Kronbi");
+      expect(rami["@id"]).toBe("https://ramikronbi.com/#person");
+      expect(rami.url).toBe("https://ramikronbi.com/");
+      expect(rami.sameAs).toEqual(["https://www.linkedin.com/in/rami-kronbi/"]);
+      const others = persons.filter((p) => !personalSites[p.name]);
+      for (const p of others) expect(p["@id"], p.name).toBeUndefined();
+    } else expect(persons, route.path).toEqual([]);
+
     const program = programs.find((p) => p.n === route.program);
     if (program) {
-      const item = data["@graph"].find((n) => n.name === program.title);
-      expect(item?.["@type"], route.path).toBe(
+      const item = byId.get(webpage.mainEntity["@id"]);
+      expect(item.name).toBe(program.title);
+      expect(item["@type"], route.path).toBe(
         ["01", "02"].includes(program.n) ? "Course" : "Service",
       );
       expect(item.provider["@id"]).toBe(org["@id"]);
-      const crumbs = data["@graph"].find(
-        (n) => n["@type"] === "BreadcrumbList",
-      );
+      const crumbs = byId.get(webpage.breadcrumb["@id"]);
       expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
         "Home",
         "Programs",
@@ -110,4 +169,11 @@ test("the sitemap lists every page and robots.txt points to it", async ({
     .map((m) => new URL(m[1]).pathname)
     .sort();
   expect(paths).toEqual(ROUTES.map((r) => r.path).sort());
+  // Every page says when its content last changed (scripts/content-dates.mjs).
+  const entries = [...xml.matchAll(/<url>(.*?)<\/url>/gs)].map((m) => m[1]);
+  for (const entry of entries) {
+    const lastmod = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    expect(lastmod, entry).toBeTruthy();
+    expect(Date.parse(lastmod), entry).toBeLessThanOrEqual(Date.now());
+  }
 });

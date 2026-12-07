@@ -124,14 +124,16 @@ export function startProgramsExplorer() {
     import("./exhibit-frames.js"),
   ]).then(
     ([{ ExhibitFilm }, { films }]) => {
-      exhibits = Object.keys(films).map(
-        (kind) =>
-          new ExhibitFilm(
-            sequence.querySelector(`.pe-${kind}`),
-            kind,
-            films[kind],
-          ),
-      );
+      exhibits = Object.keys(films)
+        .filter((kind) => sequence.querySelector(`.pe-${kind}`))
+        .map(
+          (kind) =>
+            new ExhibitFilm(
+              sequence.querySelector(`.pe-${kind}`),
+              kind,
+              films[kind],
+            ),
+        );
       update();
     },
     (error) => console.error("Unable to load the program exhibits:", error),

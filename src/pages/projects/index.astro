@@ -1,81 +1,72 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Cta from "../../components/lab/Cta.astro";
-import Exhibit from "../../components/lab/Exhibit.astro";
-import ExplodeButton from "../../components/lab/ExplodeButton.astro";
+import Film from "../../components/lab/Film.astro";
 import Label from "../../components/lab/Label.astro";
+import LabLink from "../../components/lab/LabLink.astro";
 import LabPage from "../../components/lab/LabPage.astro";
 import Masthead from "../../components/lab/Masthead.astro";
-import ProjectOrigins from "../../components/lab/ProjectOrigins.astro";
-import ProjectPreview from "../../components/lab/ProjectPreview.astro";
 import SectionHead from "../../components/lab/SectionHead.astro";
+import { projectOrigins } from "../../data/programs.js";
 import { route } from "../../data/routes.js";
 
 const STAGES = [
-  ["IDEA", "Define the question"],
-  ["RESEARCH", "Investigate what is possible"],
-  ["PROTOTYPE", "Build, test, refine"],
-  ["PRODUCT", "Develop for production"],
+  ["Idea", "Define the question"],
+  ["Research", "Investigate what is possible"],
+  ["Prototype", "Build, test, refine"],
+  ["Product", "Develop for production"],
 ];
 ---
 
 <BaseLayout route={route("projects")}>
   <LabPage name="projects">
-    <Masthead index="PROJECTS / PRODUCT DEVELOPMENT">
+    <Masthead index="PROJECTS">
       <Fragment slot="title">
         AN IDEA IS
         <br />
         <em>ONLY THE START.</em>
       </Fragment>
       University-initiated and Chronos-initiated projects connect research,
-      technical development and economic feasibility. Project origin is
-      identified only when verified.
+      technical development and economic feasibility.
     </Masthead>
     <section class="lab-section lab-process-section">
-      <ol class="lab-process">
+      <ol class="lab-process" aria-label="How a project moves">
         {STAGES.map(([stage, step], i) => (
-          <li data-reveal>
+          <li>
             <span>0{i + 1}</span>
             <strong>{stage}</strong>
             <small>{step}</small>
           </li>
         ))}
       </ol>
-      <p class="lab-note">
-        A development framework, not a claim that every project has reached
-        production.
-      </p>
     </section>
-    <section class="lab-section">
-      <SectionHead
-        label="PROJECT RECORDS"
-        copy="Only verified project information will be published. Visual and technical records are still being prepared."
-      >
+    <section class="lab-section lab-tone">
+      <SectionHead label="PROJECT RECORDS">
         WORK IN
         <br />
         <em>DEVELOPMENT.</em>
       </SectionHead>
-      <ProjectOrigins />
-      <Label>ORIGIN AWAITING VERIFICATION</Label>
-      <ProjectPreview />
-    </section>
-    <section class="lab-section lab-tone lab-film">
-      <div>
-        <Label>INSIDE ENGINEERING</Label>
-        <h2 data-reveal>
-          UNDERSTAND
-          <br />
-          THE <em>ASSEMBLY.</em>
-        </h2>
-        <p>
-          The existing drive study demonstrates mechanical relationships. It is
-          an illustrative exhibit, not a manufactured Chronos product.
-        </p>
-        <ExplodeButton />
+      <div class="lab-origins">
+        {projectOrigins.map((origin) => (
+          <article data-project-origin={origin.id}>
+            <h3>{origin.title}</h3>
+            <p>{origin.description}</p>
+          </article>
+        ))}
       </div>
-      <Exhibit kind="drive">
-        <span class="lab-live-label">EXISTING DRIVE STUDY / LIVE 3D</span>
-      </Exhibit>
+      <article class="lab-project-feature">
+        <Film
+          kind="glove"
+          label="The sensor glove concept: a knitted glove with flex sensors along the fingers and electronics at the wrist."
+        >
+          <span class="lab-live-label">ILLUSTRATION</span>
+        </Film>
+        <div>
+          <Label>PROJECT</Label>
+          <h3>Sign Language Project</h3>
+          <LabLink to="sign-language">See the project</LabLink>
+        </div>
+      </article>
     </section>
     <Cta>
       MOVE AN IDEA

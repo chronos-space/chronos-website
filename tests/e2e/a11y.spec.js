@@ -2,10 +2,8 @@
 // A and AA rules at desktop and phone sizes. Any serious or critical violation
 // fails the test.
 //
-// Pages are checked as a reader finally sees them: with reduced motion, so
-// every block is already revealed; with every <details> open; with the 3D
-// exhibits loaded; and without the film-grain overlay, which is decoration
-// (6–9% opaque noise) that stops axe from measuring the text colours behind it.
+// Pages are checked as a reader finally sees them: with reduced motion, with
+// every <details> open, and with the 3D exhibits loaded.
 import AxeBuilder from "@axe-core/playwright";
 import { ROUTES, pageHas3D } from "../site.js";
 import {
@@ -31,24 +29,9 @@ const WCAG = [
 // elements are skipped. Remove an entry once the owners have decided.
 const KNOWN = {
   "color-contrast": [
-    // Small text in the light red #b6544e on the dark #08151e or #0d202c
-    // backgrounds: 3.84:1 and 3.46:1, where 4.5:1 is needed. Fixing it means a
-    // lighter red (or larger text).
-    ".lab-number", // the numbers 01–04: home, programs, each program, services
-    ".lab-phases span", // "01 / FIRST" … in the phased rollout: programs
-    ".lab-status", // "NO LIVE SCHEDULE CONNECTED": the space
-    ".pd-process span", // "01" … in the enterprise process: product development
-    // The current chapter's number in the journey's chapter navigation: home.
-    '.journey-nav button[aria-current="step"] span',
     // The huge, faint "01" behind each program map is decoration (aria-hidden),
     // which WCAG 1.4.3 exempts; making it readable would change the design.
     ".lab-map-number",
-  ],
-  "link-in-text-block": [
-    // The link to Program 03 in the renumbering note on the consulting page
-    // is told apart from the text only by its colour. An underline would fix
-    // it.
-    ".lab-route-migration .lab-link",
   ],
 };
 
@@ -90,19 +73,6 @@ async function seriousViolations(page) {
 async function settle(page) {
   await page.locator("#app > *").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  // Exhibits load when they come near the screen: visit each one.
-  for (const exhibit of await page
-    .locator("#hero-canvas, #space-visual, [data-scene]")
-    .all()) {
-    await exhibit.scrollIntoViewIfNeeded();
-    await exhibit.locator("canvas, .webgl-message").first().waitFor();
-  }
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForFunction(() =>
-    [
-      ...document.querySelectorAll("#hero-canvas, #space-visual, [data-scene]"),
-    ].every((el) => el.querySelector("canvas, .webgl-message")),
-  );
   if (await page.locator(".rover-narrative").count()) await roverReady(page);
   // The homepage journey, and each exhibit of the Programs page, once it has
   // loaded (or given up).
@@ -114,17 +84,17 @@ async function settle(page) {
     await exhibit.scrollIntoViewIfNeeded();
     await page.locator(`.pe-${kind}[data-${kind}-ready]`).waitFor();
   }
+  // The exhibit films on Projects, Sign Language and The space.
+  for (const film of await page.locator("[data-film]").all()) {
+    const kind = await film.getAttribute("data-film");
+    await film.scrollIntoViewIfNeeded();
+    await page.locator(`[data-film][data-${kind}-ready]`).first().waitFor();
+  }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.evaluate(() => {
     for (const details of document.querySelectorAll("details"))
       details.open = true;
   });
-  // Through the element's style: the CSP blocks inline <style> tags.
-  await page.evaluate(() =>
-    document
-      .querySelector(".grain")
-      ?.style.setProperty("display", "none", "important"),
-  );
 }
 
 test.describe("with reduced motion", () => {

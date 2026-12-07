@@ -7,10 +7,11 @@ import Label from "../../components/lab/Label.astro";
 import LabLink from "../../components/lab/LabLink.astro";
 import LabPage from "../../components/lab/LabPage.astro";
 import Masthead from "../../components/lab/Masthead.astro";
-import ProgramRows from "../../components/lab/ProgramRows.astro";
+import ProgramCards from "../../components/lab/ProgramCards.astro";
 import SectionHead from "../../components/lab/SectionHead.astro";
 import { programs } from "../../data/programs.js";
 import { ROVER_PROGRAM, programPage } from "../../data/routes.js";
+import Title from "../../components/lab/Title.astro";
 
 export function getStaticPaths() {
   return programs
@@ -33,20 +34,10 @@ const { program: p } = Astro.props;
         All programs
       </LabLink>
     </Masthead>
-    {p.n === "04" && (
-      // The old program 04 is now part of 03 (OLD_HASHES in routes.js).
-      <aside class="lab-route-migration" aria-label="Program numbering update">
-        <p>
-          Program numbering has changed. Looking for the former Product
-          Development and Enterprise Support program? It is now part of{" "}
-          <LabLink to="program-03">Program 03 — Product Development</LabLink>.
-        </p>
-      </aside>
-    )}
     <section class="lab-section lab-detail-grid">
       <aside>
         <Label>PROGRAM / {p.n}</Label>
-        <h2>{p.title}</h2>
+        <Title as="h2">{p.title}</Title>
         <dl class="lab-facts">
           <div>
             <dt>WHO IT’S FOR</dt>
@@ -66,9 +57,7 @@ const { program: p } = Astro.props;
         </p>
       </aside>
       <div>
-        <p class="lab-lead" data-reveal>
-          {p.detail}
-        </p>
+        <p class="lab-lead">{p.detail}</p>
         <Label>AREAS OF WORK</Label>
         <ul class="lab-subjects">
           {p.subjects.map((s) => (
@@ -89,9 +78,7 @@ const { program: p } = Astro.props;
         PART OF A<br />
         <em>LARGER FRAMEWORK.</em>
       </SectionHead>
-      <div class="lab-program-list">
-        <ProgramRows except={p.n} limit={3} />
-      </div>
+      <ProgramCards except={p.n} />
     </section>
   </LabPage>
 </BaseLayout>

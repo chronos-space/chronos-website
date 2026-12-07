@@ -21,10 +21,11 @@ that reads without JavaScript; scripts add the interactions and the 3D.
   `robots.txt.js` and `llms.txt.js` are generated from `src/data`.
 - `src/layouts/BaseLayout.astro` is the frame of every page: `Head` (title,
   description, canonical URL, link previews, structured data, fonts),
-  `Header`, `ScrollProgress`, `Footer` and `Toast`, plus the global styles.
+  `Header`, `Footer` and `Toast`, plus the global styles.
 - Page sections are components in `src/components/lab/`: `Masthead`,
-  `SectionHead`, `LabLink`, `Media`, `Cta`, `Exhibit`, `ProgramRows`,
-  `Pillars`, `ProjectPreview`, `Person`, and the interactive ones below.
+  `SectionHead`, `Title` (display headlines that fit their column), `LabLink`,
+  `Arrow`, `Cta`, `Exhibit`, `ProgramCards`, `Person`, and the interactive
+  ones below.
   `LabPage` frames every page except the rover story.
 - Facts live in `src/data/`: `programs.js` (with Product Development's
   streams and the project origins), `people.js`, `equipment.js`,
@@ -34,23 +35,41 @@ that reads without JavaScript; scripts add the interactions and the 3D.
 `lab-chrome` gives every page the same header and footer. `lab-site` adds the
 shared content theme; the rover page doesn't get it.
 
+## Styles
+
+`BaseLayout` imports the stylesheets in this order; the build joins them into
+one file.
+
+- `fonts.css`: the self-hosted fonts.
+- `tokens.css`: the design tokens, as custom properties on `:root`: the
+  colours (by role: `--color-night`, `--color-text`, `--color-red-text`, ...),
+  the font families, the type scale (`--fs-*`), the header's height
+  (`--header-h`), the page's width and gutters, and the shared motion values.
+  Rules take their values from here.
+- `rover-experience.css`: the rover story (Program 01).
+- `laboratory.css`: the other pages' sections, forms and display titles.
+- `chrome.css`: the page itself (box model, body, links, focus, `.page` below
+  the fixed header), the header, the phone menu, the footer and the toast.
+- `journey.css` and `programs.css`: the homepage film and the Programs
+  exhibition.
+
+Later files override earlier ones in places, so moving a rule from one file
+to another can change which rule wins.
+
 ## Scripts
 
 Each interactive component has a `<script>` that imports and starts its
 logic from `src/scripts/` (plain JavaScript). Astro bundles each script once
 per page that uses the component, so a page only loads what it shows.
 
-- `chrome.js`: the header's menu and language button, the scroll progress
-  bar, the footer's year.
-- `lab-page.js` (from `LabPage`): blocks marked `data-reveal` fade in as they
-  come into view; media placeholders drift slightly with the scroll. Both
-  stay still with reduced motion.
-- `lab-controls.js`: the robot's pose buttons, the drive's explode button,
-  the equipment filter, the access-request preview, the story chapter links
-  and the clipboard-only contact form.
-- `exhibits.js` (from `Exhibit`): each 3D exhibit loads three.js and starts
-  when it comes within 400 px of the screen; `whenScene(kind)` gives other
-  scripts the running scene. The rover story (`RoverStory`) starts at once.
+- `chrome.js`: the header's menu (the full-screen sheet on phones and
+  tablets) and the footer's year.
+- `lab-controls.js`: the contact form, which opens the visitor's email app
+  (to the address in `src/data/identity.js`) or WhatsApp with the inquiry,
+  ready to send. The site itself sends nothing.
+- `films.js` (from `Film`): the exhibit films on Projects, Sign Language and
+  The space (`exhibit-film.js` plays them): the still in the page, then, on
+  a large screen with motion allowed, the film, played as it scrolls past.
 - `journey.js` (from `Journey`): starts the homepage film
   (`journey-film.js`) and fetches only the frames for the screen's shape.
 - `programs-explorer.js` (from the Programs page): the scroll-driven scenes,
@@ -60,7 +79,6 @@ per page that uses the component, so a page only loads what it shows.
 
 ## 3D
 
-- `src/three/scenes.js`: the arm, hand, drive and electronics exhibits.
 - The rover (Program 01): `src/components/rover/RoverStory.astro` is its
   markup, with `RoverChapter` and `RoverFacts`; its data is `src/data/rover.js`.
   `src/three/rover-experience.js` combines the full-width canvas and the
