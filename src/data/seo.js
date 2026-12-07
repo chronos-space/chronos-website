@@ -3,20 +3,18 @@
 // Everything here comes from copy that is visible on the page, or from
 // the modules in src/data/. Structured data must match what people can read:
 // no address, phone, email, dates or prices until the site shows them.
+import { ALTERNATE_NAME, NAME, ONE_LINE } from "./identity.js";
 import { programs } from "./programs.js";
 
-// One name everywhere: "Chronos" (the owners' decision, 2026-12-07). The
-// logo is set in capitals; titles and metadata use the name as written.
-// "Chronos Lab" is only the alternate name search engines read, so someone
-// who searches for it still finds the site.
-export const SITE_NAME = "Chronos";
+// The name and description come from identity.js, the one place they are
+// written (the owners' wording, 2026-12-07).
+export const SITE_NAME = NAME;
 
 /** Facts about Chronos that the site shows (header, footer, home page). */
 export const ORGANIZATION = {
-  name: "Chronos",
-  alternateName: "Chronos Lab",
-  description:
-    "Chronos is an engineering lab and startup incubator in Beirut, Lebanon: products that solve real problems, made in Lebanon for local and export markets.",
+  name: NAME,
+  alternateName: ALTERNATE_NAME,
+  description: ONE_LINE,
   country: "LB",
 };
 
