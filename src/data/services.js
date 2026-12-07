@@ -3,6 +3,7 @@ export const services = [
   ["Software development", "Software tools and tailored digital systems."],
   ["Mechanical design", "Machine and mechanical component design."],
   ["Electronics & robotics", "Electronic and robotic systems engineering."],
+  ["3D printing", "Parts and prototypes printed in the lab."],
   [
     "Custom engineering",
     "Technical solutions shaped by the needs of businesses and factories.",

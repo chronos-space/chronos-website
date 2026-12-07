@@ -73,13 +73,14 @@ export const programs = [
     schedule: "Scope and availability to be confirmed with the team",
     theme: "From ideas to production.",
     summary:
-      "We develop university projects into viable products and initiate our own product-development projects to establish new productive enterprises in Lebanon.",
+      "We develop products and incubate startups: university projects we turn into viable products, and our own ideas that become new startups in Lebanon, for local and export markets.",
     detail:
-      "Chronos develops products through two complementary paths: supporting university students in transforming their projects into viable products, and initiating its own development projects to establish new productive enterprises in Lebanon.",
+      "Chronos develops products and incubates startups through two complementary paths: supporting university students in transforming their projects into viable products, and initiating its own projects that become new startups in Lebanon.",
     goal: "Develop technically and economically viable products, and the foundations for new productive enterprises in Lebanon.",
     subjects: [
-      "University Project Incubation",
-      "Development of New Productive Enterprises",
+      "Product development",
+      "Startup incubation",
+      "University project incubation",
       "Research & engineering",
       "Prototyping & testing",
       "Production costs & feasibility",
@@ -90,8 +91,8 @@ export const programs = [
     exhibition: {
       verb: "DEVELOP",
       headline: ["FROM IDEAS", "TO PRODUCTION."],
-      text: "We develop university projects into viable products and initiate our own product-development projects to establish new productive enterprises in Lebanon.",
-      meta: "UNIVERSITY PROJECTS / NEW PRODUCTIVE ENTERPRISES",
+      text: "We develop products and incubate startups: university projects we turn into viable products, and our own ideas that become new startups in Lebanon, for local and export markets.",
+      meta: "PRODUCTS / STARTUPS",
     },
   },
   {
