@@ -69,18 +69,18 @@ Structured data may only state a fact once the site shows it (AGENTS.md). "On th
 
 ## Profiles
 
-One URL per profile, exactly as written here, in every link and in `sameAs`. The site's are in `PROFILES` in `src/data/identity.js`: the footer links them and structured data lists them (a test checks they match this table).
+One URL per profile, exactly as written here, in every link and in `sameAs`. The site's are in `src/data/identity.js`: `PROFILES`, which the footer links, and `LISTINGS` (directories such as Crunchbase). Structured data lists both in `sameAs`, and a test checks they match this table.
 
-| Where                        | URL                                            | Status                                                |
-| ---------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
-| Website                      | `https://chronosleb.com/`                      | ✅ live                                               |
-| LinkedIn                     | `https://www.linkedin.com/company/chronosleb/` | ✅ live; domain verification and team positions to do |
-| X                            | `https://x.com/chronosleb`                     | ✅ live; header image to upload                       |
-| GitHub                       | `https://github.com/chronos-space`             | ✅ live, named "Chronos"                              |
-| Google Business Profile      | —                                              | ⬜ to create                                          |
-| Instagram, Facebook, YouTube | —                                              | ⬜ none yet                                           |
-| Crunchbase                   | —                                              | ⬜ to create                                          |
-| Kompass Lebanon              | —                                              | ⬜ to create                                          |
+| Where                        | URL                                                    | Status                                                                                  |
+| ---------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Website                      | `https://chronosleb.com/`                              | ✅ live                                                                                 |
+| LinkedIn                     | `https://www.linkedin.com/company/chronosleb/`         | ✅ live; domain verification and team positions to do                                   |
+| X                            | `https://x.com/chronosleb`                             | ✅ live; header image to upload                                                         |
+| GitHub                       | `https://github.com/chronos-space`                     | ✅ live, named "Chronos"                                                                |
+| Google Business Profile      | —                                                      | ⬜ to create                                                                            |
+| Instagram, Facebook, YouTube | —                                                      | ⬜ none yet                                                                             |
+| Crunchbase                   | `https://www.crunchbase.com/organization/chronos-55f7` | ✅ live (2026-12-07); logo to upload; in structured data (`sameAs`), not in the footer  |
+| Kompass Lebanon              | —                                                      | ⏸ account made; the listing needs the street address, so it waits for the public launch |
 
 ## People
 
