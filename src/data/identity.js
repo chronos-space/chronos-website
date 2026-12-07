@@ -16,9 +16,12 @@ export const NAME = "Chronos";
 /** Only for structured data, so a search for it still finds the site. */
 export const ALTERNATE_NAME = "Chronos Lab";
 
+/** What Chronos is, and what for (the tagline's two halves). */
+export const KIND = "Lebanese engineering lab and startup incubator";
+export const PURPOSE = "Accumulating time and effort into a productive society";
+
 /** LinkedIn tagline, X bio's first line (at most 120 characters). */
-export const TAGLINE =
-  "Lebanese engineering lab and startup incubator. Accumulating time and effort into a productive society.";
+export const TAGLINE = `${KIND}. ${PURPOSE}.`;
 
 /** Bios, directory summaries, the home page's description (at most 160). */
 export const ONE_LINE =
@@ -33,6 +36,18 @@ export const DESCRIPTION = [
   "Chronos incubates Lebanese projects, startups and initiatives that solve real problems, starting with Lebanon's, and develops products made in Lebanon for local and export markets. It helps students build their projects, from the Pre-University Program for grades 11–12 to university projects, trains graduates in applied skills, and offers engineering, software and 3D printing services.",
   "The lab is a working environment for electronics, design, fabrication and assembly.",
 ];
+
+/** What Chronos does, in one sentence (Our story's "Chronos at a glance"). */
+export const WORK =
+  "Incubates Lebanese projects, startups and initiatives, helps students build their projects, trains graduates in applied skills, and offers engineering, software and 3D printing services.";
+
+/**
+ * When Chronos was founded (the owners, 2026-12-07). Our story shows it, so
+ * structured data states it too (foundingDate, with the city as the
+ * founding place).
+ */
+export const FOUNDED = "December 2026";
+export const FOUNDING_DATE = "2026-12";
 
 /**
  * Public contact details (the owners, 2026-12-07). They show on the Contact
