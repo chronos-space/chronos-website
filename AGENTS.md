@@ -170,6 +170,10 @@ docs/              architecture, the refactor plan, official content, decisions 
   `src/data/seo.js`. Structured
   data only states what the page shows.
   Don't invent contact details, dates or results.
+- **How Chronos is named and described, its public facts and its profile
+  URLs are in `docs/ENTITY-FACTS.md`.** Use its wording exactly (the name is
+  "Chronos"; "Chronos Lab" only as the structured data's alternate name), and
+  change a fact there first.
 - Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
   them, and the tests check them.
 - three.js is pinned to an exact version. Upgrade it in its own pull request:
