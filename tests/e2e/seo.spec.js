@@ -38,7 +38,10 @@ test("every page has its own title, description, canonical URL and preview", asy
     expect(h.ogTitle).toBe(h.title);
     expect(h.ogImage).toMatch(/^https?:\/\/.+\/og\/chronos\.jpg$/);
     expect(h.twitterCard).toBe("summary_large_image");
-    expect(h.robots, route.path).toBeUndefined();
+    // Indexed, with large image previews and full snippets allowed.
+    expect(h.robots, route.path).toBe(
+      "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    );
     titles.add(h.title);
     descriptions.add(h.description);
   }
@@ -46,9 +49,13 @@ test("every page has its own title, description, canonical URL and preview", asy
   expect(descriptions.size).toBe(ROUTES.length);
 });
 
-test("the preview image exists", async ({ request }) => {
-  const response = await request.get("/og/chronos.jpg");
-  expect(response.status()).toBe(200);
+test("the preview image and the logo for search engines exist", async ({
+  request,
+}) => {
+  expect((await request.get("/og/chronos.jpg")).status()).toBe(200);
+  const logo = await request.get("/icon-512.png");
+  expect(logo.status()).toBe(200);
+  expect(logo.headers()["content-type"]).toBe("image/png");
 });
 
 test("structured data describes the organisation, programs and breadcrumbs", async ({
@@ -64,6 +71,8 @@ test("structured data describes the organisation, programs and breadcrumbs", asy
       (n) => n["@type"] === "EducationalOrganization",
     );
     expect(org.name).toBe("Chronos");
+    // Square and at least 112 × 112, as Google asks: the brand kit's gear.
+    expect(org.logo).toMatch(/\/icon-512\.png$/);
     expect(org.address.addressCountry).toBe("LB");
     // Only facts the site shows: no invented contact details.
     expect(
@@ -110,4 +119,11 @@ test("the sitemap lists every page and robots.txt points to it", async ({
     .map((m) => new URL(m[1]).pathname)
     .sort();
   expect(paths).toEqual(ROUTES.map((r) => r.path).sort());
+  // Every page says when its content last changed (scripts/content-dates.mjs).
+  const entries = [...xml.matchAll(/<url>(.*?)<\/url>/gs)].map((m) => m[1]);
+  for (const entry of entries) {
+    const lastmod = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    expect(lastmod, entry).toBeTruthy();
+    expect(Date.parse(lastmod), entry).toBeLessThanOrEqual(Date.now());
+  }
 });

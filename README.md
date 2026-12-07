@@ -197,8 +197,12 @@ Each page gets its title and description from its own visible copy
 (`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
 1200×630 preview image (`public/og/chronos.jpg`, made from the real home page
 by `node scripts/make-og-image.mjs`), and structured data (JSON-LD) built only
-from facts the site shows. Astro writes `sitemap-index.xml`; `robots.txt`
-points to it. Builds use `SITE_URL` for absolute URLs; deploys must set it.
+from facts the site shows. Its logo for search engines is the brand kit's
+square gear (`public/icon-512.png`). Pages allow large image previews and full
+snippets (`max-image-preview:large`). Astro writes `sitemap-index.xml`, with
+each page's `lastmod`: the last commit that changed the page's own file or the
+`src/data` modules it uses (`scripts/content-dates.mjs`); `robots.txt` points
+to it. Builds use `SITE_URL` for absolute URLs; deploys must set it.
 
 For AI search (GEO): every page reads without JavaScript, and `llms.txt`
 summarises the site from the same data. The policy for AI crawlers is one
