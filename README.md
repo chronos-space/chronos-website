@@ -50,7 +50,9 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   documentation-only changes skip it. Its `check` is required, so a pull
   request whose checks fail can't be merged.
 - **A merge to `main` (a release, see [Releases](#releases)):** `deploy.yml`
-  checks again, then deploys to https://chronosleb.com.
+  checks again, then deploys to https://chronosleb.com and tells Bing and the
+  other IndexNow search engines that the pages changed
+  (`scripts/indexnow.mjs`; `npm run indexnow -- --dry-run` shows the notice).
 
 So the usual mistakes show up on your laptop within a minute, and CI, whose
 minutes are shared and limited, is what stops them. When the `pre-commit`
@@ -197,8 +199,10 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 
 Each page gets its title and description from its own visible copy
 (`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
-1200×630 preview image (`public/og/chronos.jpg`, made from the real home page
-by `node scripts/make-og-image.mjs`), and structured data (JSON-LD) built only
+1200×630 preview card per page (`public/og/<page>.jpg`, made from each page's
+own headline and description by `npm run og:cards` after a build; run it again
+when a page's title, headline or description changes), and structured data
+(JSON-LD) built only
 from facts the site shows. Its logo for search engines is the brand kit's
 square gear (`public/icon-512.png`). Pages allow large image previews and full
 snippets (`max-image-preview:large`). Astro writes `sitemap-index.xml`, with

@@ -197,7 +197,8 @@ export function structuredData({ route, site, logo }) {
 
   if (program) {
     // Programs 01 and 02 are courses. 03 (product development) and 04
-    // (consulting) are services.
+    // (consulting) are services. A course is taught in person at the lab
+    // (Beirut, the city the site gives), on the schedule its page shows.
     const isCourse = ["01", "02"].includes(program.n);
     graph.push({
       "@type": isCourse ? "Course" : "Service",
@@ -209,7 +210,23 @@ export function structuredData({ route, site, logo }) {
       ...(isCourse
         ? {
             audience: { "@type": "Audience", audienceType: program.aud },
+            educationalLevel: program.aud,
             teaches: program.subjects,
+            ...(program.timeRequired && { timeRequired: program.timeRequired }),
+            hasCourseInstance: {
+              "@type": "CourseInstance",
+              courseMode: "Onsite",
+              courseWorkload: program.schedule,
+              location: {
+                "@type": "Place",
+                name: `${ORGANIZATION.name}, ${CITY}`,
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: CITY,
+                  addressCountry: ORGANIZATION.country,
+                },
+              },
+            },
           }
         : {
             audience: {

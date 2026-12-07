@@ -78,3 +78,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: npx wrangler deploy --message "main ${SHA:0:7}"
+      # Tell Bing and the other IndexNow engines the pages changed, so they
+      # recrawl them now (scripts/indexnow.mjs). Not part of the deploy: if it
+      # fails, the site is still live and the engines find the changes later.
+      - if: steps.tip.outputs.current == 'true'
+        name: Tell search engines (IndexNow)
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/indexnow.mjs

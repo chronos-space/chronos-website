@@ -2,6 +2,7 @@
 // structured data, the sitemap and robots.txt.
 import { FIELDS, PROFILES } from "../../src/data/identity.js";
 import { people, personalSites } from "../../src/data/people.js";
+import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
@@ -39,7 +40,10 @@ test("every page has its own title, description, canonical URL and preview", asy
     expect(new URL(h.canonical).pathname, route.path).toBe(route.path);
     expect(h.ogUrl).toBe(h.canonical);
     expect(h.ogTitle).toBe(h.title);
-    expect(h.ogImage).toMatch(/^https?:\/\/.+\/og\/chronos\.jpg$/);
+    // Each page's own preview card; it exists and is 1200 × 630.
+    expect(h.ogImage, route.path).toMatch(
+      new RegExp(`^https?://[^/]+/og/${route.name}\\.jpg$`),
+    );
     expect(h.twitterCard).toBe("summary_large_image");
     expect(h.twitterSite).toBe("@chronosleb");
     // Indexed, with large image previews and full snippets allowed.
@@ -56,7 +60,11 @@ test("every page has its own title, description, canonical URL and preview", asy
 test("the preview image and the logo for search engines exist", async ({
   request,
 }) => {
-  expect((await request.get("/og/chronos.jpg")).status()).toBe(200);
+  for (const route of ROUTES) {
+    const card = await request.get(`/og/${route.name}.jpg`);
+    expect(card.status(), route.name).toBe(200);
+    expect(card.headers()["content-type"]).toBe("image/jpeg");
+  }
   const logo = await request.get("/icon-512.png");
   expect(logo.status()).toBe(200);
   expect(logo.headers()["content-type"]).toBe("image/png");
@@ -137,6 +145,15 @@ test("structured data describes the organisation, the site, each page, its progr
         ["01", "02"].includes(program.n) ? "Course" : "Service",
       );
       expect(item.provider["@id"]).toBe(org["@id"]);
+      if (item["@type"] === "Course") {
+        // Taught in person at the lab in Beirut, on the schedule the page shows.
+        const instance = item.hasCourseInstance;
+        expect(instance.courseMode).toBe("Onsite");
+        expect(instance.courseWorkload).toBe(program.schedule);
+        expect(instance.location.address.addressLocality).toBe("Beirut");
+        expect(item.educationalLevel).toBe(program.aud);
+        expect(item.timeRequired).toBe(program.timeRequired);
+      }
       const crumbs = byId.get(webpage.breadcrumb["@id"]);
       expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
         "Home",
@@ -145,6 +162,16 @@ test("structured data describes the organisation, the site, each page, its progr
       ]);
     }
   }
+});
+
+test("the IndexNow key file is served as plain text", async ({ request }) => {
+  // Bing and the other IndexNow engines fetch it to check the deploy's notice
+  // (scripts/indexnow.mjs) comes from the site.
+  const key = findKey();
+  const response = await request.get(`/${key}.txt`);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/^text\/plain/);
+  expect(await response.text()).toBe(key);
 });
 
 test("the 404 page is not indexed", async ({ page, errors }) => {
