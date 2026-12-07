@@ -103,11 +103,11 @@ remember it for a year), so keep chronosleb.com and its subdomains on HTTPS.
 From the refactor plan, section 14. The site works without them, but these
 need an owner:
 
-1. **Official name.** The domain is decided: chronosleb.com (`SITE_URL`,
-   section 2). Today the site says
-   "Chronos", "CHRONOS LAB" and "Chronos lab": pick one and use it everywhere,
-   including LinkedIn and Google Business Profile. Structured data uses
-   "Chronos" with "CHRONOS LAB" as the alternate name.
+1. **Official name: decided (2026-12-07).** "Chronos", on chronosleb.com
+   (`SITE_URL`, section 2). The site uses it everywhere (`SITE_NAME` in
+   `src/data/seo.js`); the logo sets it in capitals. Structured data keeps
+   "Chronos Lab" as the alternate name only. Still to do outside the site:
+   the same name on LinkedIn and Google Business Profile.
 2. **Public contact facts** (address or city, email, phone, social profiles).
    Showing them is a UI change; once shown, add them to `ORGANIZATION` in
    `src/data/seo.js` so structured data and `llms.txt` carry them.

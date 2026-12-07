@@ -162,7 +162,7 @@ Google says AI Overviews need no special files or schema, and that structured da
 - [ ] **`llms.txt`** [L1]: the name, a one-line summary, and links to the main pages, generated from `src/data`. It is a proposal, not a standard, but cheap.
 - [ ] **Clear facts:** who, what, where, and how to contact. The site has no address, email or phone today. The owners supply them (decision 2); showing them is a separate approved UI change. Until then, JSON-LD holds only visible facts.
 - [ ] **FAQ structured data** only for questions and answers visible on a page. There are none today.
-- [ ] **One name everywhere (NAP).** Today: "Chronos", "CHRONOS LAB", "Chronos lab", "Chronos Space". Pick one, and keep name, address, phone and email identical on the site, in JSON-LD `sameAs`, LinkedIn and Google Business Profile.
+- [x] **One name everywhere (NAP).** Decided 2026-12-07: "Chronos" ("Chronos Lab" only as the structured-data alternate name). Was: "Chronos", "CHRONOS LAB", "Chronos lab", "Chronos Space". Pick one, and keep name, address, phone and email identical on the site, in JSON-LD `sameAs`, LinkedIn and Google Business Profile.
 - [ ] **AI crawler policy** (decision 3):
 
 | Option                     | robots.txt                                                                                                    | Effect                                                                                                                                             |
