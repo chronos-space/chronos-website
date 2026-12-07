@@ -57,9 +57,7 @@ const { program: p } = Astro.props;
         </p>
       </aside>
       <div>
-        <p class="lab-lead" data-reveal>
-          {p.detail}
-        </p>
+        <p class="lab-lead">{p.detail}</p>
         <Label>AREAS OF WORK</Label>
         <ul class="lab-subjects">
           {p.subjects.map((s) => (

@@ -23,7 +23,7 @@ const cards = programs
 
 <div class="lab-program-cards" data-count={cards.length}>
   {cards.map(({ p, still }) => (
-    <a class="lab-program-card" href={programPage(p.n).path} data-reveal>
+    <a class="lab-program-card" href={programPage(p.n).path}>
       <div class="lab-program-card-media">
         {still && (
           <Image

@@ -282,17 +282,19 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
-test("with reduced motion every block is visible at once", async ({
+test("content is in place as the page loads, without fading in", async ({
   browser,
 }) => {
   const context = await newContext(browser, {
     viewport: { width: 390, height: 844 },
-    reducedMotion: "reduce",
   });
   const page = await context.newPage();
   await go(page, "about");
-  await expect(page.locator(".lab-reveal-ready")).toHaveCount(0);
-  await expect(page.locator(".lab-person")).toHaveCount(people.length);
+  const persons = page.locator(".lab-person");
+  await expect(persons).toHaveCount(people.length);
+  // The last person, far below the fold, before any scrolling.
+  await expect(persons.last()).toHaveCSS("opacity", "1");
+  await expect(persons.last()).toHaveCSS("transform", "none");
   await context.close();
 });
 
