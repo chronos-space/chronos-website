@@ -1502,13 +1502,6 @@
   margin-top: 46px;
 }
 
-.rover-program-page .story-outcome-notes h3::before {
-  content: "+";
-  color: #9c3231;
-  margin-right: 12px;
-  font-family: var(--mono);
-}
-
 .rover-program-page .story-program-information {
   background-color: #0a1923;
 }

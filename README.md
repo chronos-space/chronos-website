@@ -140,7 +140,7 @@ src/components/     Head, Header, Footer, Toast
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
   journey/          the homepage journey: a film that scrolling plays
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,
-                    lab-page.js (reveals), exhibits.js (lazy 3D), journey.js and
+                    exhibits.js (lazy 3D), journey.js and
                     journey-film.js (the homepage film), programs-explorer.js and
                     exhibit-film.js (the Programs exhibits), toast.js
 src/three/          the 3D exhibits and the rover story (three.js)
@@ -149,7 +149,7 @@ src/data/           the facts: programs, people, equipment, services, rover, jou
 src/styles/         fonts.css and the global stylesheets, in the order BaseLayout imports them
 src/assets/         logo, fonts, the rover model and the pre-rendered films' frames
                     (journey/ and exhibits/; hashed file names when built)
-public/             files served as they are: favicon, _headers, og/ preview image
+public/             files served as they are: favicon and touch icon, _headers, og/ preview image
 tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
 scripts/            test server, link check, budgets, model compression, test runners,
                     and the git hooks (git-hooks/, installed by npm ci)

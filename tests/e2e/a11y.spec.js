@@ -2,9 +2,8 @@
 // A and AA rules at desktop and phone sizes. Any serious or critical violation
 // fails the test.
 //
-// Pages are checked as a reader finally sees them: with reduced motion, so
-// every block is already revealed; with every <details> open; and with the 3D
-// exhibits loaded.
+// Pages are checked as a reader finally sees them: with reduced motion, with
+// every <details> open, and with the 3D exhibits loaded.
 import AxeBuilder from "@axe-core/playwright";
 import { ROUTES, pageHas3D } from "../site.js";
 import {
@@ -30,13 +29,6 @@ const WCAG = [
 // elements are skipped. Remove an entry once the owners have decided.
 const KNOWN = {
   "color-contrast": [
-    // Small text in the light red #b6544e on the dark #08151e or #0d202c
-    // backgrounds: 3.84:1 and 3.46:1, where 4.5:1 is needed. Fixing it means a
-    // lighter red (or larger text).
-    ".lab-number", // the program numbers on the program cards, and services
-    ".lab-phases span", // "01 / FIRST" … in the phased rollout: programs
-    // The current chapter's number in the journey's chapter navigation: home.
-    '.journey-nav button[aria-current="step"] span',
     // The huge, faint "01" behind each program map is decoration (aria-hidden),
     // which WCAG 1.4.3 exempts; making it readable would change the design.
     ".lab-map-number",

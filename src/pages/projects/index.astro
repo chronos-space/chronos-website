@@ -32,7 +32,7 @@ const STAGES = [
     <section class="lab-section lab-process-section">
       <ol class="lab-process" aria-label="How a project moves">
         {STAGES.map(([stage, step], i) => (
-          <li data-reveal>
+          <li>
             <span>0{i + 1}</span>
             <strong>{stage}</strong>
             <small>{step}</small>
@@ -54,7 +54,7 @@ const STAGES = [
           </article>
         ))}
       </div>
-      <article class="lab-project-feature" data-reveal>
+      <article class="lab-project-feature">
         <Exhibit kind="hand">
           <span class="lab-live-label">ILLUSTRATION</span>
         </Exhibit>

@@ -43,8 +43,6 @@ per page that uses the component, so a page only loads what it shows.
 
 - `chrome.js`: the header's menu (the full-screen sheet on phones and
   tablets) and the footer's year.
-- `lab-page.js` (from `LabPage`): blocks marked `data-reveal` fade in as they
-  come into view, and stay still with reduced motion.
 - `lab-controls.js`: the clipboard-only contact form.
 - `exhibits.js` (from `Exhibit`): each 3D exhibit loads three.js and starts
   when it comes within 400 px of the screen; `whenScene(kind)` gives other
