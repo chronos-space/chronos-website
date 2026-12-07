@@ -25,17 +25,17 @@ Use these exact texts. Don't paraphrase them per platform: the repetition is the
 
 **Name:** Chronos. **Alternate name** (structured data only): Chronos Lab.
 
-**Tagline** (LinkedIn tagline, X bio's first line; 104 characters, at most 120):
+**Tagline** (LinkedIn tagline, X bio's first line; 103 characters, at most 120):
 
-> Engineering lab and startup incubator in Beirut. Accumulating time and effort into a productive society.
+> Lebanese engineering lab and startup incubator. Accumulating time and effort into a productive society.
 
-**One line** (bios, directory summaries, the home page's description; 155 characters, at most 160):
+**One line** (bios, directory summaries, the home page's description; 144 characters, at most 160):
 
-> Chronos is an engineering lab in Beirut that incubates Lebanese projects, startups and initiatives, accumulating time and effort into a productive society.
+> Chronos is a Lebanese engineering lab that incubates projects, startups and initiatives, accumulating time and effort into a productive society.
 
-**Full** (Google Business Profile, LinkedIn "About", Crunchbase, Kompass, llms.txt; 725 characters, at most 750):
+**Full** (Google Business Profile, LinkedIn "About", Crunchbase, Kompass, llms.txt; 724 characters, at most 750):
 
-> Chronos is an engineering lab and startup incubator in Beirut, Lebanon, with a social purpose: accumulating time and effort into a productive society. Lebanon does not lack talent; it lacks institutions that let expertise compound instead of leaving.
+> Chronos is a Lebanese engineering lab and startup incubator in Beirut, with a social purpose: accumulating time and effort into a productive society. Lebanon does not lack talent; it lacks institutions that let expertise compound instead of leaving.
 >
 > Chronos incubates Lebanese projects, startups and initiatives that solve real problems, starting with Lebanon's, and develops products made in Lebanon for local and export markets. It helps students build their projects, from the Pre-University Program for grades 11–12 to university projects, trains graduates in applied skills, and offers engineering, software and 3D printing services.
 >
