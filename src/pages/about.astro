@@ -18,7 +18,7 @@ import {
   WHATSAPP,
   WORK,
 } from "../data/identity.js";
-import { people } from "../data/people.js";
+import { people, personalSites } from "../data/people.js";
 import { programs } from "../data/programs.js";
 import { programPage, route } from "../data/routes.js";
 import Title from "../components/lab/Title.astro";
@@ -223,7 +223,7 @@ const team = `${WORDS.get(people.length) ?? people.length} engineers and softwar
       </SectionHead>
       <div class="lab-people">
         {people.map(([name, role, bio]) => (
-          <Person {name} {role} {bio} />
+          <Person {name} {role} {bio} site={personalSites[name]?.url} />
         ))}
       </div>
     </section>

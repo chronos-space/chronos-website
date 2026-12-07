@@ -1,7 +1,7 @@
 // Search and sharing: titles, descriptions, canonical URLs, preview images,
 // structured data, the sitemap and robots.txt.
 import { FIELDS, PROFILES } from "../../src/data/identity.js";
-import { people } from "../../src/data/people.js";
+import { people, personalSites } from "../../src/data/people.js";
 import { programs } from "../../src/data/programs.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
@@ -120,6 +120,13 @@ test("structured data describes the organisation, the site, each page, its progr
     if (route.name === "about") {
       expect(persons.map((p) => p.name)).toEqual(people.map(([name]) => name));
       for (const p of persons) expect(p.memberOf["@id"]).toBe(org["@id"]);
+      // A person with their own site gets that site's ID for them.
+      const rami = persons.find((p) => p.name === "Rami Kronbi");
+      expect(rami["@id"]).toBe("https://ramikronbi.com/#person");
+      expect(rami.url).toBe("https://ramikronbi.com/");
+      expect(rami.sameAs).toEqual(["https://www.linkedin.com/in/rami-kronbi/"]);
+      const others = persons.filter((p) => !personalSites[p.name]);
+      for (const p of others) expect(p["@id"], p.name).toBeUndefined();
     } else expect(persons, route.path).toEqual([]);
 
     const program = programs.find((p) => p.n === route.program);
