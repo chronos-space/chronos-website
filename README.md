@@ -199,8 +199,10 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 
 Each page gets its title and description from its own visible copy
 (`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
-1200×630 preview image (`public/og/chronos.jpg`, made from the real home page
-by `node scripts/make-og-image.mjs`), and structured data (JSON-LD) built only
+1200×630 preview card per page (`public/og/<page>.jpg`, made from each page's
+own headline and description by `npm run og:cards` after a build; run it again
+when a page's title, headline or description changes), and structured data
+(JSON-LD) built only
 from facts the site shows. Its logo for search engines is the brand kit's
 square gear (`public/icon-512.png`). Pages allow large image previews and full
 snippets (`max-image-preview:large`). Astro writes `sitemap-index.xml`, with

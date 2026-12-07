@@ -46,18 +46,19 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                            | Command                                                                                       |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| Node                            | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
-| Install                         | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
-| Add or change a dependency      | `npm install <package>` (saves the exact version)                                             |
-| Change how Chronos is described | edit `src/data/identity.js`, then `npm run facts`                                             |
-| Run locally                     | `npm run dev` (http://localhost:4321/)                                                        |
-| The built site                  | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
-| Format and lint                 | `npm run format`, `npm run lint`                                                              |
-| Test                            | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
-| Quick loop                      | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
-| **What CI runs**                | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
+| What                                           | Command                                                                                       |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Node                                           | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
+| Install                                        | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
+| Add or change a dependency                     | `npm install <package>` (saves the exact version)                                             |
+| Change how Chronos is described                | edit `src/data/identity.js`, then `npm run facts`                                             |
+| Change a page's title, headline or description | then `npm run build && npm run og:cards` (its link-preview card)                              |
+| Run locally                                    | `npm run dev` (http://localhost:4321/)                                                        |
+| The built site                                 | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
+| Format and lint                                | `npm run format`, `npm run lint`                                                              |
+| Test                                           | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
+| Quick loop                                     | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
+| **What CI runs**                               | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
 
 ### First-time setup (agents: do this before any work)
 

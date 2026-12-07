@@ -11,6 +11,8 @@ export const programs = [
     title: "Pre-University Program",
     aud: "Grades 11–12",
     duration: "2 months",
+    // The duration for structured data (ISO 8601), where it's one figure.
+    timeRequired: "P2M",
     schedule: "4 hours weekly, on weekends",
     theme: "Explore your future.",
     summary:
