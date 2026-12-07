@@ -30,7 +30,7 @@ test("every page has its own title, description, canonical URL and preview", asy
   for (const route of ROUTES) {
     await page.goto(route.path);
     const h = await head(page);
-    expect(h.title, route.path).toMatch(/CHRONOS/);
+    expect(h.title, route.path).toMatch(/Chronos/);
     expect(h.description?.length, route.path).toBeGreaterThan(50);
     expect(h.description.length, route.path).toBeLessThanOrEqual(200);
     expect(new URL(h.canonical).pathname, route.path).toBe(route.path);

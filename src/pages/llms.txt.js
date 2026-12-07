@@ -1,7 +1,7 @@
 // llms.txt (https://llmstxt.org/): a short, plain summary of the site for AI
 // tools, generated from src/data so it never disagrees with the pages.
 import { ROUTES } from "../data/routes.js";
-import { ORGANIZATION, pageMeta } from "../data/seo.js";
+import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
 
 export function GET({ site }) {
@@ -9,7 +9,7 @@ export function GET({ site }) {
   const page = (name) => {
     const route = ROUTES.find((r) => r.name === name);
     const { title, description } = pageMeta(route);
-    return `- [${title.replace(/ — CHRONOS$/, "")}](${url(route.path)}): ${description}`;
+    return `- [${title.replace(` — ${SITE_NAME}`, "")}](${url(route.path)}): ${description}`;
   };
   const program = (p) => {
     const route = ROUTES.find((r) => r.program === p.n);

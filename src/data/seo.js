@@ -5,12 +5,16 @@
 // no address, phone, email, dates or prices until the site shows them.
 import { programs } from "./programs.js";
 
-export const SITE_NAME = "CHRONOS";
+// One name everywhere: "Chronos" (the owners' decision, 2026-12-07). The
+// logo is set in capitals; titles and metadata use the name as written.
+// "Chronos Lab" is only the alternate name search engines read, so someone
+// who searches for it still finds the site.
+export const SITE_NAME = "Chronos";
 
 /** Facts about Chronos that the site shows (header, footer, home page). */
 export const ORGANIZATION = {
   name: "Chronos",
-  alternateName: "CHRONOS LAB",
+  alternateName: "Chronos Lab",
   description:
     "Chronos is a technology and engineering laboratory in Lebanon. Develop skills. Build products. Create what stays.",
   country: "LB",
@@ -18,7 +22,7 @@ export const ORGANIZATION = {
 
 const PAGES = {
   home: {
-    title: "CHRONOS — Build what stays.",
+    title: "Chronos — Engineering laboratory in Lebanon",
     description: ORGANIZATION.description,
   },
   programs: {
@@ -116,6 +120,7 @@ export function structuredData({ route, site, logo }) {
     graph.push({
       "@type": "WebSite",
       name: ORGANIZATION.name,
+      alternateName: ORGANIZATION.alternateName,
       url: url("/"),
       publisher: { "@id": orgId },
     });
