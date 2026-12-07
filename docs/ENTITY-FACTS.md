@@ -84,11 +84,11 @@ One URL per profile, exactly as written here, in every link and in `sameAs`. The
 
 ## People
 
-| Person      | How the name is written | Never       | Personal site                                                   |
-| ----------- | ----------------------- | ----------- | --------------------------------------------------------------- |
-| Rami Kronbi | Rami Kronbi             | Rami Kronby | `https://ramikronbi.com/` (ID `https://ramikronbi.com/#person`) |
+| Person      | How the name is written | Never       | Personal site                                                   | LinkedIn                                   | Linked from                                                                                                    |
+| ----------- | ----------------------- | ----------- | --------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Rami Kronbi | Rami Kronbi             | Rami Kronby | `https://ramikronbi.com/` (ID `https://ramikronbi.com/#person`) | `https://www.linkedin.com/in/rami-kronbi/` | Our story (his name), structured data; ramikronbi.com links back (About, home) and names Chronos in `worksFor` |
 
-Add each team member here once they agree to be linked: their name as they write it, their LinkedIn URL and any personal site.
+Add each team member here once they agree to be linked: their name as they write it, their LinkedIn URL and any personal site. The site reads the links from `personalSites` in `src/data/people.js`.
 
 ## Pictures
 

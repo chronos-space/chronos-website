@@ -2,7 +2,7 @@
 import { equipment } from "../../src/data/equipment.js";
 import { FOUNDED, KIND, PROFILES, PURPOSE } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
-import { people } from "../../src/data/people.js";
+import { people, personalSites } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
 import {
   expect,
@@ -120,7 +120,13 @@ test("the team", async ({ page }) => {
   await expect(page.locator(".lab-people .lab-person")).toHaveCount(
     people.length,
   );
-  await expect(page.locator(".lab-people a")).toHaveCount(0);
+  // Only names with a personal site are links, to that site.
+  const linked = Object.entries(personalSites);
+  await expect(page.locator(".lab-people a")).toHaveCount(linked.length);
+  for (const [name, site] of linked)
+    await expect(
+      page.locator(".lab-person h3 a", { hasText: name }),
+    ).toHaveAttribute("href", site.url);
 });
 
 test("Our story gives Chronos at a glance", async ({ page }) => {

@@ -675,6 +675,21 @@ body.lab-site {
   margin-bottom: 8px;
 }
 
+/* A name linked to the person's own site. */
+.lab-people h3 a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .lab-people h3 a:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
 .lab-people p {
   font-size: 15px;
 }

@@ -47,3 +47,17 @@ export const people = [
     "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
   ],
 ];
+
+/**
+ * People's own sites, once they agree to be linked (docs/ENTITY-FACTS.md,
+ * People). Our story links the name to the site, and structured data uses
+ * the site's own ID for the person, so search engines join the two pages.
+ * @type {Record<string, { url: string, id: string, profiles: string[] }>}
+ */
+export const personalSites = {
+  "Rami Kronbi": {
+    url: "https://ramikronbi.com/",
+    id: "https://ramikronbi.com/#person",
+    profiles: ["https://www.linkedin.com/in/rami-kronbi/"],
+  },
+};

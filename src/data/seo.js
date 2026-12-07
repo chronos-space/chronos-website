@@ -17,7 +17,7 @@ import {
   PHONE,
   PROFILES,
 } from "./identity.js";
-import { people } from "./people.js";
+import { people, personalSites } from "./people.js";
 import { programs } from "./programs.js";
 
 // The name and description come from identity.js, the one place they are
@@ -220,16 +220,20 @@ export function structuredData({ route, site, logo }) {
     });
   }
 
-  // The team, as Our story shows it: name and role. Nobody is a founder
-  // until the owners decide (docs/ENTITY-FACTS.md).
+  // The team, as Our story shows it: name and role, and the person's own
+  // site where the page links it (with that site's ID for them). Nobody is
+  // a founder until the owners decide (docs/ENTITY-FACTS.md).
   if (route.name === "about")
-    for (const [name, role] of people)
+    for (const [name, role] of people) {
+      const site = personalSites[name];
       graph.push({
         "@type": "Person",
+        ...(site && { "@id": site.id, url: site.url, sameAs: site.profiles }),
         name,
         jobTitle: role,
         memberOf: { "@id": orgId },
       });
+    }
 
   if (crumbs.length > 1)
     graph.push({
