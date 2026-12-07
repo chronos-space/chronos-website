@@ -50,7 +50,9 @@ http://localhost:4321/programs/pre-university/. To check the production build in
   documentation-only changes skip it. Its `check` is required, so a pull
   request whose checks fail can't be merged.
 - **A merge to `main` (a release, see [Releases](#releases)):** `deploy.yml`
-  checks again, then deploys to https://chronosleb.com.
+  checks again, then deploys to https://chronosleb.com and tells Bing and the
+  other IndexNow search engines that the pages changed
+  (`scripts/indexnow.mjs`; `npm run indexnow -- --dry-run` shows the notice).
 
 So the usual mistakes show up on your laptop within a minute, and CI, whose
 minutes are shared and limited, is what stops them. When the `pre-commit`

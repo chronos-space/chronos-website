@@ -202,6 +202,9 @@ docs/              architecture, the refactor plan, official content, decisions 
   it and run `npm run film:encode` (`chronos-journey-blender/film/README.md`).
   Keep the text side of a journey frame dark and quiet. The films draw
   pictures, not WebGL: their tests are not tagged `@webgl`.
+- Never rename, delete or add to the `public/<32 hex characters>.txt` file: it
+  is the IndexNow key (`scripts/indexnow.mjs`), checked by Bing and the other
+  engines. A new key needs the same name and content, and only one may exist.
 - A part of the site that isn't ready gets an entry in `src/data/upcoming.js`
   (shown on `/coming-soon/`). Pages don't show empty frames, "pending" notes
   or markers for it: the section is added when its content is real. State
