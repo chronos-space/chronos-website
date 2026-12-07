@@ -179,6 +179,13 @@ docs/              architecture, the refactor plan, official content, decisions 
 - `@playwright/test` and the Playwright image in `ci.yml` and `deploy.yml`
   (`mcr.microsoft.com/playwright:v<version>-noble`) must be the same version:
   upgrade them together, by hand. Dependabot skips it.
+- `package.json` overrides the `chrome-launcher` of `@lhci/cli` with the
+  version Lighthouse itself uses. Lighthouse CI 0.16.1 asks for 0.13.4, which
+  brings in `rimraf` 3 and a `glob` with a security advisory
+  (GHSA-c6wh-w8c3-cv3g); it only calls `Launcher.getInstallations()`, which
+  works the same in 1.x. When Lighthouse moves to a newer `chrome-launcher`,
+  move the override with it; drop it once a Lighthouse CI release asks for
+  1.x itself.
 - Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
   Blender export in `rover-blender/` and run `npm run model:optimize`.
 - Never edit the films' frames (`src/assets/journey/`, `src/assets/exhibits/`)
