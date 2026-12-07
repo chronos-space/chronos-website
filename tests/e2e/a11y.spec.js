@@ -73,19 +73,6 @@ async function seriousViolations(page) {
 async function settle(page) {
   await page.locator("#app > *").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  // Exhibits load when they come near the screen: visit each one.
-  for (const exhibit of await page
-    .locator("#hero-canvas, #space-visual, [data-scene]")
-    .all()) {
-    await exhibit.scrollIntoViewIfNeeded();
-    await exhibit.locator("canvas, .webgl-message").first().waitFor();
-  }
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForFunction(() =>
-    [
-      ...document.querySelectorAll("#hero-canvas, #space-visual, [data-scene]"),
-    ].every((el) => el.querySelector("canvas, .webgl-message")),
-  );
   if (await page.locator(".rover-narrative").count()) await roverReady(page);
   // The homepage journey, and each exhibit of the Programs page, once it has
   // loaded (or given up).
@@ -96,6 +83,12 @@ async function settle(page) {
     if (!(await exhibit.count())) continue;
     await exhibit.scrollIntoViewIfNeeded();
     await page.locator(`.pe-${kind}[data-${kind}-ready]`).waitFor();
+  }
+  // The exhibit films on Projects, Sign Language and The space.
+  for (const film of await page.locator("[data-film]").all()) {
+    const kind = await film.getAttribute("data-film");
+    await film.scrollIntoViewIfNeeded();
+    await page.locator(`[data-film][data-${kind}-ready]`).first().waitFor();
   }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.evaluate(() => {

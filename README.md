@@ -1,7 +1,8 @@
 # Chronos website
 
 The website of Chronos, an independent engineering laboratory in Lebanon: a
-static site with real three.js exhibits and a scroll-controlled 3D rover.
+static site with exhibits rendered in Blender and a scroll-controlled 3D
+rover.
 
 The site is moving to Astro and Cloudflare in small steps, without changing
 how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
@@ -140,10 +141,10 @@ src/components/     Head, Header, Footer, Toast
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
   journey/          the homepage journey: a film that scrolling plays
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,
-                    exhibits.js (lazy 3D), journey.js and
+                    films.js (exhibit films), journey.js and
                     journey-film.js (the homepage film), programs-explorer.js and
                     exhibit-film.js (the Programs exhibits), toast.js
-src/three/          the 3D exhibits and the rover story (three.js)
+src/three/          the rover story (three.js)
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
 src/styles/         fonts.css and the global stylesheets, in the order BaseLayout imports them
@@ -176,10 +177,9 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 
 ## Performance
 
-- Pages without 3D load 1 to 4 KB of JavaScript (gzip). The pages with 3D
-  load three.js after the page or when an exhibit comes near the screen
-  (165 to 199 KB gzip; the home page and Programs are closest to the 200 KB
-  budget).
+- Pages load 1 to 6 KB of JavaScript (gzip); the exhibits are pre-rendered
+  films. Only the Pre-University page has live 3D (the rover story): it loads
+  three.js after the page (171 KB gzip, within the 200 KB budget).
 - One stylesheet (21 KB gzip). Fonts are self-hosted and preloaded: no
   requests to Google. The only outside request is Cloudflare Web Analytics
   (below).

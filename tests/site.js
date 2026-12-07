@@ -12,11 +12,11 @@ export const SITE_DIR = "dist";
 
 /**
  * Markup that only a page with 3D has. scripts/check-budgets.mjs uses it too.
- * The homepage journey and the Programs exhibits aren't in it: they are
- * pre-rendered films, drawn as pictures, with no WebGL.
+ * The homepage journey and the exhibits (Programs, Projects, Sign Language,
+ * The space) aren't in it: they are pre-rendered films, drawn as pictures,
+ * with no WebGL.
  */
-export const HAS_3D =
-  /id="hero-canvas"|id="space-visual"|data-scene=|rover-narrative/;
+export const HAS_3D = /rover-narrative/;
 
 /** Whether the built page draws 3D (WebGL), by its name or "404". */
 export function pageHas3D(name) {

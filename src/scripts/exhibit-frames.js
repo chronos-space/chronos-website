@@ -1,6 +1,7 @@
-// The Programs exhibits' films (src/assets/exhibits/, written by
-// scripts/encode-film.mjs): each exhibit's frames in order, and where the
-// network's nodes are in every frame. Loaded only on the Programs page.
+// The exhibit films (src/assets/exhibits/, written by scripts/encode-film.mjs):
+// each exhibit's frames in order, and where the network's nodes are in every
+// frame. Loaded by the Programs page and by Film.astro (films.js); only
+// the frames a page plays are fetched.
 import network from "../assets/exhibits/network.json";
 
 const files = import.meta.glob("../assets/exhibits/*/*.avif", {
@@ -9,7 +10,7 @@ const files = import.meta.glob("../assets/exhibits/*/*.avif", {
   import: "default",
 });
 
-/** The frames of one exhibit ("rover", "network", "glove" or "workspace"). */
+/** The frames of one exhibit ("rover", "network", "glove", "workspace" or "circuit"). */
 const frames = (kind) =>
   Object.keys(files)
     .filter((path) => path.includes(`/exhibits/${kind}/`))
@@ -21,4 +22,5 @@ export const films = {
   network: { frames: frames("network"), labels: network },
   glove: { frames: frames("glove") },
   workspace: { frames: frames("workspace") },
+  circuit: { frames: frames("circuit") },
 };

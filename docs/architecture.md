@@ -44,9 +44,9 @@ per page that uses the component, so a page only loads what it shows.
 - `chrome.js`: the header's menu (the full-screen sheet on phones and
   tablets) and the footer's year.
 - `lab-controls.js`: the clipboard-only contact form.
-- `exhibits.js` (from `Exhibit`): each 3D exhibit loads three.js and starts
-  when it comes within 400 px of the screen; `whenScene(kind)` gives other
-  scripts the running scene. The rover story (`RoverStory`) starts at once.
+- `films.js` (from `Film`): the exhibit films on Projects, Sign Language and
+  The space (`exhibit-film.js` plays them): the still in the page, then, on
+  a large screen with motion allowed, the film, played as it scrolls past.
 - `journey.js` (from `Journey`): starts the homepage film
   (`journey-film.js`) and fetches only the frames for the screen's shape.
 - `programs-explorer.js` (from the Programs page): the scroll-driven scenes,
@@ -56,7 +56,6 @@ per page that uses the component, so a page only loads what it shows.
 
 ## 3D
 
-- `src/three/scenes.js`: the arm, hand, drive and electronics exhibits.
 - The rover (Program 01): `src/components/rover/RoverStory.astro` is its
   markup, with `RoverChapter` and `RoverFacts`; its data is `src/data/rover.js`.
   `src/three/rover-experience.js` combines the full-width canvas and the

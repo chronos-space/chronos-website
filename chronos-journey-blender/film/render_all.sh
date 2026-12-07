@@ -1,6 +1,6 @@
 #!/bin/sh
 # Render everything this folder makes: the homepage film (desktop frames
-# first, then the phone ones) and the Programs page's four exhibits.
+# first, then the phone ones) and the exhibits.
 # Frames that already exist are skipped, so an interrupted run can be resumed.
 #   BLENDER=/path/to/blender sh chronos-journey-blender/film/render_all.sh
 set -eu
@@ -16,6 +16,6 @@ for aspect in wide tall; do
     run "$shot" "$aspect"
   done
 done
-for shot in exhibit_rover exhibit_network exhibit_glove exhibit_workspace; do
+for shot in exhibit_rover exhibit_network exhibit_glove exhibit_workspace exhibit_circuit; do
   run "$shot" exhibit
 done
