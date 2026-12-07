@@ -1,6 +1,7 @@
 ---
 // The site footer. The year is written at build time and kept current in the
 // browser.
+import { EMAIL, WHATSAPP } from "../data/identity.js";
 import logo from "../assets/chronos-logo.webp";
 import { url } from "../data/routes.js";
 
@@ -27,6 +28,10 @@ const LINKS = [
         />
       </a>
       <p>Made in Lebanon.</p>
+      <p class="footer-contact">
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a> ·{" "}
+        <a href={WHATSAPP}>WhatsApp</a>
+      </p>
     </div>
     <div class="footer-links">
       {LINKS.map(([key, label]) => (

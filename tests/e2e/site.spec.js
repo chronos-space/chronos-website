@@ -121,21 +121,48 @@ test("the team", async ({ page }) => {
   await expect(page.locator(".lab-people a")).toHaveCount(0);
 });
 
-test("the contact form copies the inquiry and sends nothing", async ({
+test("the contact form opens an email or a WhatsApp message, ready to send", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // WhatsApp opens in a new window: record it instead.
+  await page.addInitScript(() => {
+    window.open = (url) => (document.documentElement.dataset.opened = url);
+  });
   await go(page, "contact");
+  // The details beside the form, as links.
+  await expect(
+    page.locator('.lab-contact a[href="mailto:team@chronosleb.com"]'),
+  ).toHaveText("team@chronosleb.com");
+  await expect(
+    page.locator('.lab-contact a[href="https://wa.me/96171170226"]'),
+  ).toHaveText("+961 71 170 226");
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
-  await page.getByRole("button", { name: "Copy inquiry" }).click();
-  await expect(page.locator("#toast")).toContainText("No message was sent");
-  await expect(page.locator("#toast")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "Test inquiry",
+  await page.getByRole("button", { name: "Send by email" }).click();
+  const mail = await page.locator("#contact-form").getAttribute("data-sent");
+  expect(mail).toMatch(/^mailto:team@chronosleb\.com\?subject=/);
+  expect(decodeURIComponent(mail)).toContain("Test inquiry, not sent.");
+  expect(decodeURIComponent(mail)).toContain("Browser QA (qa@example.com)");
+  await page.getByRole("button", { name: "Send on WhatsApp" }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-opened",
+    /^https:\/\/wa\.me\/96171170226\?text=.*Test%20inquiry/,
   );
+});
+
+test("every page's footer gives the email and WhatsApp", async ({ page }) => {
+  for (const name of ["home", "about", "contact"]) {
+    await go(page, name);
+    await expect(
+      page.locator('.footer-contact a[href="mailto:team@chronosleb.com"]'),
+      name,
+    ).toBeVisible();
+    await expect(
+      page.locator('.footer-contact a[href="https://wa.me/96171170226"]'),
+      name,
+    ).toBeVisible();
+  }
 });
 
 test("without JavaScript: the contact form can't send, the rover story reads", async ({
@@ -148,7 +175,10 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
   await expect(
-    page.getByRole("button", { name: "Copy inquiry" }),
+    page.getByRole("button", { name: "Send by email" }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Send on WhatsApp" }),
   ).toBeDisabled();
   await page.press("#name", "Enter");
   expect(page.url()).not.toContain("qa%40example.com");

@@ -1,6 +1,6 @@
 // llms.txt (https://llmstxt.org/): a short, plain summary of the site for AI
 // tools, generated from src/data so it never disagrees with the pages.
-import { DESCRIPTION } from "../data/identity.js";
+import { DESCRIPTION, EMAIL, PHONE } from "../data/identity.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
@@ -23,7 +23,7 @@ export function GET({ site }) {
     "",
     DESCRIPTION.join("\n\n"),
     "",
-    "Programs launch gradually; ask the team about current availability. Public contact details are not published yet: use the contact page.",
+    `Programs launch gradually; ask the team about current availability. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page.`,
     "",
     "## Programs",
     "",

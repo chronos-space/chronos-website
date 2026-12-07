@@ -2,8 +2,16 @@
 //
 // Everything here comes from copy that is visible on the page, or from
 // the modules in src/data/. Structured data must match what people can read:
-// no address, phone, email, dates or prices until the site shows them.
-import { ALTERNATE_NAME, NAME, ONE_LINE } from "./identity.js";
+// the city, email and phone (shown on Contact and in the footer), but no
+// street address, dates or prices until the site shows them.
+import {
+  ALTERNATE_NAME,
+  CITY,
+  EMAIL,
+  NAME,
+  ONE_LINE,
+  PHONE,
+} from "./identity.js";
 import { programs } from "./programs.js";
 
 // The name and description come from identity.js, the one place they are
@@ -110,7 +118,17 @@ export function structuredData({ route, site, logo }) {
       logo: url(logo),
       address: {
         "@type": "PostalAddress",
+        addressLocality: CITY,
         addressCountry: ORGANIZATION.country,
+      },
+      // Shown on the Contact page and in every page's footer.
+      email: EMAIL,
+      telephone: PHONE.replaceAll(" ", ""),
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "general inquiries",
+        email: EMAIL,
+        telephone: PHONE.replaceAll(" ", ""),
       },
     },
   ];

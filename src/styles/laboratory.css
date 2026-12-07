@@ -948,6 +948,19 @@ body.lab-site {
   padding-top: 0;
 }
 
+/* Contact: email, WhatsApp and city beside the form. */
+.lab-facts-single {
+  grid-template-columns: 1fr;
+}
+
+.lab-contact a {
+  color: var(--lab-paper);
+  text-decoration: underline;
+  text-decoration-color: var(--lab-rule);
+  text-underline-offset: 5px;
+  overflow-wrap: anywhere;
+}
+
 .lab-form {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -260,6 +260,18 @@ html.menu-open .nav-header-cta {
   color: var(--lab-muted);
 }
 
+/* The email and WhatsApp under "Made in Lebanon.": on every page. */
+.footer-top .footer-contact {
+  margin-top: 8px;
+}
+
+.footer-contact a {
+  color: var(--lab-paper);
+  text-decoration: underline;
+  text-decoration-color: var(--lab-rule);
+  text-underline-offset: 4px;
+}
+
 .footer-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(140px, auto));

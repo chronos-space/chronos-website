@@ -43,7 +43,9 @@ per page that uses the component, so a page only loads what it shows.
 
 - `chrome.js`: the header's menu (the full-screen sheet on phones and
   tablets) and the footer's year.
-- `lab-controls.js`: the clipboard-only contact form.
+- `lab-controls.js`: the contact form, which opens the visitor's email app
+  (to the address in `src/data/identity.js`) or WhatsApp with the inquiry,
+  ready to send. The site itself sends nothing.
 - `films.js` (from `Film`): the exhibit films on Projects, Sign Language and
   The space (`exhibit-film.js` plays them): the still in the page, then, on
   a large screen with motion allowed, the film, played as it scrolls past.

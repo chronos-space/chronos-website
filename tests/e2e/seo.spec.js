@@ -74,10 +74,13 @@ test("structured data describes the organisation, programs and breadcrumbs", asy
     // Square and at least 112 × 112, as Google asks: the brand kit's gear.
     expect(org.logo).toMatch(/\/icon-512\.png$/);
     expect(org.address.addressCountry).toBe("LB");
-    // Only facts the site shows: no invented contact details.
-    expect(
-      org.telephone ?? org.email ?? org.address.streetAddress,
-    ).toBeUndefined();
+    // Only facts the site shows: the city, email and phone (Contact page,
+    // footer), but no street address until it's public.
+    expect(org.address.addressLocality).toBe("Beirut");
+    expect(org.email).toBe("team@chronosleb.com");
+    expect(org.telephone).toBe("+96171170226");
+    expect(org.contactPoint.email).toBe("team@chronosleb.com");
+    expect(org.address.streetAddress).toBeUndefined();
     const program = programs.find((p) => p.n === route.program);
     if (program) {
       const item = data["@graph"].find((n) => n.name === program.title);

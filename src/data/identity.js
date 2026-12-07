@@ -33,3 +33,14 @@ export const DESCRIPTION = [
   "Chronos incubates Lebanese projects, startups and initiatives that solve real problems, starting with Lebanon's, and develops products made in Lebanon for local and export markets. It helps students build their projects, from the Pre-University Program for grades 11–12 to university projects, trains graduates in applied skills, and offers engineering, software and 3D printing services.",
   "The lab is a working environment for electronics, design, fabrication and assembly.",
 ];
+
+/**
+ * Public contact details (the owners, 2026-12-07). They show on the Contact
+ * page and in the footer, so structured data may state them too. The street
+ * address and opening hours stay private until the public launch.
+ */
+export const EMAIL = "team@chronosleb.com";
+export const PHONE = "+961 71 170 226";
+export const WHATSAPP = "https://wa.me/96171170226";
+export const CITY = "Beirut";
+export const COUNTRY = "Lebanon";
