@@ -16,24 +16,24 @@ export const ORGANIZATION = {
   name: "Chronos",
   alternateName: "Chronos Lab",
   description:
-    "Chronos is a technology and engineering laboratory in Lebanon. Develop skills. Build products. Create what stays.",
+    "Chronos is an engineering lab and startup incubator in Beirut, Lebanon: products that solve real problems, made in Lebanon for local and export markets.",
   country: "LB",
 };
 
 const PAGES = {
   home: {
-    title: "Chronos — Engineering laboratory in Lebanon",
+    title: "Chronos — Engineering lab and startup incubator in Lebanon",
     description: ORGANIZATION.description,
   },
   programs: {
     title: "Programs",
     description:
-      "Four connected programs develop expertise, advance products, and support productive enterprises. Launch is phased as the laboratory’s capacity grows.",
+      "Four connected programs: pre-university and applied-skills training, product development and startup incubation, and engineering services. They launch gradually.",
   },
   projects: {
     title: "Projects and product development",
     description:
-      "University-initiated and Chronos-initiated projects connect research, technical development and economic feasibility.",
+      "Products and startups in development at Chronos: university projects and Chronos’s own, from idea to production.",
   },
   "sign-language": {
     title: "Sign Language Project",
@@ -46,9 +46,9 @@ const PAGES = {
       "Shared tools, workspace, and technical knowledge support hands-on training and product development.",
   },
   services: {
-    title: "Engineering services",
+    title: "Engineering, software and 3D printing services",
     description:
-      "Technical work connects the lab’s team and students to real business challenges. Service revenue is reinvested into the laboratory’s infrastructure.",
+      "Engineering, software and 3D printing for individuals, businesses and institutions, by the lab’s team and students. Revenue is reinvested in the lab.",
   },
   about: {
     title: "Our story",
