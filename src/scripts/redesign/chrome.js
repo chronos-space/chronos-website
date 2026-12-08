@@ -148,11 +148,17 @@ export function startChrome() {
   startLock();
 }
 
-/** Any [data-topic] link picks that topic in the contact form. */
+/**
+ * Any [data-topic] link ("Ask about this program", "Bring your project")
+ * unfolds the contact card's form with that topic picked.
+ */
 export function startTopics() {
   const select = document.getElementById("topic");
+  const compose = document.getElementById("compose");
   document.addEventListener("click", (e) => {
     const link = e.target.closest("[data-topic]");
-    if (link) select.value = link.dataset.topic;
+    if (!link) return;
+    select.value = link.dataset.topic;
+    if (compose) compose.open = true;
   });
 }
