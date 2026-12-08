@@ -15,6 +15,8 @@
 // page shows the landing, the chapters with their stills and the name in
 // still dots (CSS).
 
+import { scrollToY, smoothScrolling } from "./scroll.js";
+
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -25,7 +27,10 @@ const HOLD = 0.06; // the share of the scroll that keeps the landing
 const OUT = 0.17; // the share that turns the last shot into the name
 const END = 1 - OUT;
 const HERO_SHOT = 3; // the landing plays the production scene on a loop
-const EASE = 7.5; // how quickly the playhead catches up with the scroll
+// How quickly the playhead catches up with the scroll. With smooth page
+// scrolling the scroll itself already glides, so the film follows it closer.
+const EASE = 7.5;
+const EASE_SMOOTH = 11;
 const HERO_FPS = 10; // the landing's loop, blended between frames
 const FLOW_MS = 40; // the name's dots move about 25 times a second
 const HERO_MS = 33; // the landing redraws about 30 times a second at rest
@@ -127,6 +132,30 @@ function play(film) {
     }
   };
   const list = (shot) => film_?.[shot] ?? null;
+  // Ask again for the frames just ahead of the playhead to be decoded. The
+  // browser can't hold all the film's frames decoded at once and lets some
+  // go; asking ahead, off the main thread, means a frame is ready by the
+  // time it's drawn instead of being decoded in the middle of a scroll.
+  const AHEAD = 12;
+  const warm = (shot, at, dir) => {
+    const l = list(shot);
+    if (!l) return;
+    const c = Math.round(at * (l.length - 1));
+    const now = performance.now();
+    for (let k = -2; k <= AHEAD; k++) {
+      const f = l[c + k * (dir < 0 ? -1 : 1)];
+      if (f?.state !== "ready" || f.warming || now - (f.warm ?? 0) < 1500)
+        continue;
+      f.warming = true;
+      f.image
+        .decode()
+        .catch(() => {})
+        .finally(() => {
+          f.warming = false;
+          f.warm = performance.now();
+        });
+    }
+  };
   const count = (shot) => list(shot)?.length ?? 1;
   // The nearest decoded frame to `index`, or nothing yet.
   const nearest = (shot, index) => {
@@ -192,11 +221,7 @@ function play(film) {
     const top = filmTop - scrollY;
     return top < innerHeight && top + film.offsetHeight > 0;
   };
-  const goTo = (p) =>
-    scrollTo({
-      top: filmTop - stickTop + p * span,
-      behavior: reduced.matches ? "auto" : "smooth",
-    });
+  const goTo = (p) => scrollToY(filmTop - stickTop + p * span);
 
   // ---- The ending's dither: the dots' grid, the wordmark as a mask on it,
   // and the last shot read once as light and dark at the same resolution.
@@ -334,7 +359,10 @@ function play(film) {
     const visible = onScreen() && !document.hidden;
     // Off screen, there's nothing to ease: be where the scroll is.
     if (!visible) current = target;
-    else current += (target - current) * (1 - Math.exp(-dt * EASE));
+    else
+      current +=
+        (target - current) *
+        (1 - Math.exp(-dt * (smoothScrolling() ? EASE_SMOOTH : EASE)));
     if (Math.abs(current - target) < 0.00025) current = target;
     const moving = current !== target;
     const landing = visible && current < HOLD * 0.25;
@@ -359,6 +387,16 @@ function play(film) {
     if (film_ && moving) {
       plan();
       pump();
+      const q = Math.min((current - HOLD) / seg, shots - 1e-6);
+      const shot = Math.max(0, Math.floor(q));
+      const dir = target - current;
+      warm(shot, current < HOLD ? 0 : q - shot, dir);
+      if (q - shot > 0.75 && shot + 1 < shots) warm(shot + 1, 0, 1);
+      if (q - shot < 0.25 && shot > 0) warm(shot - 1, 1, -1);
+    }
+    if (landing) {
+      const n = count(HERO_SHOT) - 1;
+      warm(HERO_SHOT, n ? heroPos / n : 0, heroDir);
     }
     if (visible && (moving || landing || flowing)) wake();
     else lastTime = 0;
