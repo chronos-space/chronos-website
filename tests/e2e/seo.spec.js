@@ -1,6 +1,12 @@
 // Search and sharing: titles, descriptions, canonical URLs, preview images,
 // structured data, the sitemap and robots.txt.
-import { FIELDS, LISTINGS, PROFILES } from "../../src/data/identity.js";
+import {
+  FIELDS,
+  LISTINGS,
+  MAP,
+  PROFILES,
+  STREET,
+} from "../../src/data/identity.js";
 import { people, personalSites } from "../../src/data/people.js";
 import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
@@ -98,14 +104,16 @@ test("structured data describes the organisation, the site, each page, its progr
     // Square and at least 112 × 112, as Google asks: the brand kit's gear.
     expect(org.logo).toMatch(/\/icon-512\.png$/);
     expect(org.address.addressCountry).toBe("LB");
-    // Only facts the site shows: the city, email and phone (Contact page,
-    // footer) and the founding date (Our story), but no street address or
+    // Only facts the site shows: the address, email and phone (Contact page,
+    // footer) and the founding date (Our story), but no opening hours or
     // founders until it shows them.
+    expect(org.address.streetAddress).toBe(STREET);
     expect(org.address.addressLocality).toBe("Beirut");
+    expect(org.hasMap).toBe(MAP);
     expect(org.email).toBe("team@chronosleb.com");
     expect(org.telephone).toBe("+96171170226");
     expect(org.contactPoint.email).toBe("team@chronosleb.com");
-    expect(org.address.streetAddress).toBeUndefined();
+    expect(org.openingHoursSpecification).toBeUndefined();
     expect(org.foundingDate).toBe("2026-12");
     expect(org.foundingLocation.name).toBe("Beirut, Lebanon");
     expect(org.founder).toBeUndefined();
@@ -148,10 +156,11 @@ test("structured data describes the organisation, the site, each page, its progr
       );
       expect(item.provider["@id"]).toBe(org["@id"]);
       if (item["@type"] === "Course") {
-        // Taught in person at the lab in Beirut, on the schedule the page shows.
+        // Taught in person at the lab, on the schedule the page shows.
         const instance = item.hasCourseInstance;
         expect(instance.courseMode).toBe("Onsite");
         expect(instance.courseWorkload).toBe(program.schedule);
+        expect(instance.location.address.streetAddress).toBe(STREET);
         expect(instance.location.address.addressLocality).toBe("Beirut");
         expect(item.educationalLevel).toBe(program.aud);
         expect(item.timeRequired).toBe(program.timeRequired);

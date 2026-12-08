@@ -1,6 +1,12 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
 import { equipment } from "../../src/data/equipment.js";
-import { FOUNDED, KIND, PROFILES, PURPOSE } from "../../src/data/identity.js";
+import {
+  FOUNDED,
+  KIND,
+  MAP,
+  PROFILES,
+  PURPOSE,
+} from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
 import { people, personalSites } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
@@ -172,6 +178,10 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   await expect(
     page.locator('.lab-contact a[href="https://wa.me/96171170226"]'),
   ).toHaveText("+961 71 170 226");
+  // The address, written as on the Google Business Profile, opens the map.
+  await expect(page.locator(`.lab-contact a[href="${MAP}"]`)).toHaveText(
+    "VFWM+H44, Makdisi, Beirut, Lebanon",
+  );
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
@@ -187,7 +197,7 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   );
 });
 
-test("every page's footer gives the email, WhatsApp and the profiles", async ({
+test("every page's footer gives the email, WhatsApp, the address and the profiles", async ({
   page,
 }) => {
   for (const name of ["home", "about", "contact"]) {
@@ -200,6 +210,10 @@ test("every page's footer gives the email, WhatsApp and the profiles", async ({
       page.locator('.footer-contact a[href="https://wa.me/96171170226"]'),
       name,
     ).toBeVisible();
+    await expect(
+      page.locator(`.footer-contact a[href="${MAP}"]`),
+      name,
+    ).toHaveText("VFWM+H44, Makdisi, Beirut");
     // The same URLs as structured data's sameAs, marked as Chronos's own.
     for (const [label, href] of PROFILES) {
       const link = page.locator(`.footer-contact a[href="${href}"]`);
