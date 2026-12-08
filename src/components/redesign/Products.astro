@@ -1,0 +1,90 @@
+---
+// 08 Products: from idea to company in four pictures, and the product in the
+// lab now, the Sign Language Project (its glove turning as it crosses the
+// screen).
+import Film from "../lab/Film.astro";
+import { PATH, PROGRAMS } from "../../data/redesign.js";
+import { url } from "../../data/routes.js";
+import Slate from "./Slate.astro";
+import { still } from "./stills.js";
+
+const product =
+  PROGRAMS.find((p) => p.slug === "product-development") ?? PROGRAMS[2];
+---
+
+<section class="band b-light" id="products" aria-labelledby="prod-h">
+  <div class="wrap">
+    <Slate n="08" label="Products" />
+    <div class="head-row">
+      <h2 class="display" id="prod-h">
+        From idea to <em>company</em>.
+      </h2>
+      <p class="lead">{product.summary}</p>
+    </div>
+    <ol class="steps">
+      {PATH.map((s, i) => (
+        <li>
+          <h3>
+            {s.word}
+            <span>.</span>
+          </h3>
+          <p>{s.note}</p>
+          <div class="bx">
+            <div class="box">
+              <img
+                class:list={[{ obj: !s.still.startsWith("wide") }]}
+                src={still(s.still)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            {i < PATH.length - 1 && (
+              <svg
+                class="arrow"
+                viewBox="0 0 24 10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path d="M0 5h22M18 1l4 4-4 4" />
+              </svg>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="now">
+      <div class="txt">
+        <span class="who">In the lab now</span>
+        <h3>Sign Language Project</h3>
+        <p>
+          A Product Development project, in development at Chronos. Its brief,
+          team and stage will be published as the work is documented.
+        </p>
+        <div class="acts">
+          <a class="pill line" href="#contact" data-topic="Product development">
+            Bring your project
+          </a>
+          <a class="more" href={url("sign-language")}>
+            See the project
+          </a>
+        </div>
+      </div>
+      <div class="locked">
+        <Film
+          kind="glove"
+          class="now-film"
+          label="The sensor glove concept: a knitted glove with flex sensors along the fingers and electronics at the wrist."
+        />
+        <span class="br" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

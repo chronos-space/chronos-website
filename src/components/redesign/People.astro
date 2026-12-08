@@ -1,0 +1,31 @@
+---
+// 09 People: the team, each with the first line of their bio.
+import { TEAM } from "../../data/redesign.js";
+import Slate from "./Slate.astro";
+---
+
+<section class="band b-alt" id="people" aria-labelledby="people-h">
+  <div class="wrap">
+    <Slate n="09" label="People" />
+    <div class="head-row people-head">
+      <h2 class="display" id="people-h">
+        The people who run the <em>lab</em>.
+      </h2>
+      <p class="lead">
+        Nine engineers and software developers. They mentor university projects
+        and run the programs.
+      </p>
+    </div>
+    <ul class="faces">
+      {TEAM.map((t) => (
+        <li class:list={["face", { sw: t.software }]}>
+          <i aria-hidden="true">{t.initials}</i>
+          <div>
+            <b>{t.name}</b>
+            <span>{t.line}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

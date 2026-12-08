@@ -1,0 +1,177 @@
+---
+// The landing and the film. Scrolling turns the landing into the film's five
+// chapters, and the film ends by developing into its own contact sheet: the
+// last shot shrinks into frame 9 while the other eight appear around it. The
+// sheet is then the film's index: a film frame goes back to its chapter, a
+// program frame opens its program (src/scripts/redesign/film.js).
+//
+// Everything is in the page: with reduced motion, on a metered connection or
+// without JavaScript it reads top to bottom as the landing, five chapters
+// with their stills, and the sheet, whose frames are links.
+import { FILM, FRAMES } from "../../data/redesign.js";
+import { chapterStill, still } from "./stills.js";
+
+// Each frame: where it leads, its picture, what it says to a screen reader
+// and the number printed on the film's edge.
+const frames = FRAMES.map((f, i) => {
+  const chapter = FILM[f.scene ?? 0];
+  return {
+    ...f,
+    i,
+    href: f.program ? "#programs" : `#chapter-${(f.scene ?? 0) + 1}`,
+    src: f.exhibit ? still(f.exhibit) : chapterStill(f.scene ?? 0),
+    label: f.program
+      ? `${f.word}: ${f.note} Open ${f.title}.`
+      : `${f.word}: ${f.note} Go back to chapter ${chapter.n}, ${chapter.name}.`,
+    edge: `${i + 12}${i % 2 ? "A" : ""}`,
+  };
+});
+const strips = [frames.slice(0, 3), frames.slice(3, 6), frames.slice(6, 9)];
+const pick = frames.find((f) => f.pick) ?? frames[frames.length - 1];
+---
+
+<section
+  class="film"
+  id="film"
+  aria-label="Build it here, and why: a film in five chapters"
+>
+  <div class="story-mark" id="story"></div>
+  <div class="stage">
+    <canvas class="film-canvas" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="hero">
+      <picture class="poster">
+        <source
+          media="(max-aspect-ratio: 9/10)"
+          srcset={chapterStill(3, "tall")}
+        />
+        <img src={chapterStill(3)} alt="" fetchpriority="high" />
+      </picture>
+      <div class="hero-copy">
+        <h1 class="boxed">Build it here.</h1>
+        <p>
+          An engineering lab and startup incubator in Beirut, for Lebanese
+          projects, startups and initiatives.
+        </p>
+        <div class="ctas">
+          <a class="pill ghost" href="#programs">
+            See the programs
+          </a>
+          <a class="pill ghost" href="#contact">
+            Talk to us
+          </a>
+        </div>
+        <a class="cue" href="#chapter-1">
+          Scroll: why here
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M7 2v10M3 8l4 4 4-4"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <ol class="chapters">
+      {FILM.map((c, i) => (
+        <li class="chap" id={`chapter-${i + 1}`}>
+          <img
+            class="chap-still"
+            src={chapterStill(i)}
+            alt={c.alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="chap-text">
+            <span class="tag">
+              {c.n} · {c.name}
+            </span>
+            <h2>{c.title}</h2>
+            <p>{c.copy}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="roll">
+      <div class="side">
+        <h2>
+          Nine <em>frames</em>.
+        </h2>
+        <p class="hint">
+          Film frames go back to their chapter. Program frames open the program.
+        </p>
+        <div class="margin" aria-live="polite">
+          <small class="m-n">Frame 9, the one we're working toward</small>
+          <b class="m-v">{pick.word}.</b>
+          <p class="m-t">{pick.note}</p>
+        </div>
+      </div>
+      <div class="sheet">
+        {strips.map((strip) => (
+          <div class="strip">
+            <div class="frames">
+              {strip.map((f) => (
+                <div class="cell">
+                  <span class="n" aria-hidden="true">
+                    {f.edge}
+                  </span>
+                  <a
+                    class:list={["frame", { pick: f.pick }]}
+                    href={f.href}
+                    data-i={f.i}
+                    data-program={f.program}
+                    data-scene={f.scene}
+                    data-lock={f.program ? "Open" : "Go"}
+                    data-word={f.word}
+                    data-note={f.note}
+                    aria-label={f.label}
+                  >
+                    <img
+                      class:list={[{ obj: f.exhibit }]}
+                      src={f.src}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="v" aria-hidden="true">
+                      {f.word}
+                    </span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+        <svg class="ring" aria-hidden="true">
+          <path d=""></path>
+        </svg>
+      </div>
+    </div>
+
+    <nav class="rail" aria-label="Film chapters">
+      {FILM.map((c, i) => (
+        <button type="button" data-i={i}>
+          <i>
+            <b />
+          </i>
+          {c.n} {c.name}
+        </button>
+      ))}
+    </nav>
+    <a class="skipfilm" href="#lab">
+      Skip the film
+    </a>
+  </div>
+</section>
+
+<script>
+  import { startFilm } from "../../scripts/redesign/film.js";
+  startFilm();
+</script>

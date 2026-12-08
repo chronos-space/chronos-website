@@ -1,0 +1,87 @@
+---
+// The redesigned homepage's footer: what Chronos is, the programs and
+// sections, and how to reach it: email, WhatsApp, the address on a map and
+// the profiles (the same URLs as structured data's sameAs, marked rel="me").
+import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
+import {
+  CITY,
+  EMAIL,
+  KIND,
+  MAP,
+  PHONE,
+  PROFILES,
+  PURPOSE,
+  STREET,
+  WHATSAPP,
+} from "../../data/identity.js";
+import { PROGRAMS } from "../../data/redesign.js";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer foot">
+  <div class="wrap foot-grid">
+    <div class="foot-about">
+      <img src={wordmark} alt="Chronos" width="130" height="35" />
+      <p>
+        {KIND}. {PURPOSE}.
+      </p>
+    </div>
+    <div>
+      <h2>Programs</h2>
+      <ul>
+        {PROGRAMS.map((p) => (
+          <li>
+            <a href="#programs" data-program={p.slug}>
+              {p.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2>Chronos</h2>
+      <ul>
+        <li>
+          <a href="#story">Our story</a>
+        </li>
+        <li>
+          <a href="#lab">The lab</a>
+        </li>
+        <li>
+          <a href="#products">Products</a>
+        </li>
+        <li>
+          <a href="#people">People</a>
+        </li>
+      </ul>
+    </div>
+    <div class="footer-contact">
+      <h2>Reach us</h2>
+      <ul>
+        <li>
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </li>
+        <li>
+          <a href={WHATSAPP}>WhatsApp {PHONE}</a>
+        </li>
+        <li>
+          <a href={MAP}>{`${STREET}, ${CITY}`}</a>
+        </li>
+        {PROFILES.map(([label, href]) => (
+          <li>
+            <a href={href} rel="me">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="foot-legal">
+      <span>
+        © {year} Chronos, {CITY}, Lebanon
+      </span>
+      <span>Made in Lebanon.</span>
+    </div>
+  </div>
+</footer>
