@@ -142,6 +142,10 @@ src/components/     Head, Header, Footer, Toast
                     ProgramCards, Person, ContactForm, ...
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
   journey/          the homepage journey: a film that scrolling plays
+  redesign/         feature/redesign only: the redesigned homepage (Film, Lab, Programs,
+                    Products, People, Contact) and its Header and Footer, framed by
+                    src/layouts/RedesignLayout.astro; its scripts in src/scripts/redesign/,
+                    styles in src/styles/redesign/, content in src/data/redesign.js
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,
                     films.js (exhibit films), journey.js and
                     journey-film.js (the homepage film), programs-explorer.js and

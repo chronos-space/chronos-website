@@ -107,6 +107,35 @@ Rendering keeps natural scrolling, honours reduced motion, shows a readable
 transcript if the model can't load, supports keyboard inspection, and disposes
 of renderers when they're no longer needed.
 
+### The redesigned homepage (feature/redesign)
+
+On the `feature/redesign` branch the homepage is the redesign, a separate
+track until the owners decide to merge it. `src/pages/index.astro` uses
+`RedesignLayout.astro` (the shared `Head`, with light as the first look and
+its own fonts, navbar, footer and stylesheet) and the sections in
+`src/components/redesign/`: the film, a ticker, the lab, the programs, the
+products, the people and contact. Their content comes from `src/data/`
+through `src/data/redesign.js`, which adds only what is new: which render
+stands for each program, the three named parts of each render, the nine
+frames of the film's contact sheet and the ticker's lines.
+
+The film plays the same frames as the journey below
+(`journey-frames-wide.js`, `journey-frames-tall.js`), drawn by
+`src/scripts/redesign/film.js`: the landing, the five chapters, then an
+ending in which the last shot shrinks into frame 9 of a contact sheet while
+the other eight frames appear. The sheet is then the film's index: a film
+frame scrolls back to its chapter, a program frame opens that program's tab.
+With reduced motion, data saver or no JavaScript the film is a page (the
+landing over a still, the chapters with their stills, the sheet with links).
+The program cards are tabs (`src/scripts/redesign/programs.js`); without
+JavaScript all four panels show. The circuit board and the glove are the
+site's exhibit films (`src/components/lab/Film.astro`).
+
+The other pages keep `BaseLayout` and the old design for now. `Head` takes
+`theme`, `fonts` and `inPageHashes` so the redesign can start light, preload
+its own fonts and keep `/#programs` and `/#contact` on the homepage instead
+of redirecting them to the old pages.
+
 ### The homepage journey
 
 Raghad's continuous story from consumption to production (PR #27), as a
