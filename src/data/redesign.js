@@ -5,7 +5,7 @@
 // the film's contact sheet and the lines of the ticker.
 import { equipment } from "./equipment.js";
 import { chapters } from "./journey.js";
-import { people } from "./people.js";
+import { people, personalSites } from "./people.js";
 import { enterpriseProcess, programs } from "./programs.js";
 import { programPage } from "./routes.js";
 
@@ -249,18 +249,52 @@ export const PATH = [
 /** The lab's equipment, grouped as equipment.js lists it. */
 export const KIT = equipment.map(([group, item]) => ({ group, item }));
 
-/** The team: each person's name and the first sentence of their bio. */
-export const TEAM = people.map(([name, role, bio]) => ({
-  name,
-  line: bio.split(". ")[0].replace(/\.$/, ""),
-  software: /software/i.test(role),
-  initials: name
-    .split(" ")
-    .filter((w) => /^[A-Z]/.test(w))
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join(""),
-}));
+/**
+ * Each person's public profiles on the People section, once they agree to be
+ * linked: { github, linkedin } by name. A person's own site and the profiles
+ * in personalSites (people.js) are shown too.
+ * @type {Record<string, { github?: string, linkedin?: string }>}
+ */
+const PROFILES = {};
+
+/** "Mohammad El Hajj Hassan" → "mohammad-el-hajj-hassan", a portrait's file name. */
+export const slugOf = (name) =>
+  name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/**
+ * The team, as the People section shows it: name, the first sentence of their
+ * bio, the initials its placeholder print uses until their portrait arrives,
+ * and their links (own site, LinkedIn, GitHub) where there are any.
+ */
+export const TEAM = people.map(([name, role, bio]) => {
+  const site = personalSites[name];
+  const given = PROFILES[name] ?? {};
+  const linkedin =
+    given.linkedin ?? site?.profiles.find((u) => u.includes("linkedin.com"));
+  const github =
+    given.github ?? site?.profiles.find((u) => u.includes("github.com"));
+  return {
+    name,
+    slug: slugOf(name),
+    line: bio.split(". ")[0].replace(/\.$/, ""),
+    software: /software/i.test(role),
+    initials: name
+      .split(" ")
+      .filter((w) => /^[A-Z]/.test(w))
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join(""),
+    links: [
+      ...(site ? [["Website", site.url]] : []),
+      ...(linkedin ? [["LinkedIn", linkedin]] : []),
+      ...(github ? [["GitHub", github]] : []),
+    ],
+  };
+});
 
 /** The red ticker under the film. */
 export const TICKER = [

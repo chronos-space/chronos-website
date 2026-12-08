@@ -156,7 +156,8 @@ src/data/           the facts: programs, people, equipment, services, rover, jou
 src/styles/         fonts.css, tokens.css (colours, type sizes, layout constants) and the
                     global stylesheets, in the order BaseLayout imports them
 src/assets/         logo, fonts, the rover model and the pre-rendered films' frames
-                    (journey/ and exhibits/; hashed file names when built)
+                    (journey/ and exhibits/; hashed file names when built); on
+                    feature/redesign also brand/ (SVG marks) and people/ (portraits)
 public/             files served as they are: favicon and touch icon, _headers, og/ preview image
 tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
 scripts/            test server, link check, budgets, model compression, test runners,

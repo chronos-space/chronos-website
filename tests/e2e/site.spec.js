@@ -445,6 +445,29 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
+test("the homepage's People section is a print for each person, with their links where given", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const prints = page.locator("#people .print");
+  await expect(prints).toHaveCount(people.length);
+  for (const [i, [name]] of people.entries())
+    await expect(prints.nth(i).locator(".who")).toHaveText(name);
+  // A placeholder until a portrait is in src/assets/people/.
+  await expect(prints.first().locator(".photo")).toBeAttached();
+  // Links only where they exist: personalSites (people.js) for now.
+  for (const [name, site] of Object.entries(personalSites)) {
+    const print = prints.filter({ hasText: name });
+    await expect(
+      print.getByRole("link", { name: `${name} on Website` }),
+    ).toHaveAttribute("href", site.url);
+    for (const profile of site.profiles.filter((u) => /linkedin/.test(u)))
+      await expect(
+        print.getByRole("link", { name: `${name} on LinkedIn` }),
+      ).toHaveAttribute("href", profile);
+  }
+});
+
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {

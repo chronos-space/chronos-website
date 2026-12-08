@@ -1551,61 +1551,113 @@ section:focus {
   border-left: 0;
 }
 
-/* 09 People */
+/* 09 People: prints, numbered like the film's frames */
 .people-head {
-  margin-bottom: 32px;
+  margin-bottom: 44px;
 }
 
-.faces {
+.prints {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 48px 24px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.face {
+.print {
   display: grid;
-  grid-template-columns: 54px 1fr;
-  gap: 12px;
-  align-items: center;
-  padding: 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 16px;
-  background: var(--card);
+  align-content: start;
+  gap: 4px;
 }
 
-.face i {
+.print .edge {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The print: a white border, a soft shadow, the portrait in black and white
+   until it's pointed at. */
+.print .photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 14px;
+  border: 8px solid var(--card);
+  object-fit: cover;
+  background: var(--card);
+  box-shadow: 0 30px 40px -30px rgb(0 0 0 / 50%);
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 0.45s;
+}
+
+.print:hover .photo,
+.print:focus-within .photo {
+  filter: none;
+}
+
+.print .empty {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: #08151e;
-  color: #fff;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 30% 20%, #2a4a5c, transparent 60%),
+    linear-gradient(160deg, #1b3646, #070f14);
+  color: rgb(227 236 239 / 22%);
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 850;
+  font-stretch: 125%;
+  filter: none;
+}
+
+.print .empty i {
   font-style: normal;
+}
+
+.print .empty small {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  color: rgb(227 236 239 / 70%);
+  font-family: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  font-stretch: normal;
+}
+
+.print .who {
+  font-family: var(--display);
+  font-size: 1.25rem;
   font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
-:root[data-theme="dark"] .face i {
-  background: #243b49;
-}
-
-.face.sw i {
-  background: #2f6f8c;
-}
-
-.face b {
-  display: block;
-  line-height: 1.2;
-}
-
-.face span {
-  display: block;
+.print .role {
   color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.3;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.print .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.print .links a {
+  color: var(--accent);
+  text-underline-offset: 4px;
 }
 
 /* 10 Contact: A's layout on I's dark band, with G's dither and stamp */
@@ -2024,6 +2076,23 @@ section:focus {
     grid-template-columns: 1fr;
   }
 
+  .prints {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 14px;
+  }
+
+  .print .photo {
+    border-width: 5px;
+  }
+
+  .print .who {
+    font-size: 1.05rem;
+  }
+
+  .print .role {
+    font-size: 13px;
+  }
+
   .frames {
     gap: 6px;
   }
@@ -2061,6 +2130,7 @@ section:focus {
   }
 
   .slate i,
+  .print .photo,
   .plate .leader,
   .plate .callout .cl,
   .card,

@@ -130,7 +130,11 @@ frame scrolls back to its chapter, a program frame opens that program's tab.
 With reduced motion, data saver or no JavaScript the film is a page (the
 landing over a still, the chapters with their stills, the sheet with links).
 The program cards are tabs (`src/scripts/redesign/programs.js`); without
-JavaScript all four panels show. The circuit board and the glove are the
+JavaScript all four panels show. People is a set of prints, numbered like the
+film's frames: a portrait dropped into `src/assets/people/` (named after the
+person, see its README) replaces that person's placeholder, shown in black and
+white until pointed at; their links come from `personalSites` in
+`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. The circuit board and the glove are the
 site's exhibit films (`src/components/lab/Film.astro`).
 
 The other pages keep `BaseLayout` and the old design for now. `Head` takes
