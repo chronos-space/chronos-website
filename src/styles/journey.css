@@ -729,3 +729,31 @@
     display: none;
   }
 }
+
+/* On the light page the film is a screen set into the page, not a dark
+   band: its stage keeps its night ground and words, rounded and inset, and
+   the paper shows round it. (Without the film, the page of stills keeps its
+   dark ground.) */
+:root[data-theme="light"] .chronos-journey.journey-enhanced {
+  background: var(--color-journey-frame-ground);
+}
+
+:root[data-theme="light"] .journey-enhanced .journey-stage {
+  background: var(--journey-ground);
+  clip-path: inset(10px 14px 14px round 22px);
+}
+
+:root[data-theme="light"] .journey-enhanced .journey-nav {
+  bottom: 26px;
+}
+
+:root[data-theme="light"] .journey-enhanced .journey-top {
+  top: 10px;
+  right: 14px;
+}
+
+@media (max-width: 600px) {
+  :root[data-theme="light"] .journey-enhanced .journey-stage {
+    clip-path: inset(8px 8px 10px round 18px);
+  }
+}
