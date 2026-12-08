@@ -1,7 +1,9 @@
-// The redesigned homepage's navbar and page-wide behaviours: the light/dark
-// switch, the menu on small screens, the current section in the navbar, the
+// The redesigned homepage's navbar and page-wide behaviours: smooth
+// scrolling (scroll.js), the light/dark switch, the menu on small screens, the current section in the navbar, the
 // section labels' rules drawing in, the lock-on cursor, and buttons that pick
 // the contact form's topic on the way to it.
+import { startSmoothScroll } from "./scroll.js";
+
 const THEME_KEY = "chronos-theme";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -141,6 +143,7 @@ function startLock() {
 }
 
 export function startChrome() {
+  startSmoothScroll();
   startTheme();
   startMenu();
   startSpy();

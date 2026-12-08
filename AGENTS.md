@@ -53,7 +53,8 @@ the live site on `development` as before, and merge `development` into the
 redesign branch now and then so it doesn't drift.
 
 **Stack:** Astro 7 (static output), plain JavaScript, three.js 0.187.0 from
-npm, Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
+npm (and, on `feature/redesign` only, Lenis 1.3.30 for the homepage's smooth
+scrolling), Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
 switched on yet). The planned move to Astro and Cloudflare is in
 [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 

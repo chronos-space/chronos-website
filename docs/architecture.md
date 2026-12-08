@@ -144,6 +144,13 @@ wordmark rising across its full width. On a screen too short for it, the
 wordmark bleeds further off the bottom, or the footer becomes a plain block. The circuit board and the glove are the
 site's exhibit films (`src/components/lab/Film.astro`).
 
+Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
+`lenis` package): the wheel and trackpad glide, touch and the keyboard stay
+native, in-page # links glide and keep their address, and reduced motion
+turns it off. The film's playhead eases after the scroll, blends the two
+nearest frames while it moves, and asks for the frames just ahead to be
+decoded before it reaches them.
+
 The other pages keep `BaseLayout` and the old design for now. `Head` takes
 `theme`, `fonts` and `inPageHashes` so a page can pick its first look, preload
 its own fonts and keep `/#programs` and `/#contact` on the homepage instead

@@ -108,6 +108,29 @@ html {
   scroll-padding-top: var(--nav);
 }
 
+/* Smooth scrolling (scroll.js, Lenis): Lenis moves the page itself, so the
+   browser's own smooth scrolling steps aside. From lenis/dist/lenis.css. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 body {
   margin: 0;
   background: var(--bg);

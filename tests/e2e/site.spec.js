@@ -498,6 +498,46 @@ test("the Beirut section's clock shows the time at the lab, and fills as it scro
     .toBeGreaterThan(30);
 });
 
+test("the homepage scrolls smoothly: the wheel glides, # links glide and keep their address, reduced motion turns it off", async ({
+  page,
+  browser,
+}) => {
+  await go(page, "home");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  // One wheel step moves the page over several frames, not at once.
+  await page.mouse.move(700, 450);
+  const steps = await page.evaluate(async () => {
+    const seen = [];
+    const done = new Promise((resolve) => {
+      const watch = () => {
+        seen.push(scrollY);
+        if (seen.length < 40) requestAnimationFrame(watch);
+        else resolve();
+      };
+      requestAnimationFrame(watch);
+    });
+    window.dispatchEvent(
+      new WheelEvent("wheel", { deltaY: 300, bubbles: true, cancelable: true }),
+    );
+    await done;
+    return seen.filter((y, i) => i && y !== seen[i - 1]).length;
+  });
+  expect(steps).toBeGreaterThan(5);
+  // A # link glides there, under the navbar, and the address follows.
+  await page.locator('.bar-nav a[href="#people"]').click();
+  await expect(page).toHaveURL(/#people$/);
+  await expect
+    .poll(() =>
+      page.locator("#people").evaluate((el) => el.getBoundingClientRect().top),
+    )
+    .toBeLessThan(80);
+  const still = await newContext(browser, { reducedMotion: "reduce" });
+  const calm = await still.newPage();
+  await go(calm, "home");
+  await expect(calm.locator("html")).not.toHaveClass(/\blenis\b/);
+  await still.close();
+});
+
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {
