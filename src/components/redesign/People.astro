@@ -1,6 +1,6 @@
 ---
-// 09 People: the team as a set of prints, each numbered like the film's
-// frames (21 onward, after the contact sheet's 12–20). A portrait from
+// 09 People: the team as a set of prints, each numbered like a roll of
+// film. A portrait from
 // src/assets/people/ (see its README) is printed in black and white and
 // turns to colour when pointed at; until then, a placeholder print with the
 // person's initials. Under each: the name, the first line of their bio and
@@ -12,7 +12,7 @@ import Slate from "./Slate.astro";
 
 const prints = TEAM.map((t, i) => ({
   ...t,
-  edge: `${21 + i}${i % 2 ? "A" : ""}`,
+  edge: `${String(i + 1).padStart(2, "0")}${i % 2 ? "A" : ""}`,
   portrait: portraitOf(t.slug),
 }));
 ---

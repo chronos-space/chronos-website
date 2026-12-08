@@ -1,14 +1,12 @@
-// The landing, the film and its contact sheet (src/components/redesign/
-// Film.astro). Scrolling plays the film: the landing first, then the five
-// chapters, then the ending, where the last shot shrinks into frame 9 of the
-// sheet while the other eight develop around it. Once developed, the sheet is
-// the film's index: a film frame goes back to its chapter, a program frame
-// opens its program.
+// The landing and the film (src/components/redesign/Film.astro). Scrolling
+// plays the film: the landing first, then the five chapters, then the
+// ending, where the last shot breaks down into dither dots of itself (4 x 4
+// ordered dither) and the dots flow into a giant CHRONOS wordmark. The name
+// keeps flowing while it's on screen, and the pointer stirs the dots near it.
 //
 // With reduced motion or a metered connection the film doesn't play: the
-// page shows the landing, the chapters with their stills and the sheet, and
-// the frames are plain links. The sheet's margin note works either way.
-import { showProgram } from "./programs.js";
+// page shows the landing, the chapters with their stills and the name in
+// still dots (CSS).
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const smooth = (a, b, x) => {
@@ -17,46 +15,13 @@ const smooth = (a, b, x) => {
 };
 
 const HOLD = 0.06; // the share of the scroll that keeps the landing
-const OUT = 0.17; // the share that develops the film into its sheet
+const OUT = 0.17; // the share that turns the last shot into the name
 const END = 1 - OUT;
 const HERO_SHOT = 3; // the landing plays the production scene on a loop
-
-/** The sheet's margin note follows the frame being pointed at. */
-function startMargin(film) {
-  const sheet = film.querySelector(".sheet");
-  const frames = [...sheet.querySelectorAll(".frame")];
-  const note = {
-    n: film.querySelector(".m-n"),
-    v: film.querySelector(".m-v"),
-    t: film.querySelector(".m-t"),
-  };
-  const start = {
-    n: note.n.textContent,
-    v: note.v.textContent,
-    t: note.t.textContent,
-  };
-  const show = (frame) => {
-    if (!frame || frame.classList.contains("pick")) {
-      Object.entries(start).forEach(
-        ([k, text]) => (note[k].textContent = text),
-      );
-      return;
-    }
-    note.n.textContent = `Frame ${frames.indexOf(frame) + 1}`;
-    note.v.textContent = `${frame.dataset.word}.`;
-    note.t.textContent = frame.dataset.note;
-  };
-  sheet.addEventListener("pointerover", (e) =>
-    show(e.target.closest(".frame")),
-  );
-  sheet.addEventListener("focusin", (e) => show(e.target.closest(".frame")));
-  sheet.addEventListener("pointerleave", () => show(null));
-}
 
 export function startFilm() {
   const film = document.querySelector(".film");
   if (!film) return;
-  startMargin(film);
   if (reduced.matches || navigator.connection?.saveData) {
     film.dataset.filmReady = "still";
     return;
@@ -71,14 +36,8 @@ function play(film) {
   const hero = film.querySelector(".hero-copy");
   const poster = film.querySelector(".poster img");
   const shade = film.querySelector(".shade");
-  const roll = film.querySelector(".roll");
-  const side = roll.querySelector(".side");
-  const sheet = roll.querySelector(".sheet");
-  const ring = sheet.querySelector(".ring");
-  const frames = [...sheet.querySelectorAll(".frame")];
-  const pick = sheet.querySelector(".frame.pick");
-  const pickImg = pick.querySelector("img");
-  const others = frames.filter((f) => f !== pick);
+  const ending = film.querySelector(".ending-dots");
+  const endText = film.querySelector(".ending-text");
   const chapters = [...film.querySelectorAll(".chap")];
   const rail = film.querySelector(".rail");
   const railButtons = [...rail.querySelectorAll("button")];
@@ -88,10 +47,6 @@ function play(film) {
   const seg = (END - HOLD) / shots;
 
   film.classList.add("is-live");
-  roll.inert = true;
-  frames.forEach((f) => {
-    if (!f.dataset.program) f.dataset.lock = "Rewind";
-  });
 
   // The film's frames, wide or tall to suit the screen, loaded shot by shot.
   const shape = () => (innerWidth / innerHeight < 0.9 ? "tall" : "wide");
@@ -166,41 +121,136 @@ function play(film) {
       top: film.getBoundingClientRect().top + scrollY - stickAt() + p * total(),
       behavior: reduced.matches ? "auto" : "smooth",
     });
-  // "Our story" lands on the developed sheet.
+  // "Our story" lands on the name, at the end of the film.
   const placeMark = () => {
     mark.style.top = `${total() + document.querySelector(".bar").offsetHeight - stickAt()}px`;
   };
 
-  // The circle round frame 9, drawn by hand.
-  const circle = () => {
-    const r = pick.getBoundingClientRect();
-    const base = sheet.getBoundingClientRect();
-    const pad = 14;
-    const w = r.width + pad * 2;
-    const h = r.height + pad * 2;
-    Object.assign(ring.style, {
-      left: `${r.left - base.left - pad}px`,
-      top: `${r.top - base.top - pad}px`,
-      width: `${w}px`,
-      height: `${h}px`,
-    });
-    ring.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const cx = w / 2;
-    const cy = h / 2;
-    const rx = w / 2 - 4;
-    const ry = h / 2 - 4;
-    ring
-      .querySelector("path")
-      .setAttribute(
-        "d",
-        `M ${cx + rx * 0.2} ${cy - ry} C ${cx + rx * 1.05} ${cy - ry * 1.05}, ${cx + rx * 1.08} ${cy + ry * 0.9}, ${cx} ${cy + ry} S ${cx - rx * 1.06} ${cy + ry * 0.3}, ${cx - rx * 0.9} ${cy - ry * 0.45} S ${cx - rx * 0.1} ${cy - ry * 1.12}, ${cx + rx * 0.5} ${cy - ry * 0.86}`,
-      );
+  // The ending's dither: the dots' grid, the wordmark as a mask on it, and
+  // the last shot read as light and dark at the same resolution.
+  const dctx = ending.getContext("2d");
+  const CELL = 6;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
+    (v) => (v + 0.5) / 16,
+  );
+  const art = new Image();
+  art.src = ending.dataset.mark;
+  let dots = null;
+  let morph = 0;
+  let t = 0;
+  let looping = false;
+  let lastT = 0;
+  let px = -999;
+  let py = -999;
+  const grid = () => {
+    // Finer dots on a phone, so the name stays legible.
+    const cell = ending.clientWidth < 700 ? 3 : CELL;
+    const w = Math.max(1, Math.ceil(ending.clientWidth / cell));
+    const h = Math.max(1, Math.ceil(ending.clientHeight / cell));
+    if (dots && dots.w === w && dots.h === h) return dots;
+    ending.width = w;
+    ending.height = h;
+    const m = document.createElement("canvas");
+    m.width = w;
+    m.height = h;
+    const mc = m.getContext("2d");
+    const ratio = 1919 / 512;
+    const mw = Math.min(w * (w < 200 ? 0.92 : 0.86), h * 0.6 * ratio);
+    const mh = mw / ratio;
+    if (art.complete && art.naturalWidth)
+      mc.drawImage(art, (w - mw) / 2, (h - mh) / 2 - h * 0.06, mw, mh);
+    const shot = document.createElement("canvas");
+    shot.width = w;
+    shot.height = h;
+    dots = {
+      w,
+      h,
+      img: dctx.createImageData(w, h),
+      mask: mc.getImageData(0, 0, w, h).data,
+      shot: shot.getContext("2d", { willReadFrequently: true }),
+    };
+    return dots;
   };
+  art.onload = () => {
+    dots = null;
+    ask();
+  };
+  const drawEnding = () => {
+    const g = grid();
+    const { w, h, img, mask } = g;
+    let light = null;
+    const last = frameOf(shots - 1, count(shots - 1) - 1);
+    if (last && morph < 1) {
+      const s = Math.max(w / last.naturalWidth, h / last.naturalHeight);
+      g.shot.drawImage(
+        last,
+        (w - last.naturalWidth * s) / 2,
+        (h - last.naturalHeight * s) / 2,
+        last.naturalWidth * s,
+        last.naturalHeight * s,
+      );
+      light = g.shot.getImageData(0, 0, w, h).data;
+    }
+    const d = img.data;
+    const m = morph;
+    for (let y = 0; y < h; y++) {
+      const ny = y / h;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const nx = x / w;
+        const inside = mask[i + 3] > 100;
+        const warp =
+          Math.sin(ny * 3.2 + t * 0.7) * 1.8 +
+          Math.sin(nx * 2.6 - t * 0.5 + ny * 1.7) * 1.4;
+        const flow =
+          (Math.sin((nx * 1.6 + ny * 2.4) * 4 + warp + t * 0.3) + 1) / 2;
+        const near = Math.max(0, 1 - Math.hypot(x - px, y - py) / (w / 11));
+        const goal = inside ? 0.45 + flow * 0.5 + near * 0.45 : flow ** 4 * 0.2;
+        const lum = light
+          ? (0.3 * light[i] + 0.59 * light[i + 1] + 0.11 * light[i + 2]) / 255
+          : 0;
+        const v = lum * (1 - m) + goal * m;
+        const lit = v > BAYER[((y & 3) << 2) | (x & 3)];
+        const to = inside
+          ? near > 0.25
+            ? [240, 196, 188]
+            : [224, 133, 124]
+          : [60, 130, 162];
+        d[i] = 238 + (to[0] - 238) * m;
+        d[i + 1] = 228 + (to[1] - 228) * m;
+        d[i + 2] = 214 + (to[2] - 214) * m;
+        d[i + 3] = lit ? (inside ? 255 : 255 - 105 * m) : 0;
+      }
+    }
+    dctx.putImageData(img, 0, 0);
+  };
+  // At the end the name keeps flowing.
+  const flowLoop = (now) => {
+    if (progress() < END + OUT * 0.7 || document.hidden) {
+      looping = false;
+      lastT = 0;
+      return;
+    }
+    if (now - lastT > 40) {
+      if (lastT) t += ((now - lastT) / 1000) * 0.35;
+      lastT = now;
+      drawEnding();
+    }
+    requestAnimationFrame(flowLoop);
+  };
+  ending.addEventListener("pointermove", (ev) => {
+    const r = ending.getBoundingClientRect();
+    const g = grid();
+    px = ((ev.clientX - r.left) / r.width) * g.w;
+    py = ((ev.clientY - r.top) / r.height) * g.h;
+  });
+  ending.addEventListener("pointerleave", () => {
+    px = py = -999;
+  });
 
   let want = false;
   let heroFrame = 16;
   let heroStep = 1;
-  let live = false;
   function ask() {
     if (!want) {
       want = true;
@@ -263,45 +313,20 @@ function play(film) {
       c.style.visibility = a > 0 ? "visible" : "hidden";
     });
 
-    // The ending: the last shot shrinks into frame 9 while the rest develop.
-    const e = smooth(0.06, 0.62, o);
-    if (o > 0) {
-      const S = stage.getBoundingClientRect();
-      const T = pick.getBoundingClientRect();
-      const W = S.width;
-      const H = S.height;
-      const t = {
-        x: T.left - S.left,
-        y: T.top - S.top,
-        w: T.width,
-        h: T.height,
-      };
-      const scale = 1 + (Math.max(t.w / W, t.h / H) - 1) * e;
-      const cx = W / 2 + (t.x + t.w / 2 - W / 2) * e;
-      const cy = H / 2 + (t.y + t.h / 2 - H / 2) * e;
-      const R = {
-        l: t.x * e,
-        t: t.y * e,
-        r: W - (W - t.x - t.w) * e,
-        b: H - (H - t.y - t.h) * e,
-      };
-      const lx = (x) => W / 2 + (x - cx) / scale;
-      const ly = (y) => H / 2 + (y - cy) / scale;
-      canvas.style.transform = `translate(${(cx - W / 2).toFixed(1)}px, ${(cy - H / 2).toFixed(1)}px) scale(${scale.toFixed(4)})`;
-      canvas.style.clipPath = `inset(${ly(R.t).toFixed(1)}px ${(W - lx(R.r)).toFixed(1)}px ${(H - ly(R.b)).toFixed(1)}px ${lx(R.l).toFixed(1)}px)`;
-    } else {
-      canvas.style.transform = "";
-      canvas.style.clipPath = "";
-    }
-    canvas.style.opacity = String(1 - smooth(0.7, 0.8, o));
-    pickImg.style.opacity = String(smooth(0.64, 0.8, o));
+    // The ending: the last shot turns to dither dots, then into the name.
+    const e = smooth(0.02, 0.2, o);
+    morph = smooth(0.18, 0.72, o);
+    canvas.style.opacity = String(1 - smooth(0.06, 0.22, o));
     shade.style.opacity = String(1 - e);
-    sheet.style.opacity = String(smooth(0.06, 0.36, o));
-    others.forEach((f, j) => {
-      f.style.opacity = String(smooth(0.2 + j * 0.045, 0.36 + j * 0.045, o));
-    });
-    side.style.opacity = String(smooth(0.46, 0.74, o));
-    side.style.transform = `translateY(${(1 - smooth(0.46, 0.74, o)) * 18}px)`;
+    ending.style.opacity = String(e);
+    endText.style.opacity = String(smooth(0.72, 0.9, o));
+    endText.style.transform = `translateY(${(1 - smooth(0.72, 0.9, o)) * 16}px)`;
+    if (o > 0) drawEnding();
+    ending.classList.toggle("live", o > 0.85);
+    if (o > 0.7 && !looping) {
+      looping = true;
+      requestAnimationFrame(flowLoop);
+    }
     const railOn = p > HOLD * 0.6;
     rail.style.opacity = railOn ? String(1 - e) : "0";
     rail.style.visibility = railOn && e < 1 ? "" : "hidden";
@@ -315,13 +340,6 @@ function play(film) {
       if (on) b.setAttribute("aria-current", "step");
       else b.removeAttribute("aria-current");
     });
-    const nowLive = o > 0.85;
-    if (nowLive !== live) {
-      live = nowLive;
-      roll.inert = !live;
-      if (live) circle();
-      ring.classList.toggle("in", live);
-    }
   }
 
   railButtons.forEach((b) => {
@@ -333,26 +351,10 @@ function play(film) {
     e.preventDefault();
     goTo(HOLD + 0.08 * seg);
   });
-  // The sheet is the film's index: film frames rewind, program frames open.
-  sheet.addEventListener("click", (e) => {
-    const frame = e.target.closest(".frame");
-    if (!frame) return;
-    e.preventDefault();
-    if (frame.dataset.program) {
-      showProgram(frame.dataset.program);
-      document
-        .getElementById("programs")
-        .scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth" });
-      return;
-    }
-    const shot = Number(frame.dataset.scene);
-    goTo(HOLD + (shot + (frame.classList.contains("pick") ? 0.5 : 0.08)) * seg);
-  });
-
   addEventListener("scroll", ask, { passive: true });
   addEventListener("resize", () => {
     placeMark();
-    if (live) circle();
+    dots = null;
     ask();
   });
   // The landing's film moves on its own, only while it's the landing.

@@ -185,8 +185,7 @@ section:focus {
   text-wrap: balance;
 }
 
-.display em,
-.roll h2 em {
+.display em {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
@@ -403,7 +402,7 @@ section:focus {
 /*
  * The film. As it stands (reduced motion, a metered connection, no
  * JavaScript) it reads top to bottom: the landing over a still, the five
- * chapters with their stills, then the contact sheet. With .is-live
+ * chapters with their stills, then the name in dots. With .is-live
  * (src/scripts/redesign/film.js) it's one sticky stage that scrolling plays.
  */
 .film {
@@ -570,229 +569,51 @@ section:focus {
   font-size: clamp(16px, 1.3vw, 19px);
 }
 
-/* The contact sheet (H's film card) */
+/* The ending: the name, in dots. As it stands (reduced motion, no
+   JavaScript) the dots are a CSS pattern through the wordmark; playing, a
+   canvas draws them (film.js). */
 .story-mark {
   height: 0;
 }
 
-.roll {
+.ending {
+  max-width: 1100px;
+  margin: 0 auto;
+  aspect-ratio: 1919 / 512;
+  background: radial-gradient(circle, #e0857c 2.2px, transparent 2.7px) 0 0 /
+    6px 6px;
+  mask: url("../../assets/brand/chronos-wordmark-white.svg") center / contain
+    no-repeat;
+}
+
+.ending-dots {
+  display: none;
+}
+
+.ending-text {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: clamp(28px, 4vw, 64px);
-  align-items: center;
+  gap: 6px;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 0 var(--pad) clamp(56px, 8vw, 110px);
+  padding: 28px var(--pad) clamp(56px, 8vw, 110px);
 }
 
-.roll h2 {
-  margin: 0;
+.ending-text b {
   color: #fff;
   font-family: var(--display);
-  font-size: clamp(2.3rem, 4.8vw, 4.6rem);
-  font-weight: 850;
-  font-stretch: 125%;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-}
-
-.hint {
-  max-width: 34ch;
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.margin {
-  min-height: 8.5em;
-  margin-top: 26px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-2);
-}
-
-.margin small {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.margin b {
-  display: block;
-  color: #fff;
-  font-family: var(--display);
-  font-size: 2rem;
+  font-size: clamp(2rem, 4vw, 3.4rem);
   font-weight: 850;
   font-stretch: 125%;
   line-height: 1;
   letter-spacing: -0.03em;
 }
 
-.margin p {
-  margin: 8px 0 0;
-  color: var(--ink-2);
+.ending-text span {
+  max-width: 44ch;
+  color: var(--muted);
   font-family: var(--serif);
   font-size: 1.2rem;
   font-style: italic;
-  line-height: 1.35;
-}
-
-.sheet {
-  position: relative;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #0a1319;
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 6%),
-    0 40px 70px -40px rgb(0 0 0 / 90%);
-}
-
-.strip {
-  position: relative;
-  padding: 22px 0;
-}
-
-.strip::before,
-.strip::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  left: 0;
-  height: 9px;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 10px,
-    #1f313b 10px 22px
-  );
-}
-
-.strip::before {
-  top: 6px;
-}
-
-.strip::after {
-  bottom: 6px;
-}
-
-.frames {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.cell {
-  position: relative;
-}
-
-.cell:hover,
-.cell:focus-within {
-  z-index: 2;
-}
-
-.frame {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 10;
-  background: #0e2230;
-  transition:
-    transform 0.45s var(--ease),
-    box-shadow 0.45s;
-}
-
-.frame img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.05) brightness(0.82);
-  transition: filter 0.45s;
-}
-
-.frame img.obj {
-  padding: 6%;
-  object-fit: contain;
-}
-
-.frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(135deg, #9c3231, #3c82a2);
-  mix-blend-mode: color;
-  opacity: 0.55;
-  transition: opacity 0.45s;
-}
-
-.frame.pick img {
-  filter: none;
-}
-
-.frame.pick::after {
-  opacity: 0;
-}
-
-.cell .n {
-  position: absolute;
-  top: -19px;
-  left: 2px;
-  color: #6c8796;
-  font-size: 10.5px;
-  font-weight: 700;
-}
-
-.frame .v {
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  display: none;
-  padding-top: 6px;
-  transform: translateY(100%);
-  color: #98b0bd;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.frame:hover,
-.frame:focus-visible {
-  z-index: 2;
-  transform: scale(1.07);
-  box-shadow: 0 24px 50px -16px rgb(0 0 0 / 90%);
-}
-
-.frame:hover img,
-.frame:focus-visible img {
-  filter: none;
-}
-
-.frame:hover::after,
-.frame:focus-visible::after {
-  opacity: 0;
-}
-
-.ring {
-  position: absolute;
-  z-index: 3;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.ring path {
-  fill: none;
-  stroke: #e0857c;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-dasharray: 900;
-  stroke-dashoffset: 900;
-  transition: stroke-dashoffset 0.3s;
-}
-
-.ring.in path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.4s cubic-bezier(0.6, 0, 0.3, 1) 0.15s;
 }
 
 /* The film, playing */
@@ -881,11 +702,40 @@ section:focus {
   text-shadow: 0 4px 30px rgb(0 0 0 / 40%);
 }
 
-.film.is-live .roll {
+.film.is-live .ending {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   inset: 0;
-  padding: 24px var(--pad);
+  max-width: none;
+  margin: 0;
+  aspect-ratio: auto;
+  background: none;
+  mask: none;
+  pointer-events: none;
+}
+
+.film.is-live .ending-dots {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+
+.film.is-live .ending-dots.live {
+  pointer-events: auto;
+}
+
+.film.is-live .ending-text {
+  position: absolute;
+  z-index: 4;
+  right: var(--pad);
+  bottom: 40px;
+  left: var(--pad);
+  max-width: none;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .film.is-live .rail {
@@ -2130,7 +1980,6 @@ section:focus {
   .clock-in,
   .now,
   .chap,
-  .roll,
   .contact-grid,
   .kit {
     grid-template-columns: 1fr;
@@ -2142,43 +1991,6 @@ section:focus {
   }
 
   .arrow {
-    display: none;
-  }
-
-  .frame .v {
-    display: block;
-  }
-
-  .strip {
-    padding-bottom: 36px;
-  }
-
-  .strip::after {
-    bottom: 4px;
-  }
-
-  .margin {
-    min-height: 0;
-    margin-top: 14px;
-    padding-top: 12px;
-  }
-
-  .margin b {
-    font-size: 1.5rem;
-  }
-
-  .margin p {
-    font-size: 1.05rem;
-  }
-
-  .film.is-live .roll {
-    align-content: center;
-    gap: 18px;
-    padding-top: 16px;
-    padding-bottom: 16px;
-  }
-
-  .film.is-live .hint {
     display: none;
   }
 
@@ -2258,14 +2070,6 @@ section:focus {
     font-size: 13px;
   }
 
-  .frames {
-    gap: 6px;
-  }
-
-  .cell .n {
-    display: none;
-  }
-
   .curtain-line {
     font-size: 1.3rem;
   }
@@ -2299,11 +2103,7 @@ section:focus {
   .print .photo,
   .plate .leader,
   .plate .callout .cl,
-  .card,
-  .frame,
-  .frame img,
-  .ring path,
-  .ring.in path {
+  .card {
     transition: none;
   }
 }

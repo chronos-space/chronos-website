@@ -1,33 +1,16 @@
 ---
 // The landing and the film. Scrolling turns the landing into the film's five
-// chapters, and the film ends by developing into its own contact sheet: the
-// last shot shrinks into frame 9 while the other eight appear around it. The
-// sheet is then the film's index: a film frame goes back to its chapter, a
-// program frame opens its program (src/scripts/redesign/film.js).
+// chapters, and when the story ends the last shot breaks down into dither
+// dots of itself, which flow into a giant CHRONOS wordmark that keeps moving
+// and stirs under the pointer, over "Stay." (src/scripts/redesign/film.js).
+// "Our story" in the navbar lands there.
 //
 // Everything is in the page: with reduced motion, on a metered connection or
 // without JavaScript it reads top to bottom as the landing, five chapters
-// with their stills, and the sheet, whose frames are links.
-import { FILM, FRAMES } from "../../data/redesign.js";
-import { chapterStill, still } from "./stills.js";
-
-// Each frame: where it leads, its picture, what it says to a screen reader
-// and the number printed on the film's edge.
-const frames = FRAMES.map((f, i) => {
-  const chapter = FILM[f.scene ?? 0];
-  return {
-    ...f,
-    i,
-    href: f.program ? "#programs" : `#chapter-${(f.scene ?? 0) + 1}`,
-    src: f.exhibit ? still(f.exhibit) : chapterStill(f.scene ?? 0),
-    label: f.program
-      ? `${f.word}: ${f.note} Open ${f.title}.`
-      : `${f.word}: ${f.note} Go back to chapter ${chapter.n}, ${chapter.name}.`,
-    edge: `${i + 12}${i % 2 ? "A" : ""}`,
-  };
-});
-const strips = [frames.slice(0, 3), frames.slice(3, 6), frames.slice(6, 9)];
-const pick = frames.find((f) => f.pick) ?? frames[frames.length - 1];
+// with their stills, and the name, in still dots.
+import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
+import { FILM } from "../../data/redesign.js";
+import { chapterStill } from "./stills.js";
 ---
 
 <section
@@ -99,61 +82,19 @@ const pick = frames.find((f) => f.pick) ?? frames[frames.length - 1];
       ))}
     </ol>
 
-    <div class="roll">
-      <div class="side">
-        <h2>
-          Nine <em>frames</em>.
-        </h2>
-        <p class="hint">
-          Film frames go back to their chapter. Program frames open the program.
-        </p>
-        <div class="margin" aria-live="polite">
-          <small class="m-n">Frame 9, the one we're working toward</small>
-          <b class="m-v">{pick.word}.</b>
-          <p class="m-t">{pick.note}</p>
-        </div>
-      </div>
-      <div class="sheet">
-        {strips.map((strip) => (
-          <div class="strip">
-            <div class="frames">
-              {strip.map((f) => (
-                <div class="cell">
-                  <span class="n" aria-hidden="true">
-                    {f.edge}
-                  </span>
-                  <a
-                    class:list={["frame", { pick: f.pick }]}
-                    href={f.href}
-                    data-i={f.i}
-                    data-program={f.program}
-                    data-scene={f.scene}
-                    data-lock={f.program ? "Open" : "Go"}
-                    data-word={f.word}
-                    data-note={f.note}
-                    aria-label={f.label}
-                  >
-                    <img
-                      class:list={[{ obj: f.exhibit }]}
-                      src={f.src}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <span class="v" aria-hidden="true">
-                      {f.word}
-                    </span>
-                  </a>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-        <svg class="ring" aria-hidden="true">
-          <path d=""></path>
-        </svg>
-      </div>
+    <div class="ending" role="img" aria-label="Chronos">
+      <canvas
+        class="ending-dots"
+        aria-hidden="true"
+        data-mark={wordmark}
+      ></canvas>
     </div>
+    <p class="ending-text">
+      <b>Stay.</b>
+      <span>
+        A society that can build its future. The one Chronos works toward.
+      </span>
+    </p>
 
     <nav class="rail" aria-label="Film chapters">
       {FILM.map((c, i) => (

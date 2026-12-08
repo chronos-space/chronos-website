@@ -4,7 +4,7 @@ import { chapters } from "../../src/data/journey.js";
 import { upcoming } from "../../src/data/upcoming.js";
 import { expect, go, newContext, test, urlFor } from "./helpers.js";
 
-test("with reduced motion the film is the landing, its chapters with their stills, and the sheet", async ({
+test("with reduced motion the film is the landing, its chapters with their stills, and the name", async ({
   browser,
 }) => {
   const context = await newContext(browser, { reducedMotion: "reduce" });
@@ -25,16 +25,15 @@ test("with reduced motion the film is the landing, its chapters with their still
   await expect
     .poll(() => stills.last().evaluate((img) => img.naturalWidth))
     .toBeGreaterThan(0);
-  // The sheet's frames are links to the chapters and the programs.
-  await expect(film.locator(".roll")).toBeVisible();
-  await expect(film.locator(".frame").first()).toHaveAttribute(
-    "href",
-    "#chapter-1",
-  );
+  // It ends in the name, in still dots, and "Stay."
+  await expect(
+    film.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+  await expect(film.locator(".ending-text")).toBeVisible();
   await context.close();
 });
 
-test("without JavaScript the film still shows every chapter, its still and the sheet", async ({
+test("without JavaScript the film still shows every chapter, its still and the name", async ({
   browser,
 }) => {
   const context = await newContext(browser, { javaScriptEnabled: false });
@@ -44,7 +43,9 @@ test("without JavaScript the film still shows every chapter, its still and the s
   await expect(film.locator(".chap")).toHaveCount(chapters.length);
   await expect(film.locator("h1")).toBeVisible();
   await expect(film.locator(".poster img")).toBeVisible();
-  await expect(film.locator(".frame")).toHaveCount(9);
+  await expect(
+    film.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
   // Without the tabs, every program's panel is in the page.
   await expect(page.locator("[data-panel]")).toHaveCount(4);
   for (const panel of await page.locator("[data-panel]").all())

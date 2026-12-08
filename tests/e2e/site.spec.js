@@ -248,10 +248,10 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await context.close();
 });
 
-/** "Our story" in the navbar, then wait until the film has scrolled to its sheet. */
-async function toTheSheet(page) {
+/** "Our story" in the navbar, then wait until the film has scrolled to its end. */
+async function toTheEnd(page) {
   await page.locator('.bar-nav a[href="#story"]').click();
-  await expect(page.locator(".film .roll")).toHaveJSProperty("inert", false);
+  await expect(page.locator(".film .ending-dots")).toHaveClass(/\blive\b/);
   await expect
     .poll(async () => {
       const before = await page.evaluate(() => scrollY);
@@ -261,17 +261,7 @@ async function toTheSheet(page) {
     .toBe(true);
 }
 
-/**
- * A real click where a frame of the sheet is on screen. (Playwright's own
- * click scrolls the frame "into view" when it retries, which, inside the
- * sticky film, scrolls back out of the sheet.)
- */
-async function clickFrame(page, frame) {
-  const box = await frame.boundingBox();
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-}
-
-test("the homepage film plays, ends in its contact sheet, and can be skipped", async ({
+test("the homepage film plays, ends in the name in dots, and can be skipped", async ({
   page,
 }) => {
   await go(page, "home");
@@ -285,7 +275,8 @@ test("the homepage film plays, ends in its contact sheet, and can be skipped", a
   await rail.nth(2).click();
   await expect(rail.nth(2)).toHaveAttribute("aria-current", "step");
   await expect(film.locator(".chap").nth(2)).toBeVisible();
-  await expect(film.locator(".roll")).toHaveJSProperty("inert", true);
+  const dots = film.locator(".ending-dots");
+  await expect(dots).not.toHaveClass(/\blive\b/);
   // Skipping the film goes to the lab.
   await film.getByRole("link", { name: "Skip the film" }).click();
   await expect(page).toHaveURL(/#lab$/);
@@ -294,37 +285,24 @@ test("the homepage film plays, ends in its contact sheet, and can be skipped", a
       page.locator("#lab").evaluate((el) => el.getBoundingClientRect().top),
     )
     .toBeLessThan(120);
-  // "Our story" lands on the developed sheet, and only then can it be used.
-  await toTheSheet(page);
-  await expect(film.locator(".ring")).toHaveClass(/\bin\b/);
+  // "Our story" lands at the end: the name in dots, and "Stay."
+  await toTheEnd(page);
+  await expect(
+    film.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+  await expect(film.locator(".ending-text")).toHaveCSS("opacity", "1");
   await expect(film.locator(".rail")).toBeHidden();
-});
-
-test("the film's contact sheet is its index: film frames rewind, program frames open the program", async ({
-  page,
-}) => {
-  await go(page, "home");
-  const film = page.locator(".film");
-  await expect(film).toHaveAttribute("data-film-ready", "true");
-  await toTheSheet(page);
-  const roll = film.locator(".roll");
-  // Pointing at a frame reads it in the margin.
-  await roll.getByRole("link", { name: /^Consume:/ }).hover();
-  await expect(roll.locator(".m-v")).toHaveText("Consume.");
-  // A film frame goes back to its chapter.
-  await clickFrame(page, roll.getByRole("link", { name: /^Consume:/ }));
-  await expect(film.locator(".rail button").nth(1)).toHaveAttribute(
-    "aria-current",
-    "step",
-  );
-  // A program frame opens its program.
-  await toTheSheet(page);
-  await clickFrame(page, roll.getByRole("link", { name: /^Prototype:/ }));
-  await expect(page.locator("#tab-product-development")).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  await expect(page.locator("#program-product-development")).toBeInViewport();
+  // The dots are drawn: some of the canvas is lit.
+  await expect
+    .poll(() =>
+      dots.evaluate((c) => {
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let lit = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i]) lit++;
+        return lit;
+      }),
+    )
+    .toBeGreaterThan(100);
 });
 
 test("when the film's frames can't load, the landing and the chapters still show", async ({
@@ -494,7 +472,9 @@ test("the homepage's footer is a curtain: the page lifts away at the end to reve
       footer.evaluate((el) => Number(el.style.getPropertyValue("--p"))),
     )
     .toBeGreaterThan(0.95);
-  await expect(footer.getByRole("img", { name: "Chronos" })).toBeVisible();
+  await expect(
+    footer.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
 });
 
 test("the Beirut section's clock shows the time at the lab, and fills as it scrolls by", async ({

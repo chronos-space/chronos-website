@@ -1,8 +1,8 @@
 // The redesigned homepage (feature/redesign): what it shows, built from the
 // site's own content (programs.js, journey.js, people.js, equipment.js). The
 // few things that are new to the redesign are here: which render stands for
-// each program, the three labelled parts of each render, the nine frames of
-// the film's contact sheet and the lines of the ticker.
+// each program, the three labelled parts of each render and the lines of the
+// ticker.
 import { equipment } from "./equipment.js";
 import { chapters } from "./journey.js";
 import { people, personalSites } from "./people.js";
@@ -192,48 +192,6 @@ export const PARTS = {
     },
   ],
 };
-
-/**
- * The film's contact sheet: its five scenes with the four programs between
- * them. A scene frame goes back to its chapter; a program frame opens its
- * program. Frame 9 is the one circled.
- */
-/**
- * @typedef {object} Frame
- * @property {string} word
- * @property {string} note
- * @property {number} [scene] a film frame's chapter (0–4)
- * @property {string} [program] a program frame's program
- * @property {string} [exhibit] the render a program frame shows
- * @property {string} [title] the program's name
- * @property {boolean} [pick] frame 9, the one circled
- */
-
-/** @param {string} slug */
-const program = (slug) => {
-  const found = PROGRAMS.find((p) => p.slug === slug);
-  if (!found) throw new Error(`No program ${slug}`);
-  return found;
-};
-const scene = (i) => ({ scene: i, note: FILM[i].title });
-const prog = (slug) => ({
-  program: slug,
-  exhibit: program(slug).exhibit,
-  note: program(slug).summary,
-  title: program(slug).title,
-});
-/** @type {Frame[]} */
-export const FRAMES = [
-  { word: "Leave", ...scene(0) },
-  { word: "Consume", ...scene(1) },
-  { word: "Commit", ...scene(2) },
-  { word: "Learn", ...prog("pre-university") },
-  { word: "Specialise", ...prog("applied-skills") },
-  { word: "Prototype", ...prog("product-development") },
-  { word: "Engineer", ...prog("consulting") },
-  { word: "Produce", ...scene(3) },
-  { word: "Stay", ...scene(4), pick: true },
-];
 
 /** From idea to company: the enterprise process, with a picture per step. */
 export const PATH = [
