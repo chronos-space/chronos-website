@@ -45,6 +45,32 @@ export function startHeader() {
   });
 }
 
+/** The light/dark switch in the header. Dark is the default; a choice is
+ *  kept in localStorage, and Head.astro applies it before the page paints. */
+export function startTheme() {
+  const toggle = document.getElementById("theme-toggle");
+  const root = document.documentElement;
+  const meta = document.getElementById("theme-color");
+  const show = () => {
+    const light = root.getAttribute("data-theme") === "light";
+    toggle.setAttribute("aria-pressed", String(light));
+    toggle.setAttribute("aria-label", light ? "Dark mode" : "Light mode");
+    meta?.setAttribute("content", light ? "#e3ecef" : "#08151e");
+  };
+  toggle.addEventListener("click", () => {
+    const light = root.getAttribute("data-theme") !== "light";
+    if (light) root.setAttribute("data-theme", "light");
+    else root.removeAttribute("data-theme");
+    try {
+      localStorage.setItem("chronos-theme", light ? "light" : "dark");
+    } catch {
+      // Private browsing: the choice lasts for this page only.
+    }
+    show();
+  });
+  show();
+}
+
 /** The build writes the year; this keeps it right between deploys. */
 export function keepYearCurrent() {
   document.getElementById("year").textContent = String(

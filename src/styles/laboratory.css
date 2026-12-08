@@ -169,6 +169,7 @@ body.lab-site {
 
 .lab-link-primary {
   background: var(--color-red);
+  color: var(--color-on-red);
 }
 
 .lab-link-secondary {
