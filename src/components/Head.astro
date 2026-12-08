@@ -38,12 +38,18 @@ const hashes = Object.fromEntries([
 const redirect =
   route?.name === "home" &&
   `(function(){var m=${JSON.stringify(hashes)};function go(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}if(!Object.prototype.hasOwnProperty.call(m,h))return;var p=m[h];if(p===location.pathname)history.replaceState(null,"",p);else location.replace(p)}go();addEventListener("hashchange",go)})();`;
+
+// The visitor's light or dark choice (scripts/chrome.js, startTheme), applied
+// before the page paints so it doesn't flash. ?theme=light or ?theme=dark in
+// the address sets it too, for sharing a look.
+const theme = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get("theme");if(q==="light"||q==="dark")localStorage.setItem("chronos-theme",q);if(localStorage.getItem("chronos-theme")==="light")d.setAttribute("data-theme","light")}catch(e){}})();`;
 ---
 
 {redirect && <script is:inline set:html={redirect} />}
+<script is:inline set:html={theme} />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#08151e" />
+<meta name="theme-color" content="#08151e" id="theme-color" />
 {noindex ? (
   <meta name="robots" content="noindex" />
 ) : (
