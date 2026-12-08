@@ -178,7 +178,8 @@ docs/               architecture, the refactor plan, going live, decisions (docs
   `src/pages/`; the navigation, sitemap and tests pick it up.
 - **Styles:** `src/styles/`. Colours, type sizes and layout constants are
   tokens in `src/styles/tokens.css`; the rules use them, not raw values. The
-  light theme (the header's switch) is a second set of colour values there.
+  light theme is a second set of colour values there; on `feature/redesign`
+  it's the first look on every page, and the header's switch turns dark on.
   Only an owner-approved UI change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official

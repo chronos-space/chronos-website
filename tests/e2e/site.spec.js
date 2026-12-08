@@ -465,7 +465,7 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the light theme: the header switch turns it on, it's kept, and the film and footer stay dark", async ({
+test("the old pages start light too; the header switch turns dark on, it's kept, and the footer stays dark", async ({
   page,
 }) => {
   const root = page.locator("html");
@@ -475,29 +475,33 @@ test("the light theme: the header switch turns it on, it's kept, and the film an
       .locator(selector)
       .evaluate((el) => getComputedStyle(el).backgroundColor);
   await go(page, "about");
-  await expect(root).not.toHaveAttribute("data-theme", "light");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  const darkFooter = await ground(".footer");
-
-  await toggle.click();
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
   await expect(page.locator("#theme-color")).toHaveAttribute(
     "content",
     "#e3ecef",
   );
-  expect(await ground(".footer")).toBe(darkFooter);
-
-  // Kept for the next page, applied before it paints.
-  await go(page, "services");
-  await expect(root).toHaveAttribute("data-theme", "light");
+  const footer = await ground(".footer");
 
   await toggle.click();
   await expect(root).not.toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveAttribute("aria-label", "Light mode");
+  await expect(page.locator("#theme-color")).toHaveAttribute(
+    "content",
+    "#08151e",
+  );
+  expect(await ground(".footer")).toBe(footer);
   expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
     "dark",
   );
+
+  // Kept for the next page, applied before it paints, and shared with the
+  // redesigned homepage.
+  await go(page, "services");
+  await expect(root).not.toHaveAttribute("data-theme", "light");
+  await go(page, "home");
+  await expect(root).toHaveAttribute("data-theme", "dark");
 
   // The address can set it too, for sharing a look.
   await page.goto(`${hrefFor("services")}?theme=light`);
@@ -603,9 +607,10 @@ for (const [width, height] of [
     if (width === 390) {
       await page.locator("#menu-toggle").click();
       await expect(page.locator(".nav-sheet-cta")).toBeVisible();
+      // The menu's ground in the light theme, the first look.
       await expect(page.locator("#nav")).toHaveCSS(
         "background-color",
-        "rgb(8, 21, 30)",
+        "rgb(227, 236, 239)",
       );
       await page.locator(".nav-sheet-cta").click();
       await expectAt(page, "contact");

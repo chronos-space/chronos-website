@@ -14,10 +14,9 @@ function startTheme() {
     button.setAttribute("aria-label", dark ? "Light mode" : "Dark mode");
   };
   button.addEventListener("click", () => {
-    if (root.dataset.theme === "dark") delete root.dataset.theme;
-    else root.dataset.theme = "dark";
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem(THEME_KEY, root.dataset.theme ?? "light");
+      localStorage.setItem(THEME_KEY, root.dataset.theme);
     } catch {
       // Storage can be off; the switch still works for this visit.
     }

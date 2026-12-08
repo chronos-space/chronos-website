@@ -46,10 +46,12 @@ one file.
   the font families, the type scale (`--fs-*`), the header's height
   (`--header-h`), the page's width and gutters, and the shared motion values.
   Rules take their values from here. The light theme is a second set of
-  colour values under `:root[data-theme="light"]`, turned on by the header's
-  switch (`startTheme` in `scripts/chrome.js`, applied before paint by
-  `Head.astro`); a part marked `.theme-dark` (the homepage film, the rover
-  story, the coming-soon photo, the footer) keeps the dark values.
+  colour values under `:root[data-theme="light"]`. On `feature/redesign`
+  light is the first look on every page: `Head.astro` sets `data-theme`
+  before paint (light unless the visitor chose dark with the header's switch,
+  `startTheme` in `scripts/chrome.js`). A part marked `.theme-dark` (the
+  homepage film, the rover story, the coming-soon photo, the footer) keeps
+  the dark values.
 - `rover-experience.css`: the rover story (Program 01).
 - `laboratory.css`: the other pages' sections, forms and display titles.
 - `chrome.css`: the page itself (box model, body, links, focus, `.page` below
@@ -132,7 +134,7 @@ JavaScript all four panels show. The circuit board and the glove are the
 site's exhibit films (`src/components/lab/Film.astro`).
 
 The other pages keep `BaseLayout` and the old design for now. `Head` takes
-`theme`, `fonts` and `inPageHashes` so the redesign can start light, preload
+`theme`, `fonts` and `inPageHashes` so a page can pick its first look, preload
 its own fonts and keep `/#programs` and `/#contact` on the homepage instead
 of redirecting them to the old pages.
 

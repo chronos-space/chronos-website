@@ -10,12 +10,12 @@ import { X_HANDLE } from "../data/identity.js";
 
 // Props: route, the page from src/data/routes.js (none for the 404 page).
 // The redesigned homepage (feature/redesign) also passes: theme, the look a
-// first visit gets ("dark" unless it says "light"); fonts, the font files to
+// first visit gets (light unless it says "dark"); fonts, the font files to
 // preload; and inPageHashes, its own section names, which stay on the page
 // instead of redirecting to the old pages of the same name.
 const {
   route,
-  theme: firstTheme = "dark",
+  theme: firstTheme = "light",
   fonts = [spaceGrotesk, dmMono],
   inPageHashes = [],
 } = Astro.props;
@@ -52,10 +52,11 @@ const redirect =
   `(function(){var m=${JSON.stringify(hashes)};function go(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}if(!Object.prototype.hasOwnProperty.call(m,h))return;var p=m[h];if(p===location.pathname)history.replaceState(null,"",p);else location.replace(p)}go();addEventListener("hashchange",go)})();`;
 
 // The visitor's light or dark choice (scripts/chrome.js, startTheme), applied
-// before the page paints so it doesn't flash. ?theme=light or ?theme=dark in
-// the address sets it too, for sharing a look.
-const otherTheme = firstTheme === "light" ? "dark" : "light";
-const theme = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get("theme");if(q==="light"||q==="dark")localStorage.setItem("chronos-theme",q);if(localStorage.getItem("chronos-theme")==="${otherTheme}")d.setAttribute("data-theme","${otherTheme}")}catch(e){}})();`;
+// before the page paints so it doesn't flash; a first visit gets light.
+// ?theme=light or ?theme=dark in the address sets it too, for sharing a look.
+// data-theme is always set: the old pages' styles read "light", the
+// redesign's read "dark".
+const theme = `(function(){var d=document.documentElement,t="${firstTheme}";try{var q=new URLSearchParams(location.search).get("theme");if(q==="light"||q==="dark")localStorage.setItem("chronos-theme",q);var s=localStorage.getItem("chronos-theme");if(s==="light"||s==="dark")t=s}catch(e){}d.setAttribute("data-theme",t)})();`;
 ---
 
 {redirect && <script is:inline set:html={redirect} />}
