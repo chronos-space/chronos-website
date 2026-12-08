@@ -189,6 +189,7 @@
   --color-card-border-hover: #08151e40;
   --color-network-label-ground: #e3ecefcc;
   --color-network-product: #9c3231;
+  --color-soon-status: #9c3231;
 
   /* The paper round the homepage film. Declared only here, so it reaches
      into the film's own dark part (.theme-dark) unchanged. */

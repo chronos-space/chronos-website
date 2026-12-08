@@ -217,6 +217,7 @@ docs/              architecture, the refactor plan, official content, decisions 
   attributes or `<style>` tags; use the stylesheets.
 - Colours, type sizes and layout constants come from `src/styles/tokens.css`.
   Don't add raw colours to rules: use a token, or add one there, named for
-  its role.
+  its role. A colour that should differ in the light theme also gets a value
+  in the `:root[data-theme="light"]` block, and the axe test checks both themes.
 - Lint rules are on unless `eslint.config.js` or `.stylelintrc.json` turns
   them off with a reason. Fix the code rather than turning a rule off.

@@ -364,6 +364,49 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
+test("the light theme: the header switch turns it on, it's kept, and the film and footer stay dark", async ({
+  page,
+}) => {
+  const root = page.locator("html");
+  const toggle = page.locator("#theme-toggle");
+  const ground = (selector) =>
+    page
+      .locator(selector)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  await go(page, "about");
+  await expect(root).not.toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const darkFooter = await ground(".footer");
+
+  await toggle.click();
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
+  await expect(page.locator("#theme-color")).toHaveAttribute(
+    "content",
+    "#e3ecef",
+  );
+  expect(await ground(".footer")).toBe(darkFooter);
+
+  // Kept for the next page, applied before it paints.
+  await go(page, "home");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".chronos-journey h1")).toHaveCSS(
+    "color",
+    "rgb(227, 236, 239)",
+  );
+
+  await toggle.click();
+  await expect(root).not.toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
+    "dark",
+  );
+
+  // The address can set it too, for sharing a look.
+  await page.goto(`${hrefFor("services")}?theme=light`);
+  await expect(root).toHaveAttribute("data-theme", "light");
+});
+
 test("content is in place as the page loads, without fading in", async ({
   browser,
 }) => {
