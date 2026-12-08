@@ -7,6 +7,7 @@ import {
   EMAIL,
   FOUNDED,
   PHONE,
+  STREET,
 } from "../data/identity.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
@@ -30,7 +31,7 @@ export function GET({ site }) {
     "",
     DESCRIPTION.join("\n\n"),
     "",
-    `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Programs launch gradually; ask the team about current availability. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page.`,
+    `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Programs launch gradually; ask the team about current availability. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page. Address: ${STREET}, ${CITY}, ${COUNTRY}.`,
     "",
     "## Programs",
     "",

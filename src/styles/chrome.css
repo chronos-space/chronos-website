@@ -164,7 +164,7 @@ button {
   min-height: 44px;
   padding: 0 20px;
   background: var(--color-red);
-  color: var(--color-text);
+  color: var(--color-on-red);
   font: 500 14px/1 var(--font-sans);
   white-space: nowrap;
   transition: background-color var(--duration-fast);
@@ -421,4 +421,49 @@ html.menu-open .nav-header-cta {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
+}
+
+/* A part that stays dark on a light page sets its own text colour: the
+   body's was worked out from the light values. */
+.theme-dark {
+  color: var(--color-text);
+}
+
+/* The light/dark switch in the header */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 8px;
+  padding: 0;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  transition: border-color var(--duration-fast);
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-text);
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme="light"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+/* The network exhibit is drawn in light lines for the night ground: on the
+   light page it's printed in ink instead. */
+:root[data-theme="light"] .pe-network canvas {
+  filter: invert(1) hue-rotate(180deg) saturate(1.4) contrast(1.1);
 }

@@ -1,6 +1,6 @@
 // Accessibility: axe checks every page, and the 404 page, against the WCAG 2.2
-// A and AA rules at desktop and phone sizes. Any serious or critical violation
-// fails the test.
+// A and AA rules at desktop and phone sizes, in the dark and the light theme.
+// Any serious or critical violation fails the test.
 //
 // Pages are checked as a reader finally sees them: with reduced motion, with
 // every <details> open, and with the 3D exhibits loaded.
@@ -97,29 +97,41 @@ async function settle(page) {
   });
 }
 
+// Each page in both themes: dark, the default, and light, which the header's
+// switch turns on (it's kept in localStorage, so it's set before loading).
+const THEMES = ["dark", "light"];
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  for (const [size, viewport] of Object.entries(SIZES))
-    for (const { name, path } of PAGES)
-      // A page with 3D is checked with it drawn: its controls and labels too.
-      test(`axe: ${name} (${size})${pageHas3D(name) ? " @webgl" : ""}`, async ({
-        page,
-        errors,
-      }) => {
-        await page.setViewportSize(viewport);
-        const response = await page.goto(path);
-        expect(response.status()).toBe(name === "404" ? 404 : 200);
-        await settle(page);
-        expect(await seriousViolations(page), `${path} at ${size}`).toEqual([]);
-        // The browser logs the 404 response itself; that one is expected.
-        if (name === "404")
-          errors.splice(
-            0,
-            errors.length,
-            ...errors.filter((e) => !e.includes("404")),
-          );
-      });
+  for (const theme of THEMES)
+    for (const [size, viewport] of Object.entries(SIZES))
+      for (const { name, path } of PAGES)
+        // A page with 3D is checked with it drawn: its controls and labels too.
+        test(`axe: ${name} (${size}${theme === "light" ? ", light" : ""})${pageHas3D(name) ? " @webgl" : ""}`, async ({
+          page,
+          errors,
+        }) => {
+          if (theme === "light")
+            await page.addInitScript(() =>
+              localStorage.setItem("chronos-theme", "light"),
+            );
+          await page.setViewportSize(viewport);
+          const response = await page.goto(path);
+          expect(response.status()).toBe(name === "404" ? 404 : 200);
+          await settle(page);
+          expect(
+            await seriousViolations(page),
+            `${path} at ${size}, ${theme}`,
+          ).toEqual([]);
+          // The browser logs the 404 response itself; that one is expected.
+          if (name === "404")
+            errors.splice(
+              0,
+              errors.length,
+              ...errors.filter((e) => !e.includes("404")),
+            );
+        });
 });
 
 test("the skip link is the first stop and only shows with focus", async ({

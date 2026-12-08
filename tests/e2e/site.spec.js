@@ -1,6 +1,12 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
 import { equipment } from "../../src/data/equipment.js";
-import { FOUNDED, KIND, PROFILES, PURPOSE } from "../../src/data/identity.js";
+import {
+  FOUNDED,
+  KIND,
+  MAP,
+  PROFILES,
+  PURPOSE,
+} from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
 import { people, personalSites } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
@@ -172,6 +178,10 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   await expect(
     page.locator('.lab-contact a[href="https://wa.me/96171170226"]'),
   ).toHaveText("+961 71 170 226");
+  // The address, written as on the Google Business Profile, opens the map.
+  await expect(page.locator(`.lab-contact a[href="${MAP}"]`)).toHaveText(
+    "VFWM+H44, Makdisi, Beirut, Lebanon",
+  );
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
@@ -187,7 +197,7 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   );
 });
 
-test("every page's footer gives the email, WhatsApp and the profiles", async ({
+test("every page's footer gives the email, WhatsApp, the address and the profiles", async ({
   page,
 }) => {
   for (const name of ["home", "about", "contact"]) {
@@ -200,6 +210,10 @@ test("every page's footer gives the email, WhatsApp and the profiles", async ({
       page.locator('.footer-contact a[href="https://wa.me/96171170226"]'),
       name,
     ).toBeVisible();
+    await expect(
+      page.locator(`.footer-contact a[href="${MAP}"]`),
+      name,
+    ).toHaveText("VFWM+H44, Makdisi, Beirut");
     // The same URLs as structured data's sameAs, marked as Chronos's own.
     for (const [label, href] of PROFILES) {
       const link = page.locator(`.footer-contact a[href="${href}"]`);
@@ -362,6 +376,49 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await page.locator(`#nav a[href="${hrefFor("services")}"]`).click();
   await expectAt(page, "services");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the light theme: the header switch turns it on, it's kept, and the film and footer stay dark", async ({
+  page,
+}) => {
+  const root = page.locator("html");
+  const toggle = page.locator("#theme-toggle");
+  const ground = (selector) =>
+    page
+      .locator(selector)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  await go(page, "about");
+  await expect(root).not.toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const darkFooter = await ground(".footer");
+
+  await toggle.click();
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
+  await expect(page.locator("#theme-color")).toHaveAttribute(
+    "content",
+    "#e3ecef",
+  );
+  expect(await ground(".footer")).toBe(darkFooter);
+
+  // Kept for the next page, applied before it paints.
+  await go(page, "home");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".chronos-journey h1")).toHaveCSS(
+    "color",
+    "rgb(227, 236, 239)",
+  );
+
+  await toggle.click();
+  await expect(root).not.toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
+    "dark",
+  );
+
+  // The address can set it too, for sharing a look.
+  await page.goto(`${hrefFor("services")}?theme=light`);
+  await expect(root).toHaveAttribute("data-theme", "light");
 });
 
 test("content is in place as the page loads, without fading in", async ({

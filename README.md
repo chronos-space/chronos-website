@@ -173,8 +173,9 @@ docs/               architecture, the refactor plan, going live, decisions (docs
 - **A new page:** add it to `src/data/routes.js` and create its file in
   `src/pages/`; the navigation, sitemap and tests pick it up.
 - **Styles:** `src/styles/`. Colours, type sizes and layout constants are
-  tokens in `src/styles/tokens.css`; the rules use them, not raw values. Only
-  an owner-approved UI change may alter how pages look.
+  tokens in `src/styles/tokens.css`; the rules use them, not raw values. The
+  light theme (the header's switch) is a second set of colour values there.
+  Only an owner-approved UI change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
 Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.md).

@@ -2,8 +2,8 @@
 //
 // Everything here comes from copy that is visible on the page, or from
 // the modules in src/data/. Structured data must match what people can read:
-// the city, email and phone (shown on Contact and in the footer), the
-// founding date (Our story), but no street address, program dates or prices
+// the address, email and phone (shown on Contact and in the footer), the
+// founding date (Our story), but no opening hours, program dates or prices
 // until the site shows them.
 import {
   ALTERNATE_NAME,
@@ -12,11 +12,13 @@ import {
   EMAIL,
   FIELDS,
   FOUNDING_DATE,
+  MAP,
   NAME,
   ONE_LINE,
   PHONE,
   LISTINGS,
   PROFILES,
+  STREET,
 } from "./identity.js";
 import { people, personalSites } from "./people.js";
 import { programs } from "./programs.js";
@@ -149,12 +151,14 @@ export function structuredData({ route, site, logo }) {
       // Linked in every page's footer.
       sameAs: [...PROFILES, ...LISTINGS].map(([, href]) => href),
       knowsAbout: FIELDS,
+      // Shown on the Contact page and in every page's footer, linked to the map.
       address: {
         "@type": "PostalAddress",
+        streetAddress: STREET,
         addressLocality: CITY,
         addressCountry: ORGANIZATION.country,
       },
-      // Shown on the Contact page and in every page's footer.
+      hasMap: MAP,
       email: EMAIL,
       telephone,
       contactPoint: {
@@ -199,7 +203,7 @@ export function structuredData({ route, site, logo }) {
   if (program) {
     // Programs 01 and 02 are courses. 03 (product development) and 04
     // (consulting) are services. A course is taught in person at the lab
-    // (Beirut, the city the site gives), on the schedule its page shows.
+    // (the address the site gives), on the schedule its page shows.
     const isCourse = ["01", "02"].includes(program.n);
     graph.push({
       "@type": isCourse ? "Course" : "Service",
@@ -223,6 +227,7 @@ export function structuredData({ route, site, logo }) {
                 name: `${ORGANIZATION.name}, ${CITY}`,
                 address: {
                   "@type": "PostalAddress",
+                  streetAddress: STREET,
                   addressLocality: CITY,
                   addressCountry: ORGANIZATION.country,
                 },

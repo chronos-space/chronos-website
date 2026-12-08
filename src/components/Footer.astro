@@ -1,8 +1,15 @@
 ---
 // The site footer. The year is written at build time and kept current in the
-// browser. The contact details and profiles come from identity.js; rel="me"
-// marks the profiles as Chronos's own.
-import { EMAIL, PROFILES, WHATSAPP } from "../data/identity.js";
+// browser. The contact details, address and profiles come from identity.js;
+// rel="me" marks the profiles as Chronos's own.
+import {
+  CITY,
+  EMAIL,
+  MAP,
+  PROFILES,
+  STREET,
+  WHATSAPP,
+} from "../data/identity.js";
 import logo from "../assets/chronos-logo.webp";
 import { url } from "../data/routes.js";
 
@@ -16,7 +23,7 @@ const LINKS = [
 ];
 ---
 
-<footer class="footer">
+<footer class="footer theme-dark">
   <div class="footer-top">
     <div>
       <a class="brand footer-brand" href={url("home")}>
@@ -32,6 +39,11 @@ const LINKS = [
       <p class="footer-contact">
         <a href={`mailto:${EMAIL}`}>{EMAIL}</a> ·{" "}
         <a href={WHATSAPP}>WhatsApp</a>
+      </p>
+      <p class="footer-contact">
+        <a href={MAP}>
+          {STREET}, {CITY}
+        </a>
       </p>
       <p class="footer-contact">
         {PROFILES.map(([name, href], i) => (

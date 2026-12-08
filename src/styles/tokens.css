@@ -1,7 +1,15 @@
 /* The design tokens: every colour, type size, layout constant and shared
    motion value the stylesheets use. Rules take their values from here, not
    raw ones (AGENTS.md). Names say what a value is for, not what it is. */
-:root {
+
+/* Dark is the site's own look. The same values are declared again on any
+   .theme-dark element, so a part that must stay dark (the homepage film, the
+   rover story, the footer, the coming-soon photo) stays dark when the page
+   is light. */
+:root,
+.theme-dark {
+  color-scheme: dark;
+
   /* Grounds: the night blues, darkest first. */
   --color-night-deep: #07121a; /* the footer, the homepage film */
   --color-night: #08151e; /* the page */
@@ -21,6 +29,7 @@
 
   /* The brand reds. */
   --color-red: #9c3231; /* fills: buttons, dots, focus rings */
+  --color-on-red: #e3ecef; /* words on a red fill, in either theme */
   --color-red-hover: #b23c3a; /* a red button under the pointer */
   --color-red-text: #b6544e; /* red words and lines on the night ground */
   --color-red-soft: #c2706b; /* the current item, small arrows */
@@ -128,6 +137,63 @@
   --duration-fast: 0.2s;
   --duration-base: 0.25s;
   --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Light: the brand's cool paper, night-blue ink and the same red. Chosen in
+   the header (scripts/chrome.js, startTheme) and kept for the next visit;
+   Head.astro applies it before the page paints. Only the colours that differ
+   are here: the rest, and every .theme-dark part, keep the dark values. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Grounds: paper, and its toned and lifted shades. */
+  --color-night-deep: #d8e4e9;
+  --color-night: #e3ecef;
+  --color-panel: #d8e4e9;
+  --color-surface: #edf3f5;
+  --color-night-veil: #e3eceff5;
+  --color-header-ground: #e3ecefeb;
+
+  /* Text, darkest first. */
+  --color-text: #08151e;
+  --color-text-body: #243b49;
+  --color-text-quiet: #3e5866;
+  --color-text-muted: #3e5866;
+  --color-text-label: #3e5866;
+  --color-text-caption: #4b6575;
+  --color-text-faint: #4b6575;
+
+  /* Red stays the brand's; on paper it needs no lighter tint for text. */
+  --color-red-hover: #84292a;
+  --color-red-text: #9c3231;
+  --color-red-soft: #9c3231;
+  --color-red-number: #9c3231;
+  --color-invalid: #a33a33;
+
+  /* Rules and outlines, in ink. */
+  --color-rule-faint: #08151e14;
+  --color-rule: #08151e1c;
+  --color-rule-firm: #08151e26;
+  --color-rule-strong: #08151e59;
+  --color-link-underline: #08151e66;
+  --color-field-border: #08151e40;
+  --color-field-border-hover: #08151e80;
+
+  /* The one-component shades that sit on the page. */
+  --color-text-intro: #1b3140;
+  --color-text-note: #4b6575;
+  --color-text-role: #3e5866;
+  --color-exhibit-ground: #edf3f5;
+  --color-card-media-ground: #edf3f5;
+  --color-card-hover: #edf3f5;
+  --color-card-border-hover: #08151e40;
+  --color-network-label-ground: #e3ecefcc;
+  --color-network-product: #9c3231;
+  --color-soon-status: #9c3231;
+
+  /* The paper round the homepage film. Declared only here, so it reaches
+     into the film's own dark part (.theme-dark) unchanged. */
+  --color-journey-frame-ground: #e3ecef;
 }
 
 @media (max-width: 1023px) {
