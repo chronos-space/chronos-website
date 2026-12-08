@@ -15,6 +15,8 @@ export function startPrograms() {
   const panels = [...document.querySelectorAll("#programs [data-panel]")];
   let seen = false;
 
+  // The panels stack in one place (CSS), sized by the largest.
+  document.querySelector("#programs .panels").classList.add("is-tabs");
   list.setAttribute("role", "tablist");
   list.setAttribute("aria-label", "Programs");
   tabs.forEach((tab) => {

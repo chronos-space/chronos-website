@@ -1,7 +1,9 @@
 ---
 // 07 Programs: I's four cards on the red band. The cards are tabs: under them
 // is the chosen program's render with three parts named, its facts, what it
-// covers and one button. Without JavaScript the four panels follow the cards.
+// covers and one button. The panels share one place, so it keeps the size of
+// the largest whichever card is chosen. Without JavaScript the four panels
+// follow the cards.
 import { PROGRAMS } from "../../data/redesign.js";
 import Plate from "./Plate.astro";
 import Slate from "./Slate.astro";
@@ -39,37 +41,39 @@ import { still } from "./stills.js";
         </a>
       ))}
     </div>
-    {PROGRAMS.map((p) => (
-      <div class="program paper" id={`program-${p.slug}`} data-panel={p.slug}>
-        <Plate exhibit={p.exhibit} label={`${p.title}: three parts, named`} />
-        <div class="info">
-          <span class="who">{p.audience}</span>
-          <h3>{p.title}</h3>
-          <p>{p.summary}</p>
-          <dl class="facts">
-            {p.facts.map(([k, v]) => (
-              <div>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <ul class="chips">
-            {p.subjects.map((s) => (
-              <li>{s}</li>
-            ))}
-          </ul>
-          <div class="acts">
-            <a class="pill red" href="#contact" data-topic={p.topic}>
-              Ask about this program
-            </a>
-            <a class="more" href={p.page}>
-              The program in full
-            </a>
+    <div class="panels">
+      {PROGRAMS.map((p) => (
+        <div class="program paper" id={`program-${p.slug}`} data-panel={p.slug}>
+          <Plate exhibit={p.exhibit} label={`${p.title}: three parts, named`} />
+          <div class="info">
+            <span class="who">{p.audience}</span>
+            <h3>{p.title}</h3>
+            <p>{p.summary}</p>
+            <dl class="facts">
+              {p.facts.map(([k, v]) => (
+                <div>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <ul class="chips">
+              {p.subjects.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+            <div class="acts">
+              <a class="pill red" href="#contact" data-topic={p.topic}>
+                Ask about this program
+              </a>
+              <a class="more" href={p.page}>
+                The program in full
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
   </div>
 </section>
 

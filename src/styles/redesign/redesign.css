@@ -1228,18 +1228,30 @@ section:focus {
   outline-offset: 10px;
 }
 
+.panels {
+  display: grid;
+  gap: 26px;
+  margin-top: 26px;
+}
+
+/* As tabs, the four panels share one cell, so the box is as big as the
+   largest whichever is shown; the others are there but invisible. */
+.panels.is-tabs > .program {
+  grid-area: 1 / 1;
+}
+
+.panels.is-tabs > .program[hidden] {
+  display: grid;
+  visibility: hidden;
+}
+
 .program {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: clamp(20px, 3vw, 44px);
   align-items: center;
-  margin-top: 26px;
   padding: clamp(16px, 2.4vw, 32px);
   border-radius: 28px;
-}
-
-.program[hidden] {
-  display: none;
 }
 
 .program h3 {
