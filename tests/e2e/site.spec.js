@@ -367,8 +367,6 @@ test("the program cards are tabs: one program at a time, by click or arrow keys,
     .getByRole("link", { name: "Ask about this program" })
     .click();
   await expect(page.locator("#topic")).toHaveValue("Product development");
-  // The contact card's form unfolds for it.
-  await expect(page.locator("#compose")).toHaveJSProperty("open", true);
   // Each panel leads to the program's own page.
   await expect(
     page
@@ -468,33 +466,6 @@ test("the homepage's People section is a print for each person, with their links
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
   }
-});
-
-test("the homepage's contact card: the ways in, the folded form and the details", async ({
-  page,
-}) => {
-  await go(page, "home");
-  const card = page.locator("#contact .contact-card");
-  await expect(card.locator("h2")).toHaveText("Let's build it here.");
-  for (const [name, href] of [
-    ["Email", "mailto:team@chronosleb.com"],
-    ["WhatsApp", "https://wa.me/96171170226"],
-    ...PROFILES.filter(([label]) => ["LinkedIn", "GitHub"].includes(label)),
-  ])
-    await expect(
-      card.locator(".channels").getByRole("link", { name, exact: true }),
-    ).toHaveAttribute("href", href);
-  // The form is folded away until it's wanted.
-  const form = card.locator("#contact-form");
-  await expect(form).toBeHidden();
-  await card.getByText("Write us a message here").click();
-  await expect(form).toBeVisible();
-  await expect(
-    card.getByRole("button", { name: "Send by email" }),
-  ).toBeEnabled();
-  await expect(card.locator(`.details a[href="${MAP}"]`)).toHaveText(
-    "VFWM+H44, Makdisi, Beirut",
-  );
 });
 
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({

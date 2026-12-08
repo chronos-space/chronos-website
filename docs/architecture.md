@@ -134,12 +134,7 @@ JavaScript all four panels show. People is a set of prints, numbered like the
 film's frames: a portrait dropped into `src/assets/people/` (named after the
 person, see its README) replaces that person's placeholder, shown in black and
 white until pointed at; their links come from `personalSites` in
-`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. Contact is one dark card after the sign-off on ramikronbi.com: a live dither
-field of red ribbons in its top corner (`src/scripts/redesign/field.js`, a 2D
-canvas in 4 × 4 ordered dither that moves only on screen and holds still with
-reduced motion), the ways in as large links whose letters turn over, the
-Contact page's form folded in a `<details>` that the program buttons open with
-their topic, and a foot with the details and the Chronos stamp. The circuit board and the glove are the
+`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. The circuit board and the glove are the
 site's exhibit films (`src/components/lab/Film.astro`).
 
 The other pages keep `BaseLayout` and the old design for now. `Head` takes
