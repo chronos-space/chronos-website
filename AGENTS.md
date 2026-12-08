@@ -24,11 +24,13 @@ The essentials:
    overrides, no `gh pr merge --admin`, and no edits to the guard workflows.
    If a guard blocks you, fix the cause or ask the human.
 3. **No secrets** in code, commits, issues or pull requests.
-4. **Fill in every section of the pull request template**, and tick or remove
+4. **Sign off every commit:** `git commit -s`. The `dco` check fails a pull
+   request if any of its commits lacks the `Signed-off-by:` line.
+5. **Fill in every section of the pull request template**, and tick or remove
    every checklist item. The `approval` check stays yellow until you do.
-5. **File the bugs and future work you notice as GitHub issues**, labelled
+6. **File the bugs and future work you notice as GitHub issues**, labelled
    `type: ...` and `source: agent`, not as TODO comments.
-6. **Run this repo's checks before you push** (see Commands below), and keep
+7. **Run this repo's checks before you push** (see Commands below), and keep
    this file accurate when you change the project.
 
 <!-- chronos:org-rules:end -->
