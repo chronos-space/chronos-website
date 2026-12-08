@@ -5,7 +5,15 @@ import Label from "../components/lab/Label.astro";
 import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
 import { route } from "../data/routes.js";
-import { CITY, COUNTRY, EMAIL, PHONE, WHATSAPP } from "../data/identity.js";
+import {
+  CITY,
+  COUNTRY,
+  EMAIL,
+  MAP,
+  PHONE,
+  STREET,
+  WHATSAPP,
+} from "../data/identity.js";
 ---
 
 <BaseLayout route={route("contact")}>
@@ -36,9 +44,11 @@ import { CITY, COUNTRY, EMAIL, PHONE, WHATSAPP } from "../data/identity.js";
             </dd>
           </div>
           <div>
-            <dt>LOCATION</dt>
+            <dt>ADDRESS</dt>
             <dd>
-              {CITY}, {COUNTRY}
+              <a href={MAP}>
+                {STREET}, {CITY}, {COUNTRY}
+              </a>
             </dd>
           </div>
         </dl>

@@ -51,14 +51,21 @@ export const FOUNDING_DATE = "2026-12";
 
 /**
  * Public contact details (the owners, 2026-12-07). They show on the Contact
- * page and in the footer, so structured data may state them too. The street
- * address and opening hours stay private until the public launch.
+ * page and in the footer, so structured data may state them too.
+ *
+ * The street address is public since 2026-12-08 (the owners chose to show it
+ * on Google Maps). It is written exactly as the Google Business Profile shows
+ * it, a plus code and the street, so the name, address and phone match
+ * everywhere. MAP opens it on Google Maps. No opening hours yet.
  */
 export const EMAIL = "team@chronosleb.com";
 export const PHONE = "+961 71 170 226";
 export const WHATSAPP = "https://wa.me/96171170226";
+export const STREET = "VFWM+H44, Makdisi";
 export const CITY = "Beirut";
 export const COUNTRY = "Lebanon";
+export const MAP =
+  "https://www.google.com/maps/search/?api=1&query=VFWM%2BH44%2C%20Makdisi%2C%20Beirut";
 
 /**
  * Chronos's own profiles, one URL each, written exactly like this everywhere:
@@ -79,6 +86,7 @@ export const X_HANDLE = "@chronosleb";
  */
 export const LISTINGS = [
   ["Crunchbase", "https://www.crunchbase.com/organization/chronos-55f7"],
+  ["F6S", "https://www.f6s.com/company/chronos-lab"],
 ];
 
 /**
