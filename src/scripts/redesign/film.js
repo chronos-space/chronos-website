@@ -161,7 +161,9 @@ function play(film) {
     );
   const goTo = (p) =>
     scrollTo({
-      top: film.offsetTop - stickAt() + p * total(),
+      // In page coordinates: #app is positioned (the footer's curtain), so
+      // offsetTop would count from it.
+      top: film.getBoundingClientRect().top + scrollY - stickAt() + p * total(),
       behavior: reduced.matches ? "auto" : "smooth",
     });
   // "Our story" lands on the developed sheet.

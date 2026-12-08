@@ -468,6 +468,56 @@ test("the homepage's People section is a print for each person, with their links
   }
 });
 
+test("the homepage's footer is a curtain: the page lifts away at the end to reveal it", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const footer = page.locator("footer.curtain");
+  await expect(footer).toHaveCSS("position", "sticky");
+  // Under the page until the end: the page covers it.
+  const covered = () =>
+    page.evaluate(() => {
+      const foot = document.querySelector("footer.curtain");
+      const hit = document.elementFromPoint(innerWidth / 2, innerHeight - 20);
+      return !foot.contains(hit);
+    });
+  expect(await covered()).toBe(true);
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  await expect.poll(covered).toBe(false);
+  await expect
+    .poll(() =>
+      footer.evaluate((el) => Number(el.style.getPropertyValue("--p"))),
+    )
+    .toBeGreaterThan(0.95);
+  await expect(footer.getByRole("img", { name: "Chronos" })).toBeVisible();
+});
+
+test("the Beirut section's clock shows the time at the lab, and fills as it scrolls by", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const section = page.locator("#time");
+  const shown = await section.locator(".clock-time").textContent();
+  const beirut = (offset) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Beirut",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(Date.now() + offset));
+  expect([beirut(-60_000), beirut(0)]).toContain(shown);
+  await expect(section.locator(".tick.lit")).toHaveCount(0);
+  await section.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => section.locator(".tick.lit").count())
+    .toBeGreaterThan(30);
+});
+
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {

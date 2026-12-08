@@ -134,7 +134,13 @@ JavaScript all four panels show. People is a set of prints, numbered like the
 film's frames: a portrait dropped into `src/assets/people/` (named after the
 person, see its README) replaces that person's placeholder, shown in black and
 white until pointed at; their links come from `personalSites` in
-`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. The circuit board and the glove are the
+`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. Section 10, Beirut, is a clock
+with the Chronos mark as its hub showing the time at the lab, its sixty
+ticks filling as the section scrolls by (`src/scripts/redesign/clock.js`).
+The footer is a curtain (`src/scripts/redesign/curtain.js`): pinned under
+`#app`, which lifts away at the end to reveal it in the brand red, the
+wordmark rising across its full width. On a screen too short for it, the
+wordmark bleeds further off the bottom, or the footer becomes a plain block. The circuit board and the glove are the
 site's exhibit films (`src/components/lab/Film.astro`).
 
 The other pages keep `BaseLayout` and the old design for now. `Head` takes

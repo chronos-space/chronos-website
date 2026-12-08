@@ -1,8 +1,9 @@
 ---
 // The homepage, redesigned (feature/redesign): the landing becomes the film,
 // the film ends in its own contact sheet, then the lab, the programs, the
-// products, the people and a way to get in touch. Its sections are on the
+// products, the people, the time in Beirut and a way to get in touch. Its sections are on the
 // page; the old pages keep their own addresses.
+import Clock from "../components/redesign/Clock.astro";
 import Contact from "../components/redesign/Contact.astro";
 import Film from "../components/redesign/Film.astro";
 import Lab from "../components/redesign/Lab.astro";
@@ -22,5 +23,6 @@ import { route } from "../data/routes.js";
   <Programs />
   <Products />
   <People />
+  <Clock />
   <Contact />
 </RedesignLayout>

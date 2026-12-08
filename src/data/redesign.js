@@ -20,6 +20,7 @@ export const HOME_SECTIONS = [
   "programs",
   "products",
   "people",
+  "time",
   "contact",
 ];
 

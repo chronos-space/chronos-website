@@ -55,7 +55,6 @@
 /* The parts that are dark in both looks */
 .film,
 .b-deep,
-.foot,
 .bar,
 .sheet-menu {
   --ink: #e3ecef;
@@ -1660,7 +1659,101 @@ section:focus {
   text-underline-offset: 4px;
 }
 
-/* 10 Contact: A's layout on I's dark band, with G's dither and stamp */
+/* 10 Beirut: the clock (Clock.astro, clock.js) */
+.clock-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+}
+
+.clock-now {
+  margin: 36px 0 0;
+}
+
+.clock-now span {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.clock-time {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(4.5rem, 11vw, 9.5rem);
+  font-weight: 850;
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.dial {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 72vh, 560px);
+  aspect-ratio: 1;
+}
+
+.dial svg,
+.dial-mark {
+  position: absolute;
+}
+
+.dial svg {
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dial-mark {
+  top: 26.3%;
+  left: 27%;
+  width: 46%;
+  height: auto;
+  transition: transform 0.2s linear;
+}
+
+.tick {
+  stroke: var(--line-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.3s;
+}
+
+.tick.hour {
+  stroke-width: 4;
+}
+
+.tick.lit {
+  stroke: var(--red);
+}
+
+:root[data-theme="dark"] .tick.lit {
+  stroke: var(--accent);
+}
+
+.hand {
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+
+.hand.h {
+  stroke-width: 8;
+}
+
+.hand.m {
+  stroke-width: 5;
+}
+
+.hand.s {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* 11 Contact: A's layout on I's dark band, with G's dither and stamp */
 .contact {
   position: relative;
   overflow: hidden;
@@ -1804,66 +1897,133 @@ section:focus {
   font-size: 13.5px;
 }
 
-/* The footer */
-.foot {
-  background: #040b10;
+/* The footer, as a curtain (Footer.astro, curtain.js): pinned under the
+   page, which lifts away at the end to reveal it. */
+#app {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  box-shadow: 0 40px 60px -30px rgb(0 0 0 / 60%);
+}
+
+.curtain {
+  --p: 0;
+  --c: #fff;
+  --m: rgb(255 255 255 / 80%);
+  --r: rgb(255 255 255 / 28%);
+
+  position: sticky;
+  z-index: 0;
+  bottom: 0;
+  height: calc(100svh - var(--nav));
+  overflow: hidden;
+  background: var(--red);
+  color: var(--c);
   font-size: 15px;
 }
 
-.foot-grid {
-  display: grid;
-  grid-template-columns: 1.4fr repeat(3, 1fr);
-  gap: 32px;
-  padding-top: 56px;
-  padding-bottom: 40px;
-}
-
-.foot-about img {
-  width: 130px;
+.curtain.flat {
+  position: relative;
   height: auto;
-  margin-bottom: 14px;
 }
 
-.foot p {
-  max-width: 30ch;
-  margin: 0;
-  color: var(--ink-2);
+.curtain.tight .curtain-word {
+  align-self: start;
 }
 
-.foot h2 {
-  margin: 0 0 12px;
-  color: #fff;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.foot ul {
+.curtain-in {
   display: grid;
-  gap: 8px;
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(20px, 3.5vh, 36px);
+  max-width: 1320px;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(32px, 6vh, 64px) var(--pad) 0;
+}
+
+.curtain.flat .curtain-in {
+  height: auto;
+}
+
+.curtain-line {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.curtain-info {
+  display: grid;
+  grid-template-columns: 0.8fr 1.3fr 2fr;
+  gap: 24px 32px;
+}
+
+.curtain .footer-contact {
+  display: grid;
+  grid-template-columns: 1.6fr 0.6fr;
+  gap: 24px 32px;
+}
+
+.curtain h2 {
+  margin: 0 0 10px;
+  color: var(--m);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.curtain ul {
+  display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.foot a {
-  color: var(--ink-2);
-  text-decoration: none;
+.curtain a {
+  color: var(--c);
+  text-decoration-color: var(--r);
+  text-underline-offset: 4px;
 }
 
-.foot a:hover {
-  color: #fff;
-  text-decoration: underline;
+.curtain a:hover {
+  text-decoration-color: currentcolor;
 }
 
-.foot-legal {
+.curtain-legal {
   display: flex;
   grid-column: 1 / -1;
   justify-content: space-between;
-  padding-top: 22px;
-  border-top: 1px solid rgb(255 255 255 / 12%);
-  color: var(--ink-2);
-  font-size: 14px;
+  gap: 8px 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--r);
+  color: var(--m);
+  font-size: 13.5px;
+}
+
+/* The wordmark: the full width, bleeding off the bottom, rising as the page
+   lifts, with a band of light passing across it on the way. */
+.curtain-word {
+  align-self: end;
+  margin: 0 calc(var(--pad) * -0.6) -4.5vw;
+}
+
+.curtain-word span {
+  display: block;
+  aspect-ratio: 1919 / 512;
+  background: linear-gradient(100deg, #fff 0 38%, #f6cdc8 50%, #fff 62% 100%)
+    no-repeat;
+  background-color: #fff;
+  background-position: calc(var(--p) * 140% - 20%) 0;
+  background-size: 240% 100%;
+  mask: url("../../assets/brand/chronos-wordmark-white.svg") center / contain
+    no-repeat;
+  transform: translateY(calc((1 - var(--p)) * 45%))
+    scale(calc(0.94 + var(--p) * 0.06));
+  transform-origin: 50% 100%;
 }
 
 /* The lock-on cursor (src/scripts/redesign/chrome.js) */
@@ -1967,6 +2127,7 @@ section:focus {
 @media (max-width: 900px) {
   .sect,
   .program,
+  .clock-in,
   .now,
   .chap,
   .roll,
@@ -2033,8 +2194,12 @@ section:focus {
     font-size: 12px;
   }
 
-  .foot-grid {
+  .curtain-info {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .curtain .footer-contact {
+    grid-column: 1 / -1;
   }
 }
 
@@ -2101,13 +2266,12 @@ section:focus {
     display: none;
   }
 
-  .foot-grid {
-    grid-template-columns: 1fr;
+  .curtain-line {
+    font-size: 1.3rem;
   }
 
-  .foot-legal {
+  .curtain-legal {
     flex-direction: column;
-    gap: 6px;
   }
 
   :root:not([data-theme="dark"]) .film.is-live .stage {
@@ -2130,6 +2294,8 @@ section:focus {
   }
 
   .slate i,
+  .tick,
+  .dial-mark,
   .print .photo,
   .plate .leader,
   .plate .callout .cl,
