@@ -2548,20 +2548,45 @@ section:focus {
   font-size: 15px;
 }
 
-/* Who a page is for, side by side. */
+/* Who a page is for, side by side, as small cards. */
 .audiences {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 6vw, 96px);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
 }
 
-.audiences .display {
-  font-size: clamp(2rem, 3.6vw, 3.4rem);
+.audiences article {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.aud-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.audiences h4 {
+  margin: 6px 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.audiences p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
 }
 
 .audiences .more {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: 12px;
 }
 
 /* Steps, numbered like the reel's panels. */
@@ -2604,251 +2629,217 @@ section:focus {
   font-size: 15px;
 }
 
-/* The fields of work as an index (FieldIndex.astro, fields.js): numbered
-   rows beside a stage whose object turns. Without JavaScript every row is
-   open. */
-.fi {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(28px, 6vw, 96px);
-  align-items: start;
-  margin-top: 40px;
+/* The six services as cards (ServiceCards.astro, cards.js): the object on
+   its mat, then what it covers. Three across, two on a tablet, one on a
+   phone. */
+.svc-band {
+  padding-top: clamp(40px, 5vw, 64px);
 }
 
-.fi-list {
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.svc {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  scroll-margin-top: calc(var(--nav) + 16px);
+}
+
+.svc-vis {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.svc-vis .reel-stat b {
+  font-size: clamp(2.6rem, 4vw, 3.4rem);
+}
+
+/* The printer sits lower, clear of its count. */
+.svc-vis .reel-print {
+  inset: 34% 0 8%;
+}
+
+.svc-vis .reel-print-box {
+  width: min(34%, 190px);
+}
+
+.svc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+}
+
+.svc-n {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.svc h3 {
+  margin: 4px 0 8px;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.svc p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.svc .reel-kit {
+  margin-top: 12px;
+}
+
+.svc-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* The six services' names beside the Services page's title, each leading to
+   its card: the whole offer on the first screen. */
+.page-head:has(.svc-toc) {
+  padding-bottom: clamp(24px, 3vw, 40px);
+}
+
+.page-head-visual:has(.svc-toc) {
+  aspect-ratio: auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+}
+
+.svc-toc ol {
   margin: 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line-2);
 }
 
-.fi-row {
+.svc-toc li {
   border-bottom: 1px solid var(--line-2);
-  scroll-margin-top: calc(var(--nav) + 24px);
 }
 
-.fi-head {
+.svc-toc a {
   display: grid;
-  grid-template-columns: 3.2ch 1fr auto;
+  grid-template-columns: 3ch 1fr 18px;
   gap: 14px;
-  align-items: baseline;
-  width: 100%;
-  padding: 18px 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.25s;
-}
-
-.fi-head h3 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(1.45rem, 2.6vw, 2.3rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.fi-n {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.fi-arrow {
-  width: 22px;
-  height: 22px;
-  opacity: 0;
-  transform: translateX(-8px);
+  align-items: center;
+  padding: 14px 4px;
+  color: var(--ink);
+  text-decoration: none;
   transition:
-    opacity 0.25s,
-    transform 0.35s var(--ease);
+    color 0.2s,
+    padding 0.3s var(--ease);
 }
 
-.fi-row.on .fi-head,
-.fi-head:hover,
-.fi:not(.live) .fi-head {
-  color: var(--ink);
-}
-
-.fi-row.on .fi-n {
-  color: var(--accent);
-}
-
-.fi-row.on .fi-arrow {
-  opacity: 1;
-  transform: none;
-  color: var(--accent);
-}
-
-.fi-more {
-  display: grid;
-  grid-template-rows: 0fr;
-}
-
-/* Rows close at once as the page starts, then open and close smoothly. */
-.fi.ready .fi-more {
-  transition: grid-template-rows 0.45s var(--ease);
-}
-
-.fi-row.on .fi-more,
-.fi:not(.live) .fi-more {
-  grid-template-rows: 1fr;
-}
-
-.fi-more > div {
-  overflow: hidden;
-  padding-left: calc(3.2ch + 14px);
-}
-
-.fi-more p {
-  max-width: 48ch;
-  margin: 0 0 10px;
-  color: var(--ink-2);
-}
-
-.fi-acts {
-  margin: 14px 0 22px;
-}
-
-/* 3D printing's full details, in its row (PrintingDetails.astro). */
-.fi-rich h4 {
-  margin: 22px 0 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.fi-rich .fi-rich-title {
-  margin: 18px 0 8px;
-  color: var(--ink);
+.svc-toc-name {
   font-family: var(--display);
-  font-size: 1.25rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
   font-weight: 800;
+  line-height: 1.15;
   letter-spacing: -0.01em;
-  text-transform: none;
 }
 
-.fi-rich .chips {
+.svc-toc svg {
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    transform 0.3s var(--ease);
+}
+
+.svc-toc a:hover {
+  padding-left: 10px;
+  color: var(--accent);
+}
+
+.svc-toc a:hover svg {
+  color: var(--accent);
+  transform: translateY(2px);
+}
+
+.svc-band .display {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+
+/* 3D printing in full (PrintingBand.astro): the facts beside what people
+   print and the materials, then the four steps. */
+.print-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+  margin-top: 36px;
+}
+
+.print-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
   margin: 0;
-}
-
-.fi-facts {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  margin: 18px 0 0;
-  padding: 18px;
+  padding: 24px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--card);
 }
 
-.fi-steps {
+.print-cols .page-prose h3:first-child {
+  margin-top: 0;
+}
+
+.print-cols .chips {
+  margin: 0;
+}
+
+.print-materials {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.fi-steps li {
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
-}
-
-.fi-steps b {
-  display: block;
-  font-family: var(--display);
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 0.9;
-  color: transparent;
-  -webkit-text-stroke: 1.2px var(--accent);
-}
-
-.fi-steps strong {
-  display: block;
-  margin: 10px 0 2px;
-  font-family: var(--display);
-  font-size: 1.05rem;
-}
-
-.fi-steps span {
   color: var(--ink-2);
-  font-size: 13.5px;
-  line-height: 1.4;
 }
 
-.fi-side {
-  position: sticky;
-  top: calc(var(--nav) + 32px);
+.print-materials b {
+  margin-right: 6px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
 }
 
-.fi-stage {
-  position: relative;
-  aspect-ratio: 1;
-  height: auto;
-
-  /* Its shape sets its height: no reel minimum, which would widen it. */
-  min-height: 0;
-  touch-action: pan-y;
-  cursor: ew-resize;
+@media (max-width: 1100px) {
+  .svc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.fi-obj {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: scale(0.96);
-  transition:
-    opacity 0.4s,
-    transform 0.6s var(--ease);
-}
-
-.fi-obj.on {
-  opacity: 1;
-  transform: none;
-}
-
-.fi-obj .reel-obj {
-  inset: 16% 8% 12%;
-}
-
-.fi-hint {
-  position: absolute;
-  right: 22px;
-  bottom: 18px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-@media (max-width: 900px) {
-  /* On a phone the picture sits above the list and scrolls away, so a long
-     row (3D printing) has the whole screen. */
-  .fi {
+@media (max-width: 640px) {
+  .svc-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .fi-side {
-    position: static;
-    order: -1;
-  }
-
-  .fi-stage {
-    aspect-ratio: 16 / 10;
-  }
-
-  .fi-hint {
-    display: none;
+  .print-facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2989,8 +2980,7 @@ section:focus {
 }
 
 @media (max-width: 900px) {
-  .audiences,
-  .fi,
+  .print-cols,
   .page-head-in.has-visual,
   .page-cols,
   .qa-in,

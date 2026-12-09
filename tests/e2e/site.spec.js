@@ -115,24 +115,34 @@ test("the space lists its areas of work", async ({ page }) => {
   }
 });
 
-test("the fields of work open one at a time, and each has its own address", async ({
+test("the services are all on show, each at its own address", async ({
   page,
 }) => {
   await go(page, "services");
-  const rows = page.locator("[data-fields] .fi-row");
-  await expect(rows).toHaveCount(services.length);
-  await expect(rows.first()).toHaveClass(/\bon\b/);
-  await rows.nth(2).locator(".fi-head").click();
-  await expect(rows.nth(2)).toHaveClass(/\bon\b/);
-  await expect(rows.nth(2).locator(".fi-head")).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
-  await expect(rows.first()).not.toHaveClass(/\bon\b/);
-  // The homepage's reel leads to a field by its address; it opens there.
-  const id = await rows.nth(4).getAttribute("id");
-  await page.goto(`${hrefFor("services")}#${id}`);
-  await expect(page.locator(`[id="${id}"]`)).toHaveClass(/\bon\b/);
+  // Named beside the title, each leading to its card (3D printing's to its
+  // details), and shown in full below, with nothing to open.
+  const names = page.locator(".svc-toc a");
+  await expect(names).toHaveCount(services.length);
+  const cards = page.locator("[data-cards] .svc");
+  await expect(cards).toHaveCount(services.length);
+  for (const [i, [name, note]] of services.entries()) {
+    await expect(names.nth(i)).toContainText(name);
+    await expect(cards.nth(i).locator("h3")).toHaveText(name);
+    await expect(cards.nth(i).locator("p").first()).toBeVisible();
+    await expect(cards.nth(i)).toContainText(note);
+    const id = (await names.nth(i).getAttribute("href")).slice(1);
+    await expect(page.locator(`[id="${id}"]`), name).toBeAttached();
+  }
+  // The homepage's reel leads to a service by its address.
+  await page.goto(`${hrefFor("services")}#3d-printing`);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.getElementById("3d-printing").getBoundingClientRect().top,
+      ),
+    )
+    .toBeLessThan(200);
 });
 
 test("the team", async ({ page }) => {

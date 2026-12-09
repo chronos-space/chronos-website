@@ -179,9 +179,11 @@ structured data's), the title and its lead. `QA.astro` shows a page's
 questions (each an `h3` inside `[data-questions]`, as `seo.spec.js` checks)
 and `PageCta.astro` ends it. Which homepage section a page belongs to is
 `sectionOf()` in `redesign.js`, by its route's navigation item. On Services,
-the fields of work are an index (`FieldIndex.astro`, `fields.js`): a row per
-service with its own address (`/services/#<field>`), where the homepage's
-reel leads, and the same turning objects. The pages not yet moved keep
+the six services are named beside the title and shown in full just below
+as cards (`ServiceCards.astro`, `cards.js`), each with its own address
+(`/services/#<service>`), where the homepage's reel leads, and the reel's
+objects, which turn under a mouse. 3D printing's address is its full
+details (`PrintingBand.astro`). The pages not yet moved keep
 `BaseLayout` and the old design. `Head` takes `theme`, `fonts` and
 `inPageHashes` so a page can pick its first look, preload its own fonts and
 keep `/#programs` and `/#contact` on the homepage instead of redirecting them

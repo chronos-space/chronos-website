@@ -1,0 +1,90 @@
+---
+// 3D printing on the Services page, in full: what it's for, the facts,
+// what people print, the materials and how a job goes, all from
+// src/data/printing.js. Its address is /services/#3d-printing, where the
+// homepage's reel and the footer lead, and its heading names the search
+// people make ("3D printing in Beirut").
+import {
+  COLOURS,
+  DELIVERY,
+  DESIGN,
+  FILES,
+  MATERIALS,
+  PRINTERS,
+  STEPS,
+  TIME,
+  USES,
+} from "../../data/printing.js";
+import Slate from "./Slate.astro";
+
+const facts = [
+  ["Materials", MATERIALS.map(([m]) => m).join(", ")],
+  ["Colours", COLOURS],
+  ["Files", FILES.join(", ")],
+  ["Printers", PRINTERS],
+  ["Your parts", DELIVERY],
+  ["Time", TIME],
+];
+const steps = STEPS.map(([step, what], i) => ({
+  step,
+  what,
+  n: String(i + 1).padStart(2, "0"),
+}));
+---
+
+<section class="band b-light" id="3d-printing" aria-labelledby="print-h">
+  <div class="wrap">
+    <Slate label="3D printing" />
+    <div class="head-row">
+      <h2 class="display" id="print-h">
+        3D printing in <em>Beirut</em>.
+      </h2>
+      <p class="lead">
+        Prototypes, replacement parts, enclosures and models, for individuals,
+        students, businesses and institutions: a first prototype, parts for a
+        university or final-year project, a replacement for a broken or
+        hard-to-find part, an enclosure for electronics, or a model. {DESIGN}.
+      </p>
+    </div>
+    <div class="print-cols">
+      <dl class="facts print-facts">
+        {facts.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="page-prose">
+        <h3>What we print</h3>
+        <ul class="chips">
+          {USES.map(([name]) => (
+            <li>{name}</li>
+          ))}
+        </ul>
+        <h3>Materials</h3>
+        <ul class="print-materials">
+          {MATERIALS.map(([m, use]) => (
+            <li>
+              <b>{m}</b> {use}.
+            </li>
+          ))}
+        </ul>
+        <div class="acts">
+          <a class="pill red" href="/#contact">
+            Send a file
+          </a>
+        </div>
+      </div>
+    </div>
+    <ol class="page-steps" aria-label="How a 3D printing job goes">
+      {steps.map((s) => (
+        <li>
+          <b aria-hidden="true">{s.n}</b>
+          <strong>{s.step}</strong>
+          <span>{s.what}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
