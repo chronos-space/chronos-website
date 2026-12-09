@@ -14,6 +14,7 @@ import {
   VISITS,
 } from "../data/identity.js";
 import { equipment } from "../data/equipment.js";
+import { PROJECTS } from "../data/projects.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
@@ -54,6 +55,13 @@ export function GET({ site }) {
     "## Programs",
     "",
     ...programs.map(program),
+    "",
+    "## Projects",
+    "",
+    ...PROJECTS.map(
+      (p) =>
+        `- [${p.name}](${pageUrl(p.route)}): ${p.summary} Chronos-initiated. Status: ${p.status}.`,
+    ),
     "",
     "## About Chronos",
     "",

@@ -12,6 +12,7 @@ import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
 import { questionsFor } from "../../src/data/questions.js";
 import { OFFERS } from "../../src/data/engineering.js";
+import { PROJECTS } from "../../src/data/projects.js";
 import { ROUTES, route } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -293,6 +294,38 @@ test("the Services page describes its engineering services and their offers", as
     "Home",
     "Services",
   ]);
+});
+
+test("each project is described as the work it is, and listed on Projects", async ({
+  page,
+}) => {
+  for (const project of PROJECTS) {
+    await page.goto(route(project.route).path);
+    const h = await head(page);
+    const graph = h.jsonLd[0]["@graph"];
+    const byId = new Map(graph.map((n) => [n["@id"], n]));
+    const webpage = byId.get(`${h.canonical}#webpage`);
+    const work = byId.get(webpage.mainEntity["@id"]);
+    expect(work["@type"]).toBe("CreativeWork");
+    expect(work.name).toBe(project.name);
+    expect(work.creativeWorkStatus).toBe(project.status);
+    expect(work.about.name).toBe(project.about);
+    expect(work.creator["@id"]).toMatch(/#organization$/);
+    // Only what the page says: its summary is on the page, word for word.
+    const text = (await page.locator("main").textContent()).replace(
+      /\s+/g,
+      " ",
+    );
+    expect(text, project.route).toContain(project.summary);
+  }
+  await page.goto(route("projects").path);
+  const h = await head(page);
+  const webpage = h.jsonLd[0]["@graph"].find(
+    (n) => n["@id"] === `${h.canonical}#webpage`,
+  );
+  expect(webpage.mainEntity.itemListElement.map((i) => i.name)).toEqual(
+    PROJECTS.map((p) => p.name),
+  );
 });
 
 test("indexed pages state facts instead of hedging", async ({ page }) => {
