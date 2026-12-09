@@ -4,6 +4,7 @@ import ContactForm from "../components/lab/ContactForm.astro";
 import Label from "../components/lab/Label.astro";
 import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
+import Questions from "../components/lab/Questions.astro";
 import { route } from "../data/routes.js";
 import {
   CITY,
@@ -55,5 +56,6 @@ import {
       </aside>
       <ContactForm />
     </section>
+    <Questions name="contact" tone />
   </LabPage>
 </BaseLayout>

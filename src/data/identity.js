@@ -74,6 +74,23 @@ export const MAP =
 export const VISITS = "Visits to the lab are by appointment";
 
 /**
+ * The legal form (the owners, 2026-12-09): in English, and as it is
+ * registered in Lebanon. Public.
+ */
+export const LEGAL_FORM = "mutual society";
+export const LEGAL_FORM_NATIVE = { text: "مؤسسة تعاضدية", lang: "ar" };
+
+/**
+ * The languages Chronos teaches and works in (the owners, 2026-12-09):
+ * [BCP 47 code, name]. Structured data gives the codes (`knowsLanguage`).
+ */
+export const LANGUAGES = [
+  ["en", "English"],
+  ["ar", "Arabic"],
+  ["fr", "French"],
+];
+
+/**
  * Chronos's own profiles, one URL each, written exactly like this everywhere:
  * the footer links them and structured data lists them (`sameAs`), which is
  * how search engines tie the site and the profiles to one organisation.

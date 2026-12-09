@@ -12,6 +12,7 @@ import {
   EMAIL,
   FIELDS,
   FOUNDING_DATE,
+  LANGUAGES,
   MAP,
   NAME,
   ONE_LINE,
@@ -22,6 +23,8 @@ import {
 } from "./identity.js";
 import { people, personalSites } from "./people.js";
 import { programs } from "./programs.js";
+import { answerText, questionsFor } from "./questions.js";
+import { url as pagePath } from "./routes.js";
 
 // The name and description come from identity.js, the one place they are
 // written (the owners' wording, 2026-12-07).
@@ -151,6 +154,8 @@ export function structuredData({ route, site, logo }) {
       // Linked in every page's footer.
       sameAs: [...PROFILES, ...LISTINGS].map(([, href]) => href),
       knowsAbout: FIELDS,
+      // Answered on the Contact page ("Which languages…").
+      knowsLanguage: LANGUAGES.map(([code]) => code),
       // Shown on the Contact page and in every page's footer, linked to the map.
       address: {
         "@type": "PostalAddress",
@@ -257,6 +262,25 @@ export function structuredData({ route, site, logo }) {
         memberOf: { "@id": orgId },
       });
     }
+
+  // The questions the page shows (questions.js), as a FAQPage that is part
+  // of the page. AI tools quote answers like these as they are.
+  const questions = questionsFor(route.name);
+  if (questions.length)
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#questions`,
+      isPartOf: { "@id": `${pageUrl}#webpage` },
+      inLanguage: "en",
+      mainEntity: questions.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: answerText(item, (name) => url(pagePath(name))),
+        },
+      })),
+    });
 
   if (crumbs.length > 1)
     graph.push({
