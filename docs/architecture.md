@@ -179,9 +179,12 @@ structured data's), the title and its lead. `QA.astro` shows a page's
 questions (each an `h3` inside `[data-questions]`, as `seo.spec.js` checks)
 and `PageCta.astro` ends it. Which homepage section a page belongs to is
 `sectionOf()` in `redesign.js`, by its route's navigation item. On Services,
-the fields of work are an index (`FieldIndex.astro`, `fields.js`): a row per
-service with its own address (`/services/#<field>`), where the homepage's
-reel leads, and the same turning objects. The pages not yet moved keep
+the six services are named beside the title and shown as tiles just below
+(`ServiceTiles.astro`, `tiles.js`). Pressing a tile opens that service's
+details under its row, in one section every service shares, so each has
+the same layout (`SERVICES_IN_FULL` in `redesign.js`: a title, what it is,
+lists, facts, steps and a way to start). The details have the service's
+address (`/services/#<service>`), where the homepage's reel leads. The pages not yet moved keep
 `BaseLayout` and the old design. `Head` takes `theme`, `fonts` and
 `inPageHashes` so a page can pick its first look, preload its own fonts and
 keep `/#programs` and `/#contact` on the homepage instead of redirecting them

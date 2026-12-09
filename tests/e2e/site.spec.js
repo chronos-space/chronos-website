@@ -115,24 +115,37 @@ test("the space lists its areas of work", async ({ page }) => {
   }
 });
 
-test("the fields of work open one at a time, and each has its own address", async ({
+test("each service's tile opens its details under its row, at the service's address", async ({
   page,
 }) => {
   await go(page, "services");
-  const rows = page.locator("[data-fields] .fi-row");
-  await expect(rows).toHaveCount(services.length);
-  await expect(rows.first()).toHaveClass(/\bon\b/);
-  await rows.nth(2).locator(".fi-head").click();
-  await expect(rows.nth(2)).toHaveClass(/\bon\b/);
-  await expect(rows.nth(2).locator(".fi-head")).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
-  await expect(rows.first()).not.toHaveClass(/\bon\b/);
-  // The homepage's reel leads to a field by its address; it opens there.
-  const id = await rows.nth(4).getAttribute("id");
-  await page.goto(`${hrefFor("services")}#${id}`);
-  await expect(page.locator(`[id="${id}"]`)).toHaveClass(/\bon\b/);
+  // Named beside the title, and as tiles that each lead to their details.
+  await expect(page.locator(".svc-toc a")).toHaveCount(services.length);
+  const tiles = page.locator("[data-tiles] [data-tile]");
+  await expect(tiles).toHaveCount(services.length);
+  for (const [i, [name, note]] of services.entries()) {
+    await expect(tiles.nth(i)).toContainText(name);
+    await expect(tiles.nth(i)).toContainText(note);
+  }
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
+  // Pressing a tile opens its details, and only its; again closes them.
+  const tile = tiles.nth(2);
+  const id = await tile.getAttribute("data-tile");
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(`[id="${id}"]`)).toBeVisible();
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(1);
+  await expect(page).toHaveURL(new RegExp(`#${id}$`));
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
+  // The homepage's reel leads to a service by its address; it opens there.
+  await page.goto(`${hrefFor("services")}#3d-printing`);
+  const printing = page.locator('[id="3d-printing"]');
+  await expect(printing).toBeVisible();
+  await expect(printing).toContainText("PLA");
+  await printing.getByRole("button", { name: /^Close/ }).click();
+  await expect(printing).toBeHidden();
 });
 
 test("the team", async ({ page }) => {

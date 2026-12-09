@@ -2548,20 +2548,45 @@ section:focus {
   font-size: 15px;
 }
 
-/* Who a page is for, side by side. */
+/* Who a page is for, side by side, as small cards. */
 .audiences {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 6vw, 96px);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
 }
 
-.audiences .display {
-  font-size: clamp(2rem, 3.6vw, 3.4rem);
+.audiences article {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.aud-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.audiences h4 {
+  margin: 6px 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.audiences p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
 }
 
 .audiences .more {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: 12px;
 }
 
 /* Steps, numbered like the reel's panels. */
@@ -2604,119 +2629,275 @@ section:focus {
   font-size: 15px;
 }
 
-/* The fields of work as an index (FieldIndex.astro, fields.js): numbered
-   rows beside a stage whose object turns. Without JavaScript every row is
-   open. */
-.fi {
+/* The six services as tiles (ServiceTiles.astro, tiles.js). A pressed tile
+   opens its service's details under its row, in the section every service
+   shares; a notch points from the tile to it. Three across, two on a
+   tablet, and on a phone one per row with the picture beside the words. */
+.svc-band {
+  padding-top: clamp(40px, 5vw, 64px);
+}
+
+.svc-band .display {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+
+.svc-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(28px, 6vw, 96px);
-  align-items: start;
-  margin-top: 40px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
 }
 
-.fi-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line-2);
+.svc-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  scroll-margin-top: calc(var(--nav) + 16px);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.3s var(--ease),
+    transform 0.3s var(--ease);
 }
 
-.fi-row {
-  border-bottom: 1px solid var(--line-2);
-  scroll-margin-top: calc(var(--nav) + 24px);
+.svc-tile:hover {
+  border-color: var(--line-2);
+  transform: translateY(-2px);
 }
 
-.fi-head {
-  display: grid;
-  grid-template-columns: 3.2ch 1fr auto;
-  gap: 14px;
-  align-items: baseline;
-  width: 100%;
-  padding: 18px 0;
+.svc-tile.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  transform: none;
+}
+
+.svc-tile-vis {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 10;
   border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.25s;
+  border-bottom: 1px solid var(--line);
+  border-radius: 19px 19px 0 0;
 }
 
-.fi-head h3 {
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(1.45rem, 2.6vw, 2.3rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+.svc-tile-vis .reel-print {
+  inset: 22% 0 6%;
 }
 
-.fi-n {
-  color: var(--muted);
+.svc-tile-vis .reel-print-box,
+.svc-panel-vis .reel-print-box {
+  width: min(34%, 190px);
+}
+
+.svc-tile-text {
+  display: grid;
+  gap: 2px;
+  padding: 16px 60px 18px 18px;
+}
+
+.svc-n {
+  color: var(--accent);
   font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.fi-arrow {
-  width: 22px;
-  height: 22px;
-  opacity: 0;
-  transform: translateX(-8px);
-  transition:
-    opacity 0.25s,
-    transform 0.35s var(--ease);
+.svc-tile-name {
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
 }
 
-.fi-row.on .fi-head,
-.fi-head:hover,
-.fi:not(.live) .fi-head {
-  color: var(--ink);
-}
-
-.fi-row.on .fi-n {
-  color: var(--accent);
-}
-
-.fi-row.on .fi-arrow {
-  opacity: 1;
-  transform: none;
-  color: var(--accent);
-}
-
-.fi-more {
-  display: grid;
-  grid-template-rows: 0fr;
-}
-
-/* Rows close at once as the page starts, then open and close smoothly. */
-.fi.ready .fi-more {
-  transition: grid-template-rows 0.45s var(--ease);
-}
-
-.fi-row.on .fi-more,
-.fi:not(.live) .fi-more {
-  grid-template-rows: 1fr;
-}
-
-.fi-more > div {
-  overflow: hidden;
-  padding-left: calc(3.2ch + 14px);
-}
-
-.fi-more p {
-  max-width: 48ch;
-  margin: 0 0 10px;
+.svc-tile-note {
   color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.4;
 }
 
-.fi-acts {
-  margin: 14px 0 22px;
+/* A plus that turns into a minus when open, as on the questions. */
+.svc-tile-plus {
+  position: absolute;
+  right: 18px;
+  bottom: 20px;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 50%;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 
-/* 3D printing's full details, in its row (PrintingDetails.astro). */
-.fi-rich h4 {
+.svc-tile-plus::before,
+.svc-tile-plus::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.5px;
+  background: var(--ink);
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s var(--ease);
+}
+
+.svc-tile-plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.svc-tile:hover .svc-tile-plus {
+  border-color: var(--accent);
+}
+
+.svc-tile.on .svc-tile-plus {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.svc-tile.on .svc-tile-plus::before,
+.svc-tile.on .svc-tile-plus::after {
+  background: #fff;
+}
+
+.svc-tile.on .svc-tile-plus::after {
+  transform: translate(-50%, -50%);
+}
+
+/* The notch, on the details' top edge under the open tile. */
+.svc-tile.on::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  bottom: -26px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-top: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+  background: var(--card);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* The details. With JavaScript only the open one shows, under its row;
+   without it, all of them follow the tiles. */
+.svc-stage {
+  grid-column: 1 / -1;
+}
+
+.svc-grid.live .svc-stage:not(.on),
+.svc-grid.live .svc-panel:not(.on) {
+  display: none;
+}
+
+.svc-grid:not(.live) .svc-panel + .svc-panel {
+  margin-top: 16px;
+}
+
+.svc-grid:not(.live) .svc-close {
+  display: none;
+}
+
+.svc-panel {
+  position: relative;
+  z-index: 1;
+  padding: clamp(20px, 3.4vw, 44px);
+  border: 1px solid var(--accent);
+  border-radius: 24px;
+  background: var(--card);
+  scroll-margin-top: calc(var(--nav) + 16px);
+}
+
+.svc-panel:focus {
+  outline: none;
+}
+
+.svc-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.svc-grid.live .svc-panel.on {
+  animation: svc-open 0.45s var(--ease);
+}
+
+@keyframes svc-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.svc-close {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.svc-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.svc-panel-in {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+
+.svc-panel-vis {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  cursor: ew-resize;
+}
+
+.svc-panel-vis .reel-print {
+  inset: 30% 0 8%;
+}
+
+.svc-panel-body h3 {
+  margin: 4px 0 12px;
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.svc-panel-body h3 em {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.svc-lead {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 17px;
+}
+
+.svc-group h4 {
   margin: 22px 0 8px;
   color: var(--muted);
   font-size: 12px;
@@ -2725,131 +2906,177 @@ section:focus {
   text-transform: uppercase;
 }
 
-.fi-rich .fi-rich-title {
-  margin: 18px 0 8px;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  text-transform: none;
-}
-
-.fi-rich .chips {
+.svc-group .chips,
+.svc-group .reel-kit {
   margin: 0;
 }
 
-.fi-facts {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  margin: 18px 0 0;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card);
-}
-
-.fi-steps {
+.svc-rows {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.fi-steps li {
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--card);
-}
-
-.fi-steps b {
-  display: block;
-  font-family: var(--display);
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 0.9;
-  color: transparent;
-  -webkit-text-stroke: 1.2px var(--accent);
-}
-
-.fi-steps strong {
-  display: block;
-  margin: 10px 0 2px;
-  font-family: var(--display);
-  font-size: 1.05rem;
-}
-
-.fi-steps span {
   color: var(--ink-2);
-  font-size: 13.5px;
-  line-height: 1.4;
 }
 
-.fi-side {
-  position: sticky;
-  top: calc(var(--nav) + 32px);
+.svc-rows b {
+  margin-right: 6px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
 }
 
-.fi-stage {
-  position: relative;
-  aspect-ratio: 1;
-  height: auto;
-
-  /* Its shape sets its height: no reel minimum, which would widen it. */
-  min-height: 0;
-  touch-action: pan-y;
-  cursor: ew-resize;
+.svc-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--line);
 }
 
-.fi-obj {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: scale(0.96);
-  transition:
-    opacity 0.4s,
-    transform 0.6s var(--ease);
+.svc-panel-body .acts {
+  margin-top: 26px;
 }
 
-.fi-obj.on {
-  opacity: 1;
-  transform: none;
+.svc-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 32px;
 }
 
-.fi-obj .reel-obj {
-  inset: 16% 8% 12%;
-}
+@media (max-width: 1100px) {
+  .svc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.fi-hint {
-  position: absolute;
-  right: 22px;
-  bottom: 18px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-@media (max-width: 900px) {
-  /* On a phone the picture sits above the list and scrolls away, so a long
-     row (3D printing) has the whole screen. */
-  .fi {
+  .svc-panel-in {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .fi-side {
-    position: static;
-    order: -1;
-  }
-
-  .fi-stage {
+  .svc-panel-vis {
     aspect-ratio: 16 / 10;
   }
 
-  .fi-hint {
-    display: none;
+  .svc-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (max-width: 640px) {
+  .svc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .svc-tile {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .svc-tile-vis {
+    flex: 0 0 34%;
+    aspect-ratio: auto;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 19px 0 0 19px;
+  }
+
+  .svc-tile-vis .reel-print {
+    inset: 18% 0 10%;
+  }
+
+  .svc-tile-vis .reel-print-box {
+    width: 52%;
+  }
+
+  .svc-tile-text {
+    align-content: center;
+    padding: 14px 52px 14px 14px;
+  }
+
+  .svc-tile-note {
+    font-size: 13.5px;
+  }
+
+  .svc-tile-plus {
+    top: 50%;
+    right: 12px;
+    bottom: auto;
+    width: 28px;
+    height: 28px;
+    transform: translateY(-50%);
+  }
+
+  .svc-tile.on::after {
+    bottom: -22px;
+  }
+
+  .svc-facts,
+  .svc-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The six services' names beside the Services page's title, each leading to
+   its card: the whole offer on the first screen. */
+.page-head:has(.svc-toc) {
+  padding-bottom: clamp(24px, 3vw, 40px);
+}
+
+.page-head-visual:has(.svc-toc) {
+  aspect-ratio: auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+}
+
+.svc-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-2);
+}
+
+.svc-toc li {
+  border-bottom: 1px solid var(--line-2);
+}
+
+.svc-toc a {
+  display: grid;
+  grid-template-columns: 3ch 1fr 18px;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 4px;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    color 0.2s,
+    padding 0.3s var(--ease);
+}
+
+.svc-toc-name {
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.svc-toc svg {
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    transform 0.3s var(--ease);
+}
+
+.svc-toc a:hover {
+  padding-left: 10px;
+  color: var(--accent);
+}
+
+.svc-toc a:hover svg {
+  color: var(--accent);
+  transform: translateY(2px);
 }
 
 /* Questions: each opens on its own. */
@@ -2989,8 +3216,6 @@ section:focus {
 }
 
 @media (max-width: 900px) {
-  .audiences,
-  .fi,
   .page-head-in.has-visual,
   .page-cols,
   .qa-in,

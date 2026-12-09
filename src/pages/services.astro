@@ -1,14 +1,14 @@
 ---
-// Services: the page for businesses (SEO-GEO roadmap item 10). What the lab
-// does for them, who it's for and on what terms (src/data/engineering.js),
-// then the fields of work (services.js) as an index, each with its own
-// address (/services/#<field>) where the homepage's reel leads, and the
-// questions. In the redesign's look (RedesignPage): its way back leads to
-// the homepage's What we build.
-import FieldIndex from "../components/redesign/FieldIndex.astro";
+// Services: the page for businesses (SEO-GEO roadmap item 10). The six
+// services first: named beside the title, then as tiles that each open the
+// service's details under their row (ServiceTiles.astro), at the service's
+// address (/services/#<service>) where the homepage's reel leads; then on
+// what terms and for whom (src/data/engineering.js) and the questions. In the redesign's look (RedesignPage): its way back
+// leads to the homepage's What we build.
 import PageCta from "../components/redesign/PageCta.astro";
 import PageHead from "../components/redesign/PageHead.astro";
 import QA from "../components/redesign/QA.astro";
+import ServiceTiles from "../components/redesign/ServiceTiles.astro";
 import Slate from "../components/redesign/Slate.astro";
 import RedesignPage from "../layouts/RedesignPage.astro";
 import {
@@ -18,6 +18,7 @@ import {
   TERMS,
   WHERE,
 } from "../data/engineering.js";
+import { LAB } from "../data/redesign.js";
 import { route } from "../data/routes.js";
 
 const page = route("services");
@@ -57,11 +58,51 @@ const AUDIENCES = [
       <a class="pill red" href="/#contact">
         Describe the job
       </a>
-      <a class="more" href="#fields">
-        The fields of work
+      <a class="more" href="#3d-printing">
+        3D printing in Beirut
       </a>
     </div>
+    <nav slot="visual" class="svc-toc" aria-label="The six services">
+      <ol>
+        {LAB.map((s) => (
+          <li>
+            <a href={`#${s.id}`}>
+              <span class="svc-n">{s.n}</span>
+              <span class="svc-toc-name">{s.name}</span>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   </PageHead>
+
+  <section class="band b-alt svc-band" id="what-we-do" aria-labelledby="svc-h">
+    <div class="wrap">
+      <Slate label="What we do" />
+      <div class="head-row">
+        <h2 class="display" id="svc-h">
+          Engineering, in <em>context</em>.
+        </h2>
+        <p class="lead">
+          Done by the lab’s team. Each job’s scope and timing are agreed before
+          work starts. Define the technical need, constraints, and intended use
+          with the team before agreeing a scope.
+        </p>
+      </div>
+      <ServiceTiles />
+    </div>
+  </section>
 
   <section class="band b-alt" aria-labelledby="short-h">
     <div class="wrap page-cols">
@@ -87,40 +128,22 @@ const AUDIENCES = [
             </article>
           ))}
         </div>
+        <h3>Who it’s for</h3>
+        <div class="audiences">
+          {AUDIENCES.map((a) => (
+            <article>
+              <span class="aud-label">{a.label}</span>
+              <h4>
+                {a.title[0]} <em>{a.title[1]}</em>.
+              </h4>
+              <p>{a.copy}</p>
+              <a class="more" href="/#contact">
+                {a.link}
+              </a>
+            </article>
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section class="band b-light" aria-label="Who it's for">
-    <div class="wrap audiences">
-      {AUDIENCES.map((a) => (
-        <article>
-          <Slate label={a.label} />
-          <h2 class="display">
-            {a.title[0]} <em>{a.title[1]}</em>.
-          </h2>
-          <p class="lead">{a.copy}</p>
-          <a class="more" href="/#contact">
-            {a.link}
-          </a>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section class="band b-alt" id="fields" aria-labelledby="fields-h">
-    <div class="wrap">
-      <Slate label="Fields of work" />
-      <div class="head-row">
-        <h2 class="display" id="fields-h">
-          Engineering, in <em>context</em>.
-        </h2>
-        <p class="lead">
-          Done by the lab’s team. Each job’s scope and timing are agreed before
-          work starts.
-        </p>
-      </div>
-      <FieldIndex extra="Define the technical need, constraints, and intended use with the team before agreeing a scope." />
     </div>
   </section>
 
