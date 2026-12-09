@@ -31,13 +31,13 @@ export const upcoming = [
   {
     id: "hours",
     title: "Opening hours and access",
-    status: "To be confirmed",
-    text: "Public opening hours, and a way to plan time in the shared workspace or on the equipment. Until then, ask the team.",
+    status: "By appointment",
+    text: "Public opening hours, and a way to book time in the shared workspace or on the equipment. For now, visits are by appointment: ask the team.",
   },
   {
     id: "schedule",
     title: "Program dates",
-    status: "Phased with the lab’s capacity",
-    text: "Live dates and availability for the four programs. Programs launch gradually; ask the team what is running now.",
+    status: "Early 2027",
+    text: "The exact start date of Applied Skills Training, which starts in early 2027. The Pre-University Program starts in late December 2026; Product Development and engineering services are open now.",
   },
 ];

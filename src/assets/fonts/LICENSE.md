@@ -14,6 +14,24 @@ are licensed under the
 
 The `@font-face` rules for these files are in [`src/styles/fonts.css`](../../styles/fonts.css).
 
+## The redesigned homepage's fonts (feature/redesign)
+
+These three come from the [Fontsource](https://fontsource.org) packages of the
+Google Fonts originals (npm, version 5.3.1), cut to Latin and to the weights
+and widths the redesign uses, with fontTools (`subset`, then
+`varLib.instancer`). Their rules are in
+[`src/styles/redesign/fonts.css`](../../styles/redesign/fonts.css).
+
+| File                              | Font                                                                            | Copyright                                                                                                                    | Source                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `bricolage-grotesque-latin.woff2` | Bricolage Grotesque, variable: weight 600–800, optical size 12–96; Latin subset | Copyright 2022 The Bricolage Grotesque Project Authors ([ateliertriay/bricolage](https://github.com/ateliertriay/bricolage)) | `@fontsource-variable/bricolage-grotesque`, `bricolage-grotesque-latin-opsz-normal.woff2` |
+| `figtree-latin.woff2`             | Figtree, variable: weight 400–800; Latin subset                                 | Copyright 2022 The Figtree Project Authors ([erikdkennedy/figtree](https://github.com/erikdkennedy/figtree))                 | `@fontsource-variable/figtree`, `figtree-latin-wght-normal.woff2`                         |
+| `newsreader-italic-latin.woff2`   | Newsreader Italic, variable: weight 400–500; basic Latin and quotes             | Copyright 2020 The Newsreader Project Authors ([productiontype/Newsreader](http://github.com/productiontype/Newsreader))     | `@fontsource-variable/newsreader`, `newsreader-latin-wght-italic.woff2`                   |
+
+Their licence texts: [`OFL-BricolageGrotesque.txt`](OFL-BricolageGrotesque.txt),
+[`OFL-Figtree.txt`](OFL-Figtree.txt) and
+[`OFL-Newsreader.txt`](OFL-Newsreader.txt) (from the same packages).
+
 The full licence texts are next to the fonts: [`OFL-SpaceGrotesk.txt`](OFL-SpaceGrotesk.txt)
 (from floriankarsten/space-grotesk) and [`OFL-DMMono.txt`](OFL-DMMono.txt) (from
 google/fonts, `ofl/dmmono`).

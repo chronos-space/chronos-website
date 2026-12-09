@@ -1,0 +1,73 @@
+---
+// 09 People: the team as a set of prints, each numbered like a roll of
+// film. A portrait from
+// src/assets/people/ (see its README) is printed in black and white and
+// turns to colour when pointed at; until then, a placeholder print with the
+// person's initials. Under each: the name, the first line of their bio and
+// their links, where there are any.
+import { Image } from "astro:assets";
+import { TEAM } from "../../data/redesign.js";
+import { portraitOf } from "./portraits.js";
+import { url } from "../../data/routes.js";
+import Slate from "./Slate.astro";
+
+const prints = TEAM.map((t, i) => ({
+  ...t,
+  edge: `${String(i + 1).padStart(2, "0")}${i % 2 ? "A" : ""}`,
+  portrait: portraitOf(t.slug),
+}));
+---
+
+<section class="band b-alt" id="people" aria-labelledby="people-h">
+  <div class="wrap">
+    <Slate n="09" label="People" />
+    <div class="head-row people-head">
+      <h2 class="display" id="people-h">
+        The people who run the <em>lab</em>.
+      </h2>
+      <p class="lead">
+        Nine engineers and software developers. They mentor university projects
+        and run the programs.
+        <a class="more people-more" href={`${url("about")}#people`}>
+          Our story, and the team
+        </a>
+      </p>
+    </div>
+    <ul class="prints">
+      {prints.map((t) => (
+        <li class="print">
+          <span class="edge" aria-hidden="true">
+            {t.edge}
+          </span>
+          {t.portrait ? (
+            <Image
+              class="photo"
+              src={t.portrait}
+              alt={`${t.name}`}
+              widths={[320, 480, 640]}
+              sizes="(max-width: 560px) 44vw, (max-width: 1100px) 30vw, 240px"
+              format="webp"
+              loading="lazy"
+            />
+          ) : (
+            <span class="photo empty" aria-hidden="true">
+              <i>{t.initials}</i>
+              <small>Portrait to come</small>
+            </span>
+          )}
+          <b class="who">{t.name}</b>
+          <span class="role">{t.line}</span>
+          {t.links.length > 0 && (
+            <span class="links">
+              {t.links.map(([label, href]) => (
+                <a href={href} aria-label={`${t.name} on ${label}`}>
+                  {label}
+                </a>
+              ))}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

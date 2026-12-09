@@ -1,0 +1,110 @@
+---
+// The footer, as a curtain: it sits under the page, pinned to the bottom of
+// the screen, and at the end the page lifts away to reveal it, in the brand
+// red, with the CHRONOS wordmark rising into place across its full width
+// (src/scripts/redesign/curtain.js). Above the wordmark: what Chronos is for,
+// every page of the site and every program (plain links, so search engines
+// find each page from every other, which the navbar's links to the
+// homepage's sections don't give them), and how to reach it (email,
+// WhatsApp, the address on a map, and the profiles, marked rel="me" like
+// structured data's sameAs). Where the footer is taller than the screen,
+// it's a plain block at the end instead.
+import {
+  CITY,
+  EMAIL,
+  MAP,
+  PHONE,
+  PROFILES,
+  PURPOSE,
+  STREET,
+  WHATSAPP,
+} from "../../data/identity.js";
+import { PROGRAMS } from "../../data/redesign.js";
+import { url } from "../../data/routes.js";
+
+const year = new Date().getFullYear();
+const PAGES = [
+  [url("about"), "Our story"],
+  [url("space"), "The space"],
+  [url("projects"), "Projects"],
+  [url("services"), "Services"],
+  // 3D printing is a field of Services, with its own address there.
+  [`${url("services")}#3d-printing`, "3D printing"],
+  [url("contact"), "Contact"],
+];
+const PROGRAM_LINKS = [
+  [url("programs"), "All programs"],
+  ...PROGRAMS.map((p) => [p.page, p.title]),
+  [url("final-year-projects"), "Final-year projects"],
+];
+---
+
+<footer class="footer curtain" id="curtain">
+  <div class="curtain-in">
+    <p class="curtain-line">{PURPOSE}.</p>
+    <div class="curtain-info">
+      <div>
+        <h2>Chronos</h2>
+        <ul>
+          {PAGES.map(([href, text]) => (
+            <li>
+              <a href={href}>{text}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2>Programs</h2>
+        <ul>
+          {PROGRAM_LINKS.map(([href, text]) => (
+            <li>
+              <a href={href}>{text}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <div>
+          <h2>Reach us</h2>
+          <ul>
+            <li>
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            </li>
+            <li>
+              <a href={WHATSAPP}>WhatsApp {PHONE}</a>
+            </li>
+            <li>
+              <a href={MAP}>{`${STREET}, ${CITY}`}</a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2>Follow</h2>
+          <ul>
+            {PROFILES.map(([label, href]) => (
+              <li>
+                <a href={href} rel="me">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="curtain-legal">
+        <span>
+          © {year} Chronos, {CITY}, Lebanon
+        </span>
+        <span>Made in Lebanon.</span>
+      </div>
+    </div>
+    <div class="curtain-word" role="img" aria-label="Chronos">
+      <span></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { startCurtain } from "../../scripts/redesign/curtain.js";
+  startCurtain();
+</script>

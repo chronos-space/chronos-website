@@ -1,59 +1,27 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import ContactForm from "../components/lab/ContactForm.astro";
-import Label from "../components/lab/Label.astro";
-import LabPage from "../components/lab/LabPage.astro";
-import Masthead from "../components/lab/Masthead.astro";
+// Contact: the homepage's contact band right under the title (email,
+// WhatsApp, the address with its map, and the form that opens an email or
+// WhatsApp message), then the general questions. In the redesign's look (RedesignPage): its way back
+// leads to the homepage's Contact.
+import Contact from "../components/redesign/Contact.astro";
+import PageHead from "../components/redesign/PageHead.astro";
+import QA from "../components/redesign/QA.astro";
+import RedesignPage from "../layouts/RedesignPage.astro";
 import { route } from "../data/routes.js";
-import {
-  CITY,
-  COUNTRY,
-  EMAIL,
-  MAP,
-  PHONE,
-  STREET,
-  WHATSAPP,
-} from "../data/identity.js";
+
+const page = route("contact");
 ---
 
-<BaseLayout route={route("contact")}>
-  <LabPage name="contact">
-    <Masthead index="CONTACT">
-      <Fragment slot="title">
-        START WITH
-        <br />
-        <em>A CONVERSATION.</em>
-      </Fragment>
-      A program, a project, a technical question, or a collaboration. Tell the
-      team what you have in mind.
-    </Masthead>
-    <section class="lab-section lab-inquiry lab-detail-grid">
-      <aside class="lab-contact">
-        <Label>REACH THE TEAM</Label>
-        <dl class="lab-facts lab-facts-single">
-          <div>
-            <dt>EMAIL</dt>
-            <dd>
-              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            </dd>
-          </div>
-          <div>
-            <dt>WHATSAPP</dt>
-            <dd>
-              <a href={WHATSAPP}>{PHONE}</a>
-            </dd>
-          </div>
-          <div>
-            <dt>ADDRESS</dt>
-            <dd>
-              <a href={MAP}>
-                {STREET}, {CITY}, {COUNTRY}
-              </a>
-            </dd>
-          </div>
-        </dl>
-      </aside>
-      <ContactForm />
-    </section>
-  </LabPage>
-</BaseLayout>
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      Start with a <em>conversation</em>.
+    </Fragment>
+    A program, a project, a technical question, or a collaboration. Tell the
+    team what you have in mind.
+  </PageHead>
+
+  <Contact country bare />
+
+  <QA name="contact" tone />
+</RedesignPage>

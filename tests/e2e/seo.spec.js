@@ -10,7 +10,10 @@ import {
 import { people, personalSites } from "../../src/data/people.js";
 import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
-import { ROUTES } from "../site.js";
+import { questionsFor } from "../../src/data/questions.js";
+import { OFFERS } from "../../src/data/engineering.js";
+import { PROJECTS } from "../../src/data/projects.js";
+import { ROUTES, route } from "../site.js";
 import { expect, test } from "./helpers.js";
 
 const head = (page) =>
@@ -52,9 +55,12 @@ test("every page has its own title, description, canonical URL and preview", asy
     );
     expect(h.twitterCard).toBe("summary_large_image");
     expect(h.twitterSite).toBe("@chronosleb");
-    // Indexed, with large image previews and full snippets allowed.
+    // Indexed, with large image previews and full snippets allowed, except
+    // the pages routes.js keeps out of search (Coming soon).
     expect(h.robots, route.path).toBe(
-      "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      route.noindex
+        ? "noindex"
+        : "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
     );
     titles.add(h.title);
     descriptions.add(h.description);
@@ -97,6 +103,8 @@ test("structured data describes the organisation, the site, each page, its progr
     // Not a school: an organisation of the kind "business incubator".
     expect(org.additionalType).toBe("https://www.wikidata.org/wiki/Q1132207");
     expect(org.knowsAbout).toEqual(FIELDS);
+    // English, Arabic and French (the Contact page's questions say so).
+    expect(org.knowsLanguage).toEqual(["en", "ar", "fr"]);
     // The profiles linked in the footer, exactly.
     expect(org.sameAs).toEqual(
       [...PROFILES, ...LISTINGS].map(([, href]) => href),
@@ -114,6 +122,16 @@ test("structured data describes the organisation, the site, each page, its progr
     expect(org.telephone).toBe("+96171170226");
     expect(org.contactPoint.email).toBe("team@chronosleb.com");
     expect(org.openingHoursSpecification).toBeUndefined();
+    // The lab as a local business: same name, address and phone as the
+    // organisation (and the Business Profile), its map position, no hours.
+    const lab = byId.get(org.location["@id"]);
+    expect(lab["@type"]).toBe("LocalBusiness");
+    expect(lab.name).toBe(org.name);
+    expect(lab.address).toEqual(org.address);
+    expect(lab.telephone).toBe(org.telephone);
+    expect(lab.parentOrganization["@id"]).toBe(org["@id"]);
+    expect(lab.geo).toMatchObject({ latitude: 33.89639, longitude: 35.48283 });
+    expect(lab.openingHoursSpecification).toBeUndefined();
     expect(org.foundingDate).toBe("2026-12");
     expect(org.foundingLocation.name).toBe("Beirut, Lebanon");
     expect(org.founder).toBeUndefined();
@@ -175,6 +193,141 @@ test("structured data describes the organisation, the site, each page, its progr
   }
 });
 
+test("a page's questions are on the page and in its FAQPage, word for word", async ({
+  page,
+}) => {
+  const flat = (text) => text.replace(/\s+/g, " ").trim();
+  for (const route of ROUTES) {
+    await page.goto(route.path);
+    const items = questionsFor(route.name);
+    const shown = await page
+      // Any markup, as long as each question is an h3 inside [data-questions].
+      .locator("[data-questions] h3")
+      .allTextContents();
+    expect(shown.map(flat), route.path).toEqual(items.map((item) => item.q));
+    const h = await head(page);
+    const faq = h.jsonLd[0]["@graph"].find((n) => n["@type"] === "FAQPage");
+    if (!items.length) {
+      expect(faq, route.path).toBeUndefined();
+      continue;
+    }
+    expect(faq.isPartOf["@id"]).toBe(`${h.canonical}#webpage`);
+    expect(faq.mainEntity.map((q) => q.name)).toEqual(
+      items.map((item) => item.q),
+    );
+    const text = flat(await page.locator("[data-questions]").textContent());
+    for (const [i, item] of items.entries()) {
+      expect(text, route.path).toContain(item.a);
+      expect(faq.mainEntity[i].acceptedAnswer.text).toContain(item.a);
+    }
+  }
+});
+
+test("the final-year projects page describes its service, under Product Development", async ({
+  page,
+}) => {
+  await page.goto(route("final-year-projects").path);
+  const h = await head(page);
+  const graph = h.jsonLd[0]["@graph"];
+  const byId = new Map(graph.map((n) => [n["@id"], n]));
+  const webpage = byId.get(`${h.canonical}#webpage`);
+  const service = byId.get(webpage.mainEntity["@id"]);
+  expect(service["@type"]).toBe("Service");
+  expect(service.serviceType).toBe("Project incubation");
+  expect(service.areaServed.name).toBe("Lebanon");
+  expect(service.audience["@type"]).toBe("EducationalAudience");
+  expect(service.keywords).toContain("final-year project");
+  const crumbs = byId.get(webpage.breadcrumb["@id"]);
+  expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
+    "Home",
+    "Programs",
+    "Product Development",
+    "Final-year projects",
+  ]);
+  // Product Development's university stream links to it.
+  await page.goto(route("program-03").path);
+  await expect(
+    page.locator(`a[href="${route("final-year-projects").path}"]`).first(),
+  ).toBeAttached();
+});
+
+test("the Services page describes its engineering services and their offers", async ({
+  page,
+}) => {
+  await page.goto(route("services").path);
+  const h = await head(page);
+  const graph = h.jsonLd[0]["@graph"];
+  const byId = new Map(graph.map((n) => [n["@id"], n]));
+  const webpage = byId.get(`${h.canonical}#webpage`);
+  const service = byId.get(webpage.mainEntity["@id"]);
+  expect(service["@type"]).toBe("Service");
+  expect(service.audience["@type"]).toBe("BusinessAudience");
+  const offers = service.hasOfferCatalog.itemListElement.map(
+    (o) => o.itemOffered.name,
+  );
+  expect(offers).toEqual([...OFFERS.map(([name]) => name), "3D printing"]);
+  // 3D printing is a field of the page, with its own address and its facts.
+  // (An id starting with a digit needs the attribute form in CSS.)
+  const printing = page.locator('[id="3d-printing"]');
+  await expect(printing).toBeAttached();
+  for (const fact of ["PLA", "PETG", "TPU", "STL"])
+    await expect(printing).toContainText(fact);
+  // Each of the four offers is a heading on the page too.
+  for (const [name] of OFFERS)
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+  const crumbs = byId.get(webpage.breadcrumb["@id"]);
+  expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
+    "Home",
+    "Services",
+  ]);
+});
+
+test("each project is described as the work it is, and listed on Projects", async ({
+  page,
+}) => {
+  for (const project of PROJECTS) {
+    await page.goto(route(project.route).path);
+    const h = await head(page);
+    const graph = h.jsonLd[0]["@graph"];
+    const byId = new Map(graph.map((n) => [n["@id"], n]));
+    const webpage = byId.get(`${h.canonical}#webpage`);
+    const work = byId.get(webpage.mainEntity["@id"]);
+    expect(work["@type"]).toBe("CreativeWork");
+    expect(work.name).toBe(project.name);
+    expect(work.creativeWorkStatus).toBe(project.status);
+    expect(work.about.name).toBe(project.about);
+    expect(work.creator["@id"]).toMatch(/#organization$/);
+    // Only what the page says: its summary is on the page, word for word.
+    const text = (await page.locator("main").textContent()).replace(
+      /\s+/g,
+      " ",
+    );
+    expect(text, project.route).toContain(project.summary);
+  }
+  await page.goto(route("projects").path);
+  const h = await head(page);
+  const webpage = h.jsonLd[0]["@graph"].find(
+    (n) => n["@id"] === `${h.canonical}#webpage`,
+  );
+  expect(webpage.mainEntity.itemListElement.map((i) => i.name)).toEqual(
+    PROJECTS.map((p) => p.name),
+  );
+});
+
+test("indexed pages state facts instead of hedging", async ({ page }) => {
+  // Lines like these make search snippets and AI answers hedge about Chronos
+  // (SEO-GEO roadmap, item 2). Say what is true today instead; a line about
+  // the future names what will happen and when.
+  const HEDGES =
+    /launch(es)? gradually|rollout is phased|will be published|to be confirmed|not a claim|concept visuali[sz]ation/i;
+  for (const route of ROUTES.filter((r) => !r.noindex)) {
+    await page.goto(route.path);
+    expect(await page.content(), route.path).not.toMatch(HEDGES);
+  }
+});
+
 test("the IndexNow key file is served as plain text", async ({ request }) => {
   // Bing and the other IndexNow engines fetch it to check the deploy's notice
   // (scripts/indexnow.mjs) comes from the site.
@@ -206,7 +359,12 @@ test("the sitemap lists every page and robots.txt points to it", async ({
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((m) => new URL(m[1]).pathname)
     .sort();
-  expect(paths).toEqual(ROUTES.map((r) => r.path).sort());
+  // Every page but those kept out of search (routes.js, `noindex`).
+  expect(paths).toEqual(
+    ROUTES.filter((r) => !r.noindex)
+      .map((r) => r.path)
+      .sort(),
+  );
   // Every page says when its content last changed (scripts/content-dates.mjs).
   const entries = [...xml.matchAll(/<url>(.*?)<\/url>/gs)].map((m) => m[1]);
   for (const entry of entries) {

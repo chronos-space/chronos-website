@@ -1,48 +1,59 @@
 // The homepage film in its quieter forms, and the Coming soon page. The film
-// playing on scroll is covered by "the home journey loads…" in site.spec.js.
+// playing on scroll is covered by "the homepage film plays…" in site.spec.js.
 import { chapters } from "../../src/data/journey.js";
 import { upcoming } from "../../src/data/upcoming.js";
 import { expect, go, newContext, test, urlFor } from "./helpers.js";
 
-test("with reduced motion the journey is a page of stills, not a film", async ({
+test("with reduced motion the film is the landing, its chapters with their stills, and the name", async ({
   browser,
 }) => {
   const context = await newContext(browser, { reducedMotion: "reduce" });
   const page = await context.newPage();
   await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveAttribute("data-journey-ready", "still");
-  await expect(journey.locator("canvas")).toHaveCount(0);
-  const stills = journey.locator(".journey-chapter .journey-still img");
+  const film = page.locator(".film");
+  await expect(film).toHaveAttribute("data-film-ready", "still");
+  await expect(film).not.toHaveClass(/is-live/);
+  await expect(film.locator(".film-canvas")).toBeHidden();
+  const stills = film.locator(".chap-still");
   await expect(stills).toHaveCount(chapters.length);
   for (const [i, chapter] of chapters.entries()) {
     await expect(stills.nth(i)).toHaveAttribute("alt", chapter.alt);
-    await expect(journey.locator(".journey-chapter").nth(i)).toBeVisible();
+    await expect(film.locator(".chap").nth(i)).toBeVisible();
   }
   // Every still really loads once it's scrolled to.
   await stills.last().scrollIntoViewIfNeeded();
   await expect
     .poll(() => stills.last().evaluate((img) => img.naturalWidth))
     .toBeGreaterThan(0);
+  // It ends in the name, in still dots, and "Stay"
+  await expect(
+    film.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+  await expect(film.locator(".ending-text")).toBeVisible();
   await context.close();
 });
 
-test("without JavaScript the journey still shows every chapter and its still", async ({
+test("without JavaScript the film still shows every chapter, its still and the name", async ({
   browser,
 }) => {
   const context = await newContext(browser, { javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(urlFor("home"));
-  const journey = page.locator(".chronos-journey");
-  await expect(journey.locator(".journey-chapter")).toHaveCount(
-    chapters.length,
-  );
-  await expect(journey.locator("h1")).toBeVisible();
-  await expect(journey.locator(".journey-still img").first()).toBeVisible();
+  const film = page.locator(".film");
+  await expect(film.locator(".chap")).toHaveCount(chapters.length);
+  await expect(film.locator("h1")).toBeVisible();
+  await expect(film.locator(".poster img")).toBeVisible();
+  await expect(
+    film.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+  // Without the tabs, every program's panel is in the page.
+  await expect(page.locator("[data-panel]")).toHaveCount(4);
+  for (const panel of await page.locator("[data-panel]").all())
+    await expect(panel).toBeVisible();
   await context.close();
 });
 
-test("on a metered connection the film is one still per chapter", async ({
+test("on a metered connection the film doesn't load: the chapters are stills", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -50,14 +61,21 @@ test("on a metered connection the film is one still per chapter", async ({
       value: { saveData: true, effectiveType: "4g" },
     });
   });
+  // The film's frames are named after their shots (the glove's and the
+  // circuit board's exhibit films aren't the film).
   const frames = [];
   page.on("request", (request) => {
-    if (/\.avif$/.test(new URL(request.url()).pathname)) frames.push(request);
+    if (
+      /\d-(departure|consumption|commitment|production|society)-\d+\.[\w-]+\.avif$/.test(
+        new URL(request.url()).pathname,
+      )
+    )
+      frames.push(request);
   });
   await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveAttribute("data-journey-ready", "true");
-  await expect(journey.locator(".journey-media canvas")).toHaveCount(1);
+  const film = page.locator(".film");
+  await expect(film).toHaveAttribute("data-film-ready", "still");
+  await expect(film.locator(".chap-still").first()).toBeVisible();
   expect(frames).toHaveLength(0);
 });
 

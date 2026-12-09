@@ -51,9 +51,12 @@ function headline(route) {
   );
   const h1 = html.slice(html.indexOf("<h1"), html.indexOf("</h1>"));
   const inner = h1.slice(h1.indexOf(">") + 1);
-  // The home page's headline is one span per line, the accent one red.
-  if (route.name === "home")
-    return [...inner.matchAll(/<span([^>]*)>(.*?)<\/span>/gs)].map((m) => [
+  // The old home page's headline is one span per line, the accent one red.
+  // The redesigned one is plain text ("Build it here"): it falls through to
+  // the lines below.
+  const spans = [...inner.matchAll(/<span([^>]*)>(.*?)<\/span>/gs)];
+  if (route.name === "home" && spans.length)
+    return spans.map((m) => [
       [m[2].replace(/<[^>]*>/g, ""), m[1].includes("accent")],
     ]);
   return inner

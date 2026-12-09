@@ -46,10 +46,12 @@ one file.
   the font families, the type scale (`--fs-*`), the header's height
   (`--header-h`), the page's width and gutters, and the shared motion values.
   Rules take their values from here. The light theme is a second set of
-  colour values under `:root[data-theme="light"]`, turned on by the header's
-  switch (`startTheme` in `scripts/chrome.js`, applied before paint by
-  `Head.astro`); a part marked `.theme-dark` (the homepage film, the rover
-  story, the coming-soon photo, the footer) keeps the dark values.
+  colour values under `:root[data-theme="light"]`. On `feature/redesign`
+  light is the first look on every page: `Head.astro` sets `data-theme`
+  before paint (light unless the visitor chose dark with the header's switch,
+  `startTheme` in `scripts/chrome.js`). A part marked `.theme-dark` (the
+  homepage film, the rover story, the coming-soon photo, the footer) keeps
+  the dark values.
 - `rover-experience.css`: the rover story (Program 01).
 - `laboratory.css`: the other pages' sections, forms and display titles.
 - `chrome.css`: the page itself (box model, body, links, focus, `.page` below
@@ -106,6 +108,90 @@ otherwise; the browser decodes it with three.js's meshopt decoder.
 Rendering keeps natural scrolling, honours reduced motion, shows a readable
 transcript if the model can't load, supports keyboard inspection, and disposes
 of renderers when they're no longer needed.
+
+### The redesigned homepage (feature/redesign)
+
+On the `feature/redesign` branch the homepage is the redesign, a separate
+track until the owners decide to merge it. `src/pages/index.astro` uses
+`RedesignLayout.astro` (the shared `Head`, with light as the first look and
+its own fonts, navbar, footer and stylesheet) and the sections in
+`src/components/redesign/`: the film, a ticker, the lab, the programs, the
+products, the people and contact. Their content comes from `src/data/`
+through `src/data/redesign.js`, which adds only what is new: which render
+stands for each program, the three named parts of each render and the
+ticker's lines.
+
+The film plays the same frames as the journey below
+(`journey-frames-wide.js`, `journey-frames-tall.js`), drawn by
+`src/scripts/redesign/film.js`: the landing, the five chapters, then an
+ending in which the last shot breaks down into dither dots of itself (4 × 4
+ordered dither on a 2D canvas) and the dots flow into a giant CHRONOS
+wordmark over "Stay"; the name keeps flowing while it's on screen and the
+pointer stirs the dots near it. "Our story" in the navbar lands there. With
+reduced motion, data saver or no JavaScript the film is a page (the landing
+over a still, the chapters with their stills, the name in still CSS dots).
+The program cards are tabs (`src/scripts/redesign/programs.js`); without
+JavaScript all four panels show. People is a set of prints, numbered like a
+roll of film: a portrait dropped into `src/assets/people/` (named after the
+person, see its README) replaces that person's placeholder, shown in black and
+white until pointed at; their links come from `personalSites` in
+`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. Section 10, Beirut, is a clock
+with the Chronos mark as its hub showing the time at the lab, its sixty
+ticks filling as the section scrolls by (`src/scripts/redesign/clock.js`).
+The footer is a curtain (`src/scripts/redesign/curtain.js`): pinned under
+`#app`, which lifts away at the end to reveal it in the brand red, the
+wordmark rising across its full width. On a screen too short for it, the
+wordmark bleeds further off the bottom, or the footer becomes a plain block.
+Section 06, The lab, is a reel (`src/scripts/redesign/lab.js`): one panel
+per service (`services.js`), with the equipment each uses (`equipment.js`;
+a count at the start of an item's name becomes the panel's big number) and
+an object that turns as its panel crosses the screen, drawn from the
+exhibit films' frames (3D printing is the Chronos gear being printed, in
+CSS). On a large screen the section holds still while scrolling slides the
+panels sideways; on a phone, with reduced motion or without JavaScript it's
+a row to swipe or scroll. A service with a page of its own (a route name
+as `services.js`' third field) links to it from its panel. The glove in
+Products is an exhibit film
+(`src/components/lab/Film.astro`).
+
+Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
+`lenis` package): the wheel and trackpad glide, touch and the keyboard stay
+native, in-page # links glide and keep their address, and reduced motion
+turns it off. The film's playhead eases after the scroll, blends the two
+nearest frames while it moves, and asks for the frames just ahead to be
+decoded before it reaches them. The film takes its playing layout before
+the first paint (an inline script in `Film.astro`), so nothing shifts as
+it starts; until the visitor first scrolls, touches, moves the mouse or
+presses a key, the landing is a still frame and only its frames and the
+first chapter's are fetched.
+
+The other pages move into the redesign one at a time, as Rami pictured it:
+the homepage is the one long page, and what's clickable in a section opens
+that section's full page, with a way back to the same spot. So far Services
+and 3D printing have moved. A moved page uses `src/layouts/RedesignPage.astro`:
+the homepage's own navbar and footer (their links lead back to its sections,
+and the navbar marks the page's section) and the same stylesheet. It starts
+with `PageHead.astro`: "Back to <section>" (`src/scripts/redesign/back.js`
+goes back in history when the visitor came from the homepage, and
+`chrome.js` then puts them where they were; otherwise it's a link to
+`/#<section>`), the trail (`breadcrumbs()` in `seo.js`, the same as the
+structured data's), the title and its lead. `QA.astro` shows a page's
+questions (each an `h3` inside `[data-questions]`, as `seo.spec.js` checks)
+and `PageCta.astro` ends it. Which homepage section a page belongs to is
+`sectionOf()` in `redesign.js`, by its route's navigation item. On Services,
+the six services are named beside the title and shown as tiles just below
+(`ServiceTiles.astro`, `tiles.js`). Pressing a tile opens that service's
+details under its row, in one section every service shares, so each has
+the same layout (`SERVICES_IN_FULL` in `redesign.js`: a title, what it is,
+lists, facts, steps and a way to start). The details have the service's
+address (`/services/#<service>`), where the homepage's reel leads. `Exhibit.astro` (`exhibit.js`) puts one
+of the lab's objects, turning, in a page's head, as on the program pages;
+Programs names its four beside the title (`.page-toc`, as Services does its
+six) and shows them as cards. The pages not yet moved keep
+`BaseLayout` and the old design. `Head` takes `theme`, `fonts` and
+`inPageHashes` so a page can pick its first look, preload its own fonts and
+keep `/#programs` and `/#contact` on the homepage instead of redirecting them
+to the old pages.
 
 ### The homepage journey
 

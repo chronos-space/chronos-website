@@ -254,6 +254,18 @@
   margin: 0;
 }
 
+.story-facts .story-fact-wide {
+  grid-column: 1 / -1;
+}
+
+/* On a short screen the story's last caption has no room for the start
+   date: it stays in the program's details below. */
+@media (max-height: 700px) {
+  .story-caption .story-fact-wide {
+    display: none;
+  }
+}
+
 .story-cta {
   display: inline-flex;
   align-items: center;
@@ -274,6 +286,26 @@
 
 .story-cta:hover {
   background: var(--color-story-cta-hover);
+}
+
+/* Sign up, and a quieter way to ask first, on one row. */
+.story-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 6px;
+}
+
+.story-ctas .story-cta {
+  margin-top: 0;
+}
+
+.story-ask {
+  color: var(--color-text);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .story-footer {

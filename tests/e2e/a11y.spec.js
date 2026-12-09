@@ -97,8 +97,9 @@ async function settle(page) {
   });
 }
 
-// Each page in both themes: dark, the default, and light, which the header's
-// switch turns on (it's kept in localStorage, so it's set before loading).
+// Each page in both themes, light and dark, which the header's switch picks
+// (it's kept in localStorage, so it's set before loading). The old pages start
+// dark and the redesigned homepage light, so both are set explicitly.
 const THEMES = ["dark", "light"];
 
 test.describe("with reduced motion", () => {
@@ -112,10 +113,11 @@ test.describe("with reduced motion", () => {
           page,
           errors,
         }) => {
-          if (theme === "light")
-            await page.addInitScript(() =>
-              localStorage.setItem("chronos-theme", "light"),
-            );
+          // Set both: the old pages start dark, the redesigned homepage light.
+          await page.addInitScript(
+            (look) => localStorage.setItem("chronos-theme", look),
+            theme,
+          );
           await page.setViewportSize(viewport);
           const response = await page.goto(path);
           expect(response.status()).toBe(name === "404" ? 404 : 200);

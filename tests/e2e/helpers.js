@@ -119,10 +119,13 @@ export async function expectAt(page, name) {
   await expect(page).toHaveURL(new RegExp(`${url}$`));
 }
 
-/** Facts about the layout that must hold on every page and screen size. */
-export function layout(page) {
-  return page.evaluate(() => {
-    const footer = document.querySelector(".footer").getBoundingClientRect();
+/**
+ * Facts about the layout that must hold on every page and screen size. The
+ * footer is checked at the end of the page: the redesigned homepage's footer
+ * is a curtain, pinned to the bottom of the screen until the page lifts away.
+ */
+export async function layout(page) {
+  const facts = await page.evaluate(() => {
     const range = document.createRange();
     range.selectNodeContents(document.querySelector("h1"));
     return {
@@ -130,13 +133,20 @@ export function layout(page) {
       headingFits: [...range.getClientRects()].every(
         (r) => r.left >= 0 && r.right <= innerWidth + 1,
       ),
-      footerIsLast:
-        Math.abs(
-          footer.bottom + scrollY - document.documentElement.scrollHeight,
-        ) < 2,
       startsAtTop: scrollY === 0,
     };
   });
+  facts.footerIsLast = await page.evaluate(async () => {
+    const top = scrollY;
+    const end = document.documentElement.scrollHeight;
+    scrollTo({ top: end, behavior: "instant" });
+    await new Promise((done) => requestAnimationFrame(done));
+    const footer = document.querySelector(".footer").getBoundingClientRect();
+    const last = Math.abs(footer.bottom + scrollY - end) < 2;
+    scrollTo({ top, behavior: "instant" });
+    return last;
+  });
+  return facts;
 }
 
 // --- The rover ---------------------------------------------------------------
