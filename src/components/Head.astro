@@ -96,5 +96,11 @@ const theme = `(function(){var d=document.documentElement,t="${firstTheme}";try{
 {fontFiles.map((font) => (
   <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
 ))}
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{/* The gear on a light tile (the brand kit's logo/icons): /favicon.ico (16,
+32 and 48 px) for search engines and older browsers, the SVG for browsers.
+The page points at /icon.svg, an address Google hasn't seen, so it fetches
+the real gear instead of the first site's generic one it cached from
+/favicon.svg; that file stays, the same gear, for anything still linking it. */}
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
