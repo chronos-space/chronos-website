@@ -2,9 +2,8 @@
 // The text of one chapter of the rover story (0 to 4). The story shows each
 // chapter over the model; the transcript repeats chapters 1 to 4 for readers
 // without motion or WebGL.
-import Arrow from "../lab/Arrow.astro";
 import RoverFacts from "./RoverFacts.astro";
-import { url } from "../../data/routes.js";
+import RoverSignup from "./RoverSignup.astro";
 import Title from "../lab/Title.astro";
 
 const { index } = Astro.props;
@@ -89,8 +88,6 @@ const { index } = Astro.props;
       together. Explore your abilities before choosing a university major.
     </p>
     <RoverFacts />
-    <a class="story-cta" href={url("contact")}>
-      Ask about the program <Arrow />
-    </a>
+    <RoverSignup />
   </Fragment>
 )}

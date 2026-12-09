@@ -63,7 +63,16 @@ import { still } from "./stills.js";
               ))}
             </ul>
             <div class="acts">
-              <a class="pill red" href="#contact" data-topic={p.topic}>
+              {p.signup && (
+                <a class="pill red" href={p.signup}>
+                  Sign up
+                </a>
+              )}
+              <a
+                class:list={["pill", p.signup ? "line" : "red"]}
+                href="#contact"
+                data-topic={p.topic}
+              >
                 Ask about this program
               </a>
               <a class="more" href={p.page}>

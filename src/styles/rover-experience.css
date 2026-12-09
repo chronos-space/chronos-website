@@ -288,6 +288,26 @@
   background: var(--color-story-cta-hover);
 }
 
+/* Sign up, and a quieter way to ask first, on one row. */
+.story-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 6px;
+}
+
+.story-ctas .story-cta {
+  margin-top: 0;
+}
+
+.story-ask {
+  color: var(--color-text);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .story-footer {
   position: absolute;
   left: var(--page-gutter);
