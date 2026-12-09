@@ -10,6 +10,7 @@ import {
 import { people, personalSites } from "../../src/data/people.js";
 import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
+import { questionsFor } from "../../src/data/questions.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -100,6 +101,8 @@ test("structured data describes the organisation, the site, each page, its progr
     // Not a school: an organisation of the kind "business incubator".
     expect(org.additionalType).toBe("https://www.wikidata.org/wiki/Q1132207");
     expect(org.knowsAbout).toEqual(FIELDS);
+    // English, Arabic and French (the Contact page's questions say so).
+    expect(org.knowsLanguage).toEqual(["en", "ar", "fr"]);
     // The profiles linked in the footer, exactly.
     expect(org.sameAs).toEqual(
       [...PROFILES, ...LISTINGS].map(([, href]) => href),
@@ -174,6 +177,35 @@ test("structured data describes the organisation, the site, each page, its progr
         "Programs",
         program.title,
       ]);
+    }
+  }
+});
+
+test("a page's questions are on the page and in its FAQPage, word for word", async ({
+  page,
+}) => {
+  const flat = (text) => text.replace(/\s+/g, " ").trim();
+  for (const route of ROUTES) {
+    await page.goto(route.path);
+    const items = questionsFor(route.name);
+    const shown = await page
+      .locator("[data-questions] summary h3")
+      .allTextContents();
+    expect(shown.map(flat), route.path).toEqual(items.map((item) => item.q));
+    const h = await head(page);
+    const faq = h.jsonLd[0]["@graph"].find((n) => n["@type"] === "FAQPage");
+    if (!items.length) {
+      expect(faq, route.path).toBeUndefined();
+      continue;
+    }
+    expect(faq.isPartOf["@id"]).toBe(`${h.canonical}#webpage`);
+    expect(faq.mainEntity.map((q) => q.name)).toEqual(
+      items.map((item) => item.q),
+    );
+    const text = flat(await page.locator("[data-questions]").textContent());
+    for (const [i, item] of items.entries()) {
+      expect(text, route.path).toContain(item.a);
+      expect(faq.mainEntity[i].acceptedAnswer.text).toContain(item.a);
     }
   }
 });
