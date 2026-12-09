@@ -3448,6 +3448,186 @@ ol.page-toc {
   font-weight: 800;
 }
 
+/* Our story: Chronos at a glance, a card of plain facts. */
+.glance-band {
+  padding-top: clamp(40px, 5vw, 64px);
+}
+
+.glance {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 28px;
+  margin: 24px 0 0;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+}
+
+.glance .wide {
+  grid-column: span 2;
+}
+
+.glance a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.glance-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The team on Our story: a card each, with the whole bio. */
+.team {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.person-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+
+.person-photo.empty {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  filter: none;
+}
+
+.person h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.person h3 a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.person-role {
+  margin: 2px 0 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.person p:last-child {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* The space's equipment: what it's for, and its count where it has one. */
+.equip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equip li {
+  position: relative;
+  min-height: 150px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.equip-cat {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.equip-count {
+  position: absolute;
+  top: 14px;
+  right: 20px;
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.equip h3 {
+  max-width: 16ch;
+  margin: 36px 0 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+@media (max-width: 1100px) {
+  .glance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team,
+  .equip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .glance,
+  .team,
+  .equip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .glance .wide {
+    grid-column: auto;
+  }
+}
+
+/* The Contact page: the contact band straight under the title. */
+.page-head:has(+ .contact-bare) {
+  padding-bottom: clamp(28px, 3vw, 44px);
+}
+
+.contact-bare {
+  padding-top: clamp(36px, 4vw, 56px);
+}
+
 /* Five steps in a row; and the words under them. */
 .page-steps.steps-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));

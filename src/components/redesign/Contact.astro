@@ -2,9 +2,14 @@
 // 11 Contact: email, WhatsApp, the address, and a form that opens the
 // visitor's email app or WhatsApp with the message ready (the Contact page's
 // form, src/scripts/lab-controls.js). The site itself sends nothing.
+//
+// Props: n (its number on the homepage), country (the address with the
+// country), bare (no heading of its own, right under a page's head, as on
+// the Contact page). Slot: the heading's words, with one <em>.
 import mark from "../../assets/brand/chronos-mark-red.svg?url";
 import {
   CITY,
+  COUNTRY,
   EMAIL,
   MAP,
   PHONE,
@@ -13,15 +18,29 @@ import {
 } from "../../data/identity.js";
 import { TOPICS } from "../../data/topics.js";
 import Slate from "./Slate.astro";
+
+const { n = "11", country = false, bare = false } = Astro.props;
+const address = [STREET, CITY, ...(country ? [COUNTRY] : [])].join(", ");
 ---
 
-<section class="band b-deep contact" id="contact" aria-labelledby="contact-h">
+<section
+  class:list={["band", "b-deep", "contact", { "contact-bare": bare }]}
+  id="contact"
+  aria-labelledby={bare ? undefined : "contact-h"}
+  aria-label={bare ? "Reach the team" : undefined}
+>
   <div class="dither" aria-hidden="true"></div>
   <div class="wrap">
-    <Slate n="11" label="Contact" />
-    <h2 class="display" id="contact-h">
-      Start a <em>conversation</em>.
-    </h2>
+    {!bare && (
+      <>
+        <Slate n={n} label="Contact" />
+        <h2 class="display" id="contact-h">
+          <slot>
+            Start a <em>conversation</em>.
+          </slot>
+        </h2>
+      </>
+    )}
     <div class="contact-grid">
       <div class="reach">
         <a href={`mailto:${EMAIL}`}>
@@ -33,9 +52,7 @@ import Slate from "./Slate.astro";
           <span>WhatsApp</span>
         </a>
         <a href={MAP}>
-          <b>
-            {STREET}, {CITY}
-          </b>
+          <b>{address}</b>
           <span>On the map</span>
         </a>
         <div class="stamp">
