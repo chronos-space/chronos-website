@@ -7,16 +7,15 @@
 // homepage's reel leads; arriving there opens it. Without JavaScript every
 // row is open and the stage shows the first object.
 //
-// Props: extra, a sentence under each field's summary.
+// Props: extra, a sentence under each field's summary (3D printing has its
+// full details instead, PrintingDetails.astro).
 import { LAB } from "../../data/redesign.js";
+import PrintingDetails from "./PrintingDetails.astro";
 import { still } from "./stills.js";
 
 const { extra = "" } = Astro.props;
 const contact = "/#contact";
-const fields = LAB.map((s) => ({
-  ...s,
-  more: s.own ? s.href : null,
-}));
+const fields = LAB;
 ---
 
 <div class="fi" data-fields>
@@ -45,7 +44,11 @@ const fields = LAB.map((s) => ({
         <div class="fi-more" id={`fi-more-${f.id}`}>
           <div>
             <p>{f.note}</p>
-            {extra && <p>{extra}</p>}
+            {f.id === "3d-printing" ? (
+              <PrintingDetails />
+            ) : (
+              extra && <p>{extra}</p>
+            )}
             {f.kit.length > 0 && (
               <ul class="reel-kit">
                 {f.kit.map((item) => (
@@ -54,11 +57,6 @@ const fields = LAB.map((s) => ({
               </ul>
             )}
             <div class="acts fi-acts">
-              {f.more && (
-                <a class="more" href={f.more}>
-                  {f.name} in detail
-                </a>
-              )}
               <a class="more" href={contact}>
                 Start with a brief
               </a>

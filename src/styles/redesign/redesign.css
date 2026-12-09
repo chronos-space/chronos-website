@@ -1374,27 +1374,6 @@ section:focus {
   }
 }
 
-@media (max-width: 900px) {
-  .fi-side {
-    order: -1;
-    top: calc(var(--nav) + 8px);
-    z-index: 2;
-  }
-
-  .fi-stage {
-    aspect-ratio: 16 / 10;
-  }
-
-  /* Under the sticky stage, not behind it. */
-  .fi-row {
-    scroll-margin-top: calc(var(--nav) + 62vw);
-  }
-
-  .fi-hint {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reel-print-part,
   .reel-print-head,
@@ -2736,6 +2715,68 @@ section:focus {
   margin: 14px 0 22px;
 }
 
+/* 3D printing's full details, in its row (PrintingDetails.astro). */
+.fi-rich h4 {
+  margin: 22px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fi-rich .chips {
+  margin: 0;
+}
+
+.fi-facts {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin: 18px 0 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.fi-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fi-steps li {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.fi-steps b {
+  display: block;
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--accent);
+}
+
+.fi-steps strong {
+  display: block;
+  margin: 10px 0 2px;
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+
+.fi-steps span {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
 .fi-side {
   position: sticky;
   top: calc(var(--nav) + 32px);
@@ -2745,6 +2786,9 @@ section:focus {
   position: relative;
   aspect-ratio: 1;
   height: auto;
+
+  /* Its shape sets its height: no reel minimum, which would widen it. */
+  min-height: 0;
   touch-action: pan-y;
   cursor: ew-resize;
 }
@@ -2775,6 +2819,27 @@ section:focus {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  /* On a phone the picture sits above the list and scrolls away, so a long
+     row (3D printing) has the whole screen. */
+  .fi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fi-side {
+    position: static;
+    order: -1;
+  }
+
+  .fi-stage {
+    aspect-ratio: 16 / 10;
+  }
+
+  .fi-hint {
+    display: none;
+  }
 }
 
 /* Questions: each opens on its own. */
