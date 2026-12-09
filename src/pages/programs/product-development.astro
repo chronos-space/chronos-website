@@ -1,136 +1,162 @@
 ---
 // Program 03, Product Development: its two streams (university projects and
-// Chronos-initiated enterprises) and the production considerations they
-// share. The other programs use [slug].astro.
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Cta from "../../components/lab/Cta.astro";
-import Label from "../../components/lab/Label.astro";
-import LabLink from "../../components/lab/LabLink.astro";
-import LabPage from "../../components/lab/LabPage.astro";
-import SectionHead from "../../components/lab/SectionHead.astro";
+// Chronos-initiated enterprises), how an enterprise comes about, and the
+// production considerations they share. The other programs use
+// [slug].astro. In the redesign's look (RedesignPage).
+import Exhibit from "../../components/redesign/Exhibit.astro";
+import PageCta from "../../components/redesign/PageCta.astro";
+import PageHead from "../../components/redesign/PageHead.astro";
+import QA from "../../components/redesign/QA.astro";
+import Slate from "../../components/redesign/Slate.astro";
+import RedesignPage from "../../layouts/RedesignPage.astro";
 import {
   enterpriseProcess,
   productionConsiderations,
   productStreams,
   programs,
 } from "../../data/programs.js";
-import { programPage } from "../../data/routes.js";
-import Title from "../../components/lab/Title.astro";
-import Questions from "../../components/lab/Questions.astro";
+import { programPage, url } from "../../data/routes.js";
 
 const p = programs.find((program) => program.n === "03");
 if (!p) throw new Error("Program 03 is missing from src/data/programs.js");
+const page = programPage(p.n);
 const [university, enterprise] = productStreams;
+const steps = enterpriseProcess.map((step, i) => ({
+  step,
+  n: String(i + 1).padStart(2, "0"),
+}));
 ---
 
-<BaseLayout route={programPage(p.n)}>
-  <LabPage name="program-detail lab-product-development">
-    <section class="lab-masthead">
-      <Label>PROGRAM {p.n}</Label>
-      <div class="lab-mast-grid">
-        <Title as="h1">
-          FROM IDEAS
-          <br />
-          <em>TO PRODUCTION.</em>
-        </Title>
-        <div class="lab-mast-copy">
-          <p class="lab-lead">{p.title}</p>
-          <p>{p.detail}</p>
-          <LabLink to="programs">All programs</LabLink>
-        </div>
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      From ideas to <em>production</em>.
+    </Fragment>
+    {p.detail}
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href={url("final-year-projects")}>
+        Bring your final-year project
+      </a>
+      <a class="more" href={url("programs")}>
+        All programs
+      </a>
+    </div>
+    <Exhibit slot="visual" kind="glove" eager />
+  </PageHead>
+
+  <section
+    class="band b-alt"
+    id="stream-university"
+    aria-labelledby="stream-1-h"
+  >
+    <div class="wrap page-cols">
+      <div>
+        <Slate n="01" label="Student-initiated projects" />
+        <h2 id="stream-1-h">{university.title}</h2>
+        <p class="lead">
+          Students bring the project. Chronos helps develop it.
+        </p>
       </div>
-    </section>
-    <section class="lab-section lab-tone pd-stream" id="stream-university">
-      <Label>STREAM 01 / STUDENT-INITIATED PROJECTS</Label>
-      <div class="pd-stream-grid">
-        <div>
-          <Title as="h2">{university.title}</Title>
-          <p class="lab-lead">
-            Students bring the project.
-            <br />
-            Chronos helps develop it.
-          </p>
-        </div>
-        <div>
-          <p>{university.intro}</p>
-          <ul class="pd-support">
-            {university.support.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-          <div class="pd-objective">
-            <Label>THE OBJECTIVE</Label>
-            <p>{university.goal}</p>
-          </div>
-          <LabLink to="final-year-projects">
+      <div class="page-prose">
+        <p>{university.intro}</p>
+        <h3>What it includes</h3>
+        <ul class="chips">
+          {university.support.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <h3>The objective</h3>
+        <p>{university.goal}</p>
+        <div class="acts">
+          <a class="pill red" href={url("final-year-projects")}>
             Bring your final-year project
-          </LabLink>
+          </a>
         </div>
       </div>
-    </section>
-    <section class="lab-section pd-stream" id="stream-enterprise">
-      <Label>STREAM 02 / CHRONOS-INITIATED PROJECTS</Label>
-      <div class="pd-stream-grid">
+    </div>
+  </section>
+
+  <section
+    class="band b-light"
+    id="stream-enterprise"
+    aria-labelledby="stream-2-h"
+  >
+    <div class="wrap">
+      <div class="page-cols">
         <div>
-          <Title as="h2">{enterprise.title}</Title>
-          <p class="lab-lead">
-            Chronos initiates the development.
-            <br />
-            The goal is a new productive enterprise.
+          <Slate n="02" label="Chronos-initiated projects" />
+          <h2 id="stream-2-h">{enterprise.title}</h2>
+          <p class="lead">
+            Chronos initiates the development. The goal is a new productive
+            enterprise.
           </p>
         </div>
-        <div>
+        <div class="page-prose">
           <p>{enterprise.intro}</p>
-          <ul class="pd-support">
+          <h3>What it includes</h3>
+          <ul class="chips">
             {enterprise.support.map((item) => (
               <li>{item}</li>
             ))}
           </ul>
-          <div class="pd-objective">
-            <Label>THE OBJECTIVE</Label>
-            <p>{enterprise.goal}</p>
-          </div>
+          <h3>The objective</h3>
+          <p>{enterprise.goal}</p>
         </div>
       </div>
-      <ol class="pd-process" aria-label="Enterprise development process">
-        {enterpriseProcess.map((step, i) => (
+      <ol
+        class="page-steps steps-5"
+        aria-label="Enterprise development process"
+      >
+        {steps.map((s) => (
           <li>
-            <span>0{i + 1}</span>
-            <strong>{step}</strong>
+            <b aria-hidden="true">{s.n}</b>
+            <strong>{s.step}</strong>
           </li>
         ))}
       </ol>
-      <p class="lab-note">
+      <p class="page-note">
         How a Chronos-initiated project moves toward a company. No project has
         reached step 05 yet; the first, the Sign Language glove, is a working
         prototype at step 03.
       </p>
-      <p class="pd-enterprise-outcome">
+      <p class="page-outcome">
         The ultimate objective is not simply a finished prototype or a product
         sold by the laboratory. It is the establishment of a new company capable
         of producing the product.
       </p>
-    </section>
-    <section class="lab-section lab-tone">
-      <SectionHead
-        label="FROM PROTOTYPE TO PRODUCTION"
-        copy="Technical choices and economic feasibility inform one another throughout both streams. Developing a product, preparing its manufacture and establishing a company are distinct parts of the work."
-      >
-        ENGINEERING.
-        <br />
-        <em>ECONOMIC FEASIBILITY.</em>
-      </SectionHead>
-      <ul class="pd-considerations">
-        {productionConsiderations.map((item) => (
-          <li>{item}</li>
-        ))}
-      </ul>
-    </section>
-    <Questions name="program-03" />
-    <Cta copy="University teams seeking project incubation and people interested in developing new productive enterprises can start a conversation.">
-      EXPLORE.
-      <br />
-      DEVELOP. <em>COLLABORATE.</em>
-    </Cta>
-  </LabPage>
-</BaseLayout>
+    </div>
+  </section>
+
+  <section class="band b-alt" aria-labelledby="feasibility-h">
+    <div class="wrap page-cols">
+      <div>
+        <Slate label="From prototype to production" />
+        <h2 class="display" id="feasibility-h">
+          Engineering. Economic <em>feasibility</em>.
+        </h2>
+      </div>
+      <div class="page-prose">
+        <p class="lead">
+          Technical choices and economic feasibility inform one another
+          throughout both streams. Developing a product, preparing its
+          manufacture and establishing a company are distinct parts of the work.
+        </p>
+        <ul class="chips">
+          {productionConsiderations.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <QA name="program-03" />
+
+  <PageCta>
+    Explore. Develop. <em>Collaborate</em>.
+    <Fragment slot="copy">
+      University teams seeking project incubation and people interested in
+      developing new productive enterprises can start a conversation.
+    </Fragment>
+  </PageCta>
+</RedesignPage>

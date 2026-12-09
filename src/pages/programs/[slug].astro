@@ -1,18 +1,19 @@
 ---
 // The page of each program, except the Pre-University Program, whose page is
 // the rover story (pre-university.astro), and Product Development
-// (product-development.astro).
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Label from "../../components/lab/Label.astro";
-import LabLink from "../../components/lab/LabLink.astro";
-import LabPage from "../../components/lab/LabPage.astro";
-import Masthead from "../../components/lab/Masthead.astro";
-import ProgramCards from "../../components/lab/ProgramCards.astro";
-import Questions from "../../components/lab/Questions.astro";
-import SectionHead from "../../components/lab/SectionHead.astro";
+// (product-development.astro). In the redesign's look (RedesignPage): its
+// object turning beside the title, the facts beside what it covers, the
+// other programs, then its questions.
+import Exhibit from "../../components/redesign/Exhibit.astro";
+import PageCta from "../../components/redesign/PageCta.astro";
+import PageHead from "../../components/redesign/PageHead.astro";
+import QA from "../../components/redesign/QA.astro";
+import Slate from "../../components/redesign/Slate.astro";
+import { still } from "../../components/redesign/stills.js";
+import RedesignPage from "../../layouts/RedesignPage.astro";
+import { PROGRAMS } from "../../data/redesign.js";
 import { programs } from "../../data/programs.js";
-import { ROVER_PROGRAM, programPage } from "../../data/routes.js";
-import Title from "../../components/lab/Title.astro";
+import { ROVER_PROGRAM, programPage, url } from "../../data/routes.js";
 
 export function getStaticPaths() {
   return programs
@@ -21,64 +22,111 @@ export function getStaticPaths() {
 }
 
 const { program: p } = Astro.props;
+const page = programPage(p.n);
+const look = PROGRAMS.find((x) => x.n === p.n);
+if (!look) throw new Error(`Program ${p.n} is missing from PROGRAMS`);
+// "Knowledge into practice." → "Knowledge into", "practice" (the em word).
+const words = p.theme.replace(/\.$/, "").split(" ");
+const theme = [words.slice(0, -1).join(" "), words.at(-1)];
+const others = PROGRAMS.filter((x) => x.n !== p.n);
 ---
 
-<BaseLayout route={programPage(p.n)}>
-  <LabPage name="program-detail">
-    <Masthead index={`PROGRAM ${p.n}`}>
-      <Fragment slot="title">
-        {p.theme.toUpperCase().replace(/\.$/, "")}
-        <em>.</em>
-      </Fragment>
-      {p.summary}
-      <LabLink slot="extra" to="programs">
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      {`${theme[0]} `}
+      <em>{theme[1]}</em>.
+    </Fragment>
+    {p.summary}
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href="/#contact">
+        Ask about the program
+      </a>
+      <a class="more" href={url("programs")}>
         All programs
-      </LabLink>
-    </Masthead>
-    <section class="lab-section lab-detail-grid">
-      <aside>
-        <Label>PROGRAM / {p.n}</Label>
-        <Title as="h2">{p.title}</Title>
-        <dl class="lab-facts">
+      </a>
+    </div>
+    <Exhibit slot="visual" kind={look.exhibit} eager />
+  </PageHead>
+
+  <section class="band b-alt" aria-labelledby="program-h">
+    <div class="wrap page-cols">
+      <div>
+        <Slate label={`Program ${p.n}`} />
+        <h2 id="program-h">{p.title}</h2>
+        <dl class="facts">
           <div>
-            <dt>WHO IT’S FOR</dt>
+            <dt>Who it’s for</dt>
             <dd>{p.aud}</dd>
           </div>
           <div>
-            <dt>FORMAT</dt>
+            <dt>Format</dt>
             <dd>{p.duration}</dd>
           </div>
           <div>
-            <dt>SCHEDULE / SCOPE</dt>
+            <dt>Schedule / scope</dt>
             <dd>{p.schedule}</dd>
           </div>
         </dl>
-        <p class="lab-note">{p.status}</p>
-      </aside>
-      <div>
-        <p class="lab-lead">{p.detail}</p>
-        <Label>AREAS OF WORK</Label>
-        <ul class="lab-subjects">
+        <p class="page-status">{p.status}</p>
+      </div>
+      <div class="page-prose">
+        <p class="lead">{p.detail}</p>
+        <h3>Areas of work</h3>
+        <ul class="chips">
           {p.subjects.map((s) => (
             <li>{s}</li>
           ))}
         </ul>
-        <div class="lab-objective">
-          <Label>THE OBJECTIVE</Label>
-          <p>{p.goal}</p>
+        <h3>The objective</h3>
+        <p>{p.goal}</p>
+        <div class="acts">
+          <a class="pill red" href="/#contact">
+            Ask about the program
+          </a>
         </div>
-        <LabLink to="contact" primary>
-          Ask about the program
-        </LabLink>
       </div>
-    </section>
-    <section class="lab-section lab-tone">
-      <SectionHead label="CONNECTED PROGRAMS">
-        PART OF A<br />
-        <em>LARGER FRAMEWORK.</em>
-      </SectionHead>
-      <ProgramCards except={p.n} />
-    </section>
-    <Questions name={programPage(p.n).name} />
-  </LabPage>
-</BaseLayout>
+    </div>
+  </section>
+
+  <section class="band b-light" aria-labelledby="others-h">
+    <div class="wrap">
+      <Slate label="Connected programs" />
+      <h2 class="display" id="others-h">
+        Part of a larger <em>framework</em>.
+      </h2>
+      <ul class="mini-grid">
+        {others.map((o) => (
+          <li>
+            <a class="mini" href={o.page}>
+              <span class="mini-vis reel-vis">
+                <span
+                  class:list={["reel-obj", { ink: o.exhibit === "network" }]}
+                >
+                  <img
+                    src={still(o.exhibit)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+              </span>
+              <span class="mini-text">
+                <span class="svc-n">{o.n}</span>
+                <span class="mini-name">{o.title}</span>
+                <span class="mini-note">{o.audience}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <QA name={page.name} tone />
+
+  <PageCta>
+    Four programs. One <em>direction</em>.
+    <Fragment slot="copy">Ask the team about dates and how to join.</Fragment>
+  </PageCta>
+</RedesignPage>

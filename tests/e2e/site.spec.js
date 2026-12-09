@@ -47,38 +47,28 @@ for (const [width, height] of [
 
 test("the navigation marks the current page", async ({ page }) => {
   await go(page, "programs");
-  await expect(page.locator('.nav a[aria-current="page"]')).toHaveText(
+  await expect(page.locator('.bar-nav a[aria-current="true"]')).toHaveText(
     "Programs",
   );
-  // One call to action in the header, "Let's talk", to the contact page.
-  await expect(page.locator(".nav-header-cta")).toHaveAttribute(
+  // One call to action in the header, "Talk to us", to the contact form.
+  await expect(page.locator(".bar-end .pill.red")).toHaveAttribute(
     "href",
-    hrefFor("contact"),
+    "/#contact",
   );
 });
 
-// Only the scrolling and links: the exhibits have their own test below.
-test("the programs exhibition scrolls to each program and links to its page", async ({
+test("the programs page names the four, and leads to each program's page and back", async ({
   page,
 }) => {
   await go(page, "programs");
-  await expect(page.locator(".pe-scene")).toHaveCount(4);
-  const buttons = page.locator(".pe-navigation [data-program-go]");
-  await expect(buttons).toHaveCount(4);
-  // The numbered buttons and their keys scroll to a program.
-  await buttons.first().focus();
-  await page.keyboard.press("End");
-  await expect(buttons.nth(3)).toHaveAttribute("aria-current", "step");
-  await buttons.nth(1).click();
-  await expect(buttons.nth(1)).toHaveAttribute("aria-current", "step");
-  await buttons.nth(3).click();
-  await expect(buttons.nth(3)).toHaveAttribute("aria-current", "step");
-  await page
-    .locator("#program-scene-04")
-    .getByRole("link", { name: "Explore Program" })
-    .click();
+  await expect(page.locator(".page-toc a")).toHaveCount(programs.length);
+  const cards = page.locator(".prog-card");
+  await expect(cards).toHaveCount(programs.length);
+  for (const [i, p] of programs.entries())
+    await expect(cards.nth(i).locator("h3")).toHaveText(p.title);
+  await cards.nth(3).getByRole("link", { name: "Explore the program" }).click();
   await expectAt(page, "program-04");
-  await expect(page.locator("h1")).toContainText("EXPERTISE PUT TO WORK");
+  await expect(page.locator("h1")).toContainText("Expertise put to work");
   await page.goBack();
   await expectAt(page, "programs");
   await page.goForward();
@@ -87,21 +77,21 @@ test("the programs exhibition scrolls to each program and links to its page", as
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test("each program's exhibit film loads", async ({ page }) => {
-  await go(page, "programs");
-  const buttons = page.locator(".pe-navigation [data-program-go]");
-  for (const [i, kind] of [
-    "rover",
-    "network",
-    "glove",
-    "workspace",
-  ].entries()) {
-    // Each exhibit starts when its program is on screen.
-    await buttons.nth(i).click();
-    await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step");
-    const exhibit = page.locator(`.pe-${kind}`);
-    await expect(exhibit, kind).toHaveAttribute(`data-${kind}-ready`, "true");
-    await expect(exhibit.locator("canvas"), kind).toHaveCount(1);
+test("the program pages' objects load their frames and turn", async ({
+  page,
+}) => {
+  for (const name of [
+    "program-02",
+    "program-03",
+    "program-04",
+    "final-year-projects",
+  ]) {
+    await go(page, name);
+    const exhibit = page.locator("[data-exhibit]");
+    await expect(exhibit, name).toHaveAttribute("aria-label", /\w/);
+    // The still is in the page before any script runs; the frames follow.
+    await expect(exhibit.locator("img"), name).toHaveCount(1);
+    await expect(exhibit.locator("canvas.on"), name).toHaveCount(1);
   }
 });
 
@@ -120,7 +110,7 @@ test("each service's tile opens its details under its row, at the service's addr
 }) => {
   await go(page, "services");
   // Named beside the title, and as tiles that each lead to their details.
-  await expect(page.locator(".svc-toc a")).toHaveCount(services.length);
+  await expect(page.locator(".page-toc a")).toHaveCount(services.length);
   const tiles = page.locator("[data-tiles] [data-tile]");
   await expect(tiles).toHaveCount(services.length);
   for (const [i, [name, note]] of services.entries()) {
@@ -390,21 +380,8 @@ test("without IntersectionObserver, the homepage film, the exhibit films and the
     "true",
   );
   await expect(page.locator(".plate.in")).toHaveCount(1);
-  await go(page, "programs");
-  const buttons = page.locator(".pe-navigation [data-program-go]");
-  for (const [i, kind] of [
-    "rover",
-    "network",
-    "glove",
-    "workspace",
-  ].entries()) {
-    // Each exhibit starts when its program is on screen.
-    await buttons.nth(i).click();
-    await expect(page.locator(`.pe-${kind}`), kind).toHaveAttribute(
-      `data-${kind}-ready`,
-      "true",
-    );
-  }
+  await go(page, "program-02");
+  await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "space");
   await expect(page.locator('[data-film="circuit"]')).toHaveAttribute(
     "data-circuit-ready",
@@ -467,6 +444,23 @@ test("the redesigned pages have the homepage's navbar and a way back to their se
   await back.click();
   await expect(page).toHaveURL(/\/#lab$/);
   await expect(page.locator("#lab")).toBeAttached();
+  // Each moved page's way back leads to its homepage section.
+  for (const [name, section] of [
+    ["programs", "programs"],
+    ["program-02", "programs"],
+    ["program-03", "programs"],
+    ["program-04", "programs"],
+    ["final-year-projects", "programs"],
+  ]) {
+    await go(page, name);
+    await expect(page.locator("[data-back]"), name).toHaveAttribute(
+      "href",
+      `/#${section}`,
+    );
+    await expect(page.locator(".page-trail li").first(), name).toHaveText(
+      "Home",
+    );
+  }
 });
 
 test("the homepage's People section is a print for each person, with their links where given", async ({
@@ -495,7 +489,7 @@ test("the homepage's People section is a print for each person, with their links
 test("the redesigned pages' footer links to every page, so each can be found from the others", async ({
   page,
 }) => {
-  for (const name of ["home", "services"]) {
+  for (const name of ["home", "services", "programs", "program-03"]) {
     await go(page, name);
     const footer = page.locator("footer.curtain");
     for (const target of [
