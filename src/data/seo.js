@@ -12,6 +12,7 @@ import {
   EMAIL,
   FIELDS,
   FOUNDING_DATE,
+  GEO,
   LANGUAGES,
   MAP,
   NAME,
@@ -204,6 +205,7 @@ const SERVICE_PAGES = {
 export function structuredData({ route, site, logo }) {
   const url = (path) => new URL(path, site).href;
   const orgId = url("/#organization");
+  const labId = url("/#lab");
   const siteId = url("/#website");
   const telephone = PHONE.replaceAll(" ", "");
   const graph = [
@@ -232,6 +234,8 @@ export function structuredData({ route, site, logo }) {
         addressCountry: ORGANIZATION.country,
       },
       hasMap: MAP,
+      // The lab, as a place people visit (by appointment).
+      location: { "@id": labId },
       email: EMAIL,
       telephone,
       contactPoint: {
@@ -240,6 +244,31 @@ export function structuredData({ route, site, logo }) {
         email: EMAIL,
         telephone,
       },
+    },
+    {
+      // The lab in Makdisi, as a local business: what search engines and
+      // maps match against the Business Profile (same name, address, phone).
+      // No opening hours until the site shows them (visits are by
+      // appointment).
+      "@type": "LocalBusiness",
+      "@id": labId,
+      name: ORGANIZATION.name,
+      description: ORGANIZATION.description,
+      url: url("/"),
+      image: url(logo),
+      parentOrganization: { "@id": orgId },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: STREET,
+        addressLocality: CITY,
+        addressCountry: ORGANIZATION.country,
+      },
+      geo: { "@type": "GeoCoordinates", ...GEO },
+      hasMap: MAP,
+      telephone,
+      email: EMAIL,
+      areaServed: { "@type": "Country", name: COUNTRY },
+      knowsLanguage: LANGUAGES.map(([code]) => code),
     },
     {
       "@type": "WebSite",

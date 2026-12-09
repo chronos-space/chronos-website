@@ -68,6 +68,14 @@ export const MAP =
   "https://www.google.com/maps/search/?api=1&query=VFWM%2BH44%2C%20Makdisi%2C%20Beirut";
 
 /**
+ * The lab's position: the plus code VFWM+H44 (Beirut, 8G5Q) decoded to five
+ * decimals, about a metre. It is the pin on Google Maps and 5index, so the
+ * coordinates say nothing the address doesn't. Structured data gives them as
+ * the lab's `geo`.
+ */
+export const GEO = { latitude: 33.89639, longitude: 35.48283 };
+
+/**
  * How to visit the lab (the owners, 2026-12-09): The space and llms.txt say
  * it. No opening hours yet.
  */
