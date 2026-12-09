@@ -11,6 +11,7 @@ import { people, personalSites } from "../../src/data/people.js";
 import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
 import { questionsFor } from "../../src/data/questions.js";
+import { OFFERS } from "../../src/data/engineering.js";
 import { ROUTES, route } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -264,6 +265,31 @@ test("the final-year projects page describes its service, under Product Developm
   await expect(
     page.locator(`a[href="${route("final-year-projects").path}"]`).first(),
   ).toBeAttached();
+});
+
+test("the Services page describes its engineering services and their offers", async ({
+  page,
+}) => {
+  await page.goto(route("services").path);
+  const h = await head(page);
+  const graph = h.jsonLd[0]["@graph"];
+  const byId = new Map(graph.map((n) => [n["@id"], n]));
+  const webpage = byId.get(`${h.canonical}#webpage`);
+  const service = byId.get(webpage.mainEntity["@id"]);
+  expect(service["@type"]).toBe("Service");
+  expect(service.audience["@type"]).toBe("BusinessAudience");
+  const offers = service.hasOfferCatalog.itemListElement.map(
+    (o) => o.itemOffered.name,
+  );
+  expect(offers).toEqual(OFFERS.map(([name]) => name));
+  // Each offer is on the page too.
+  for (const name of offers)
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+  const crumbs = byId.get(webpage.breadcrumb["@id"]);
+  expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
+    "Home",
+    "Services",
+  ]);
 });
 
 test("indexed pages state facts instead of hedging", async ({ page }) => {

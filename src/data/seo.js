@@ -25,6 +25,7 @@ import { people, personalSites } from "./people.js";
 import { programs } from "./programs.js";
 import { answerText, questionsFor } from "./questions.js";
 import { FILES, MATERIALS, SUMMARY as PRINTING_SUMMARY } from "./printing.js";
+import { OFFERS, SUMMARY as SERVICES_SUMMARY } from "./engineering.js";
 import {
   FIELDS as PROJECT_FIELDS,
   SUMMARY as FINAL_YEAR_SUMMARY,
@@ -69,9 +70,9 @@ const PAGES = {
       "The lab in Makdisi, Beirut: workbenches, three Bambu Lab 3D printers, seven soldering stations, educational rovers and electronics tools. Visits by appointment.",
   },
   services: {
-    title: "Engineering, software and 3D printing services",
+    title: "Engineering services for businesses in Lebanon",
     description:
-      "Engineering, software and 3D printing for individuals, businesses and institutions, by the lab’s team and students. Revenue is reinvested in the lab.",
+      "Electronics and embedded design, machines and automation, software, and prototyping for factories, startups, farms and institutions. From Beirut, across Lebanon and abroad; NDA on request.",
   },
   "final-year-projects": {
     title: "Final-year project help in Lebanon",
@@ -146,6 +147,25 @@ const ABOUT_CHRONOS = ["home", "about", "contact"];
  * gives each one as the page's main entity, provided by Chronos in Lebanon.
  */
 const SERVICE_PAGES = {
+  services: {
+    name: "Engineering services",
+    serviceType: "Engineering services",
+    description: SERVICES_SUMMARY,
+    audience: {
+      "@type": "BusinessAudience",
+      audienceType:
+        "Factories, startups, farms, institutions and NGOs, in Lebanon and abroad",
+    },
+    // What businesses hire Chronos for, as the page lists it.
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Engineering services",
+      itemListElement: OFFERS.map(([name, what]) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name, description: `${what}.` },
+      })),
+    },
+  },
   "3d-printing": {
     name: "3D printing and prototyping",
     serviceType: "3D printing",
@@ -385,5 +405,6 @@ function breadcrumbs(route) {
       ["Projects", "/projects/"],
       ["Sign Language Project", route.path],
     ];
+  if (route.name === "services") return [home, ["Services", route.path]];
   return [home, [PAGES[route.name].title, route.path]];
 }

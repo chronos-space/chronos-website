@@ -5,9 +5,17 @@ import Label from "../components/lab/Label.astro";
 import LabLink from "../components/lab/LabLink.astro";
 import LabPage from "../components/lab/LabPage.astro";
 import Masthead from "../components/lab/Masthead.astro";
+import Questions from "../components/lab/Questions.astro";
 import SectionHead from "../components/lab/SectionHead.astro";
 import { route } from "../data/routes.js";
 import { services } from "../data/services.js";
+import {
+  CLIENTS,
+  CONFIDENTIAL,
+  OFFERS,
+  TERMS,
+  WHERE,
+} from "../data/engineering.js";
 import Title from "../components/lab/Title.astro";
 ---
 
@@ -19,10 +27,53 @@ import Title from "../components/lab/Title.astro";
         <br />
         <em>PUT TO WORK.</em>
       </Fragment>
-      Technical work connects the lab’s team and students to real business
-      challenges. Service revenue is reinvested into the laboratory’s
-      infrastructure.
+      Electronics and embedded systems, machines and automation, software, and
+      product design and prototyping, for factories, startups, farms and
+      institutions. The lab’s engineers work from Beirut, for clients across
+      Lebanon and abroad. What the services earn goes back into the lab.
     </Masthead>
+    <section class="lab-section lab-tone lab-detail-grid">
+      <aside>
+        <Label>IN SHORT</Label>
+        <Title as="h2">Engineering services</Title>
+        <dl class="lab-facts">
+          <div>
+            <dt>STATUS</dt>
+            <dd>Open now</dd>
+          </div>
+          <div>
+            <dt>FOR</dt>
+            <dd>{CLIENTS.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>WHERE</dt>
+            <dd>{WHERE}</dd>
+          </div>
+          <div>
+            <dt>CONFIDENTIALITY</dt>
+            <dd>{CONFIDENTIAL}</dd>
+          </div>
+          <div>
+            <dt>EACH JOB</dt>
+            <dd>{TERMS}</dd>
+          </div>
+        </dl>
+      </aside>
+      <div>
+        <Label>WHAT BUSINESSES HIRE US FOR</Label>
+        <div class="lab-origins">
+          {OFFERS.map(([name, what]) => (
+            <article>
+              <h3>{name}</h3>
+              <p>{what}.</p>
+            </article>
+          ))}
+        </div>
+        <LabLink to="contact" primary>
+          Describe the job
+        </LabLink>
+      </div>
+    </section>
     <section class="lab-section">
       <div class="lab-service-audiences">
         <article>
@@ -85,6 +136,7 @@ import Title from "../components/lab/Title.astro";
         ))}
       </div>
     </section>
+    <Questions name="services" />
     <Cta copy="Tell us what you need to develop, test, or improve.">
       A REAL CHALLENGE.
       <br />

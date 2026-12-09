@@ -139,7 +139,7 @@ export const BY_PROGRAM = {
   "04": [
     {
       q: "What work does Chronos take on?",
-      a: "Software development, machine and mechanical design, electronic and robotic systems, 3D printing, and custom technical solutions for businesses and factories.",
+      a: "Electronics and embedded systems, machines and automation, software, product design and prototyping, and 3D printing, for businesses, factories and institutions.",
     },
     {
       q: "Who can hire Chronos?",
@@ -188,6 +188,37 @@ export const PRINTING = [
 ];
 
 /**
+ * The Services page's questions, for businesses (the owners, 2026-12-09).
+ * @type {Question[]}
+ */
+export const SERVICES = [
+  {
+    q: "What can my business hire Chronos for?",
+    a: "Electronics and embedded systems (circuits and PCBs, firmware, sensors, IoT), machines and automation (mechanical design, custom machines and jigs, automation for production lines), software (web and mobile apps, internal tools, data and AI), and product design and prototyping, from idea to working prototype.",
+  },
+  {
+    q: "Who does Chronos work with?",
+    a: "Factories and manufacturers, startups and product companies, farms and agri-businesses, and institutions such as universities, municipalities and NGOs.",
+  },
+  {
+    q: "Do you work with clients outside Lebanon?",
+    a: "Yes. For clients abroad, the work is done remotely from the lab in Beirut.",
+  },
+  {
+    q: "Will my designs stay confidential?",
+    a: "Yes. The team signs a non-disclosure agreement when you ask.",
+  },
+  {
+    q: "How does a job start?",
+    a: "Describe what you need on the contact page, by WhatsApp or by email. The team agrees the scope, timing and cost with you before work starts.",
+  },
+  {
+    q: "Is it available now?",
+    a: "Yes. Engineering services are open now.",
+  },
+];
+
+/**
  * The final-year projects page's questions (the owners, 2026-12-09).
  * @type {Question[]}
  */
@@ -232,6 +263,7 @@ const ON_PAGE = {
   "program-04": BY_PROGRAM["04"],
   "3d-printing": PRINTING,
   "final-year-projects": FINAL_YEAR,
+  services: SERVICES,
 };
 
 /**
