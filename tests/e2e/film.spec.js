@@ -25,7 +25,7 @@ test("with reduced motion the film is the landing, its chapters with their still
   await expect
     .poll(() => stills.last().evaluate((img) => img.naturalWidth))
     .toBeGreaterThan(0);
-  // It ends in the name, in still dots, and "Stay."
+  // It ends in the name, in still dots, and "Stay"
   await expect(
     film.getByRole("img", { name: "Chronos", exact: true }),
   ).toBeVisible();
