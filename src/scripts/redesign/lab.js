@@ -18,7 +18,8 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 const REST_IN = 0.04;
 const REST_OUT = 0.1;
 
-class Turntable {
+/** One exhibit's frames on a canvas, by a position from 0 to 1. */
+export class Turntable {
   constructor(canvas, urls) {
     this.canvas = canvas;
     this.context = canvas.getContext("2d");
