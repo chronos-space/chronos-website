@@ -1,5 +1,6 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
 import { equipment } from "../../src/data/equipment.js";
+import { services } from "../../src/data/services.js";
 import {
   FOUNDED,
   KIND,
@@ -550,6 +551,54 @@ test("the homepage scrolls smoothly: the wheel glides, # links glide and keep th
   await go(calm, "home");
   await expect(calm.locator("html")).not.toHaveClass(/\blenis\b/);
   await still.close();
+});
+
+test("06 The lab is a reel: scrolling slides the services past, the rail jumps, and on a phone it's a row to swipe", async ({
+  page,
+  browser,
+}) => {
+  await go(page, "home");
+  const lab = page.locator("#lab");
+  await expect(lab).toHaveClass(/\bpinned\b/);
+  // One panel per service, then the way in.
+  await expect(lab.locator(".reel-panel")).toHaveCount(services.length + 1);
+  await expect(lab.locator(".reel-panel h3").first()).toHaveText(
+    services[0][0],
+  );
+  // Half-way through the section, the track has slid sideways.
+  const shift = () =>
+    lab
+      .locator(".reel-track")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  await page.evaluate(() => {
+    const el = document.getElementById("lab");
+    const top = el.getBoundingClientRect().top + scrollY;
+    window.scrollTo(0, top + (el.offsetHeight - innerHeight) / 2);
+  });
+  await expect.poll(shift).toBeLessThan(-200);
+  // The rail jumps to a service, and its button lights up.
+  const last = lab.locator(".reel-rail button").last();
+  await last.click();
+  await expect(last).toHaveClass(/\bon\b/);
+  // On a phone the reel is a row of its own: nothing pins, and the page
+  // itself doesn't scroll sideways.
+  const phone = await newContext(browser, {
+    viewport: { width: 390, height: 844 },
+  });
+  const small = await phone.newPage();
+  await go(small, "home");
+  const reel = small.locator("#lab");
+  await expect(reel).not.toHaveClass(/\bpinned\b/);
+  const view = reel.locator(".reel-view");
+  expect(await view.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
+  expect(
+    await small.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await phone.close();
 });
 
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({

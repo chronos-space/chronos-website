@@ -141,8 +141,16 @@ ticks filling as the section scrolls by (`src/scripts/redesign/clock.js`).
 The footer is a curtain (`src/scripts/redesign/curtain.js`): pinned under
 `#app`, which lifts away at the end to reveal it in the brand red, the
 wordmark rising across its full width. On a screen too short for it, the
-wordmark bleeds further off the bottom, or the footer becomes a plain block. The circuit board and the glove are the
-site's exhibit films (`src/components/lab/Film.astro`).
+wordmark bleeds further off the bottom, or the footer becomes a plain block.
+Section 06, The lab, is a reel (`src/scripts/redesign/lab.js`): one panel
+per service (`services.js`), with the equipment each uses (`equipment.js`;
+a count at the start of an item's name becomes the panel's big number) and
+an object that turns as its panel crosses the screen, drawn from the
+exhibit films' frames (3D printing is the Chronos gear being printed, in
+CSS). On a large screen the section holds still while scrolling slides the
+panels sideways; on a phone, with reduced motion or without JavaScript it's
+a row to swipe or scroll. The glove in Products is an exhibit film
+(`src/components/lab/Film.astro`).
 
 Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
 `lenis` package): the wheel and trackpad glide, touch and the keyboard stay
