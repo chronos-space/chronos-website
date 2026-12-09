@@ -16,6 +16,7 @@ import {
 } from "../../data/programs.js";
 import { programPage } from "../../data/routes.js";
 import Title from "../../components/lab/Title.astro";
+import Questions from "../../components/lab/Questions.astro";
 
 const p = programs.find((program) => program.n === "03");
 if (!p) throw new Error("Program 03 is missing from src/data/programs.js");
@@ -122,6 +123,7 @@ const [university, enterprise] = productStreams;
         ))}
       </ul>
     </section>
+    <Questions name="program-03" />
     <Cta copy="University teams seeking project incubation and people interested in developing new productive enterprises can start a conversation.">
       EXPLORE.
       <br />

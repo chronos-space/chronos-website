@@ -8,6 +8,7 @@ import LabLink from "../../components/lab/LabLink.astro";
 import LabPage from "../../components/lab/LabPage.astro";
 import Masthead from "../../components/lab/Masthead.astro";
 import ProgramCards from "../../components/lab/ProgramCards.astro";
+import Questions from "../../components/lab/Questions.astro";
 import SectionHead from "../../components/lab/SectionHead.astro";
 import { programs } from "../../data/programs.js";
 import { ROVER_PROGRAM, programPage } from "../../data/routes.js";
@@ -78,5 +79,6 @@ const { program: p } = Astro.props;
       </SectionHead>
       <ProgramCards except={p.n} />
     </section>
+    <Questions name={programPage(p.n).name} />
   </LabPage>
 </BaseLayout>

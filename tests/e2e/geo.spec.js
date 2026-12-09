@@ -1,6 +1,7 @@
 // AI search: llms.txt summarises the site from the same data as the pages.
 import { EMAIL, PHONE } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
+import { BY_PROGRAM, GENERAL } from "../../src/data/questions.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -28,6 +29,15 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   // stands, how to visit, and what the lab has.
   for (const p of programs) expect(text).toContain(p.status);
   expect(text).toContain("Visits to the lab are by appointment.");
+  expect(text).toContain(
+    "Registered in Lebanon as a mutual society (مؤسسة تعاضدية).",
+  );
+  expect(text).toContain("Works in English, Arabic and French.");
+  expect(text).toContain(`Sign-up form: ${programs[0].signup}`);
+  // Every question and answer (questions.js), under "## Questions".
+  const questions = text.slice(text.indexOf("## Questions"));
+  for (const item of [...GENERAL, ...Object.values(BY_PROGRAM).flat()])
+    expect(questions).toContain(`- ${item.q} ${item.a}`);
   expect(text).toMatch(/^In the lab: 3 Bambu Lab A1 Combo 3D printers, /m);
   expect(text).not.toMatch(
     /launch(es)? gradually|will be published|to be confirmed/i,

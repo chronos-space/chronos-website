@@ -17,8 +17,10 @@ export const programs = [
     duration: "2 months",
     // The duration for structured data (ISO 8601), where it's one figure.
     timeRequired: "P2M",
-    schedule: "4 hours weekly, on weekends",
-    status: "Starts in late December 2026. Ask the team how to join.",
+    schedule: "Saturdays and Sundays, 3 hours each day",
+    status: "Starts in late December 2026. Sign up with the online form.",
+    // The sign-up form (the owners, 2026-12-09).
+    signup: "https://forms.gle/1hCwYbcWiopLQEg56",
     theme: "Explore your future.",
     summary:
       "Connect different technical skills in one project you design, build, and test.",
