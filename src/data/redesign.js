@@ -263,7 +263,7 @@ const SERVICE_EXTRA = {
 const equipmentNames = new Set(equipment.map(([, item]) => item));
 
 /** The six services, as the reel's panels show them. */
-export const LAB = services.map(([name, note, page], i) => {
+export const LAB = services.map(([name, note], i) => {
   const extra = SERVICE_EXTRA[name];
   if (!extra) throw new Error(`No render for the service "${name}"`);
   for (const item of extra.kit)
@@ -277,12 +277,10 @@ export const LAB = services.map(([name, note, page], i) => {
     name,
     note,
     ...extra,
-    // Its place on the Services page (/services/#electronics-robotics), and
-    // where its panel leads: its own page if it has one (services.js), else
-    // that place.
+    // Its place on the Services page (/services/#electronics-robotics), with
+    // all its details, where its panel leads.
     id: slugOf(name),
-    href: page ? url(page) : `${url("services")}#${slugOf(name)}`,
-    own: Boolean(page),
+    href: `${url("services")}#${slugOf(name)}`,
     stat: counted ? [counted[1], counted[2]] : null,
   };
 });
