@@ -215,6 +215,7 @@ export const PATH = [
  * equipment it uses (equipment.js, by name) and its rail label. A count at
  * the start of an item ("7 soldering stations") becomes the panel's big
  * number.
+ * @type {Record<string, { exhibit: string, short: string, kit: string[] }>}
  */
 const SERVICE_EXTRA = {
   "Software development": {
