@@ -80,6 +80,23 @@ const PROGRAM_EXTRA = {
   consulting: { exhibit: "workspace", topic: "Business / technical services" },
 };
 
+/**
+ * What each exhibit shows, for a screen reader, where it stands on its own
+ * (Exhibit.astro): the words the old pages gave them.
+ * @type {Record<string, string>}
+ */
+export const EXHIBIT_LABELS = {
+  rover: "Chronos educational rover",
+  network:
+    "A map of engineering and computing fields: computer science, cybersecurity, networks, software engineering, AI and data, electronics, mechanical design, architecture, robotics, and product development.",
+  glove:
+    "Rendering of the Sign Language glove, which translates Lebanese Sign Language: five articulated fingers with flex sensors, routed wiring, and electronics at the wrist.",
+  workspace:
+    "Digital engineering concept: a physical display showing independent business software development beside a working twin-rail lead-screw positioning assembly.",
+  circuit:
+    "A controller board on brass standoffs: a processor under a finned heatsink, capacitors, connectors and status lights.",
+};
+
 /** The four programs, as the cards and their labelled renders show them. */
 export const PROGRAMS = programs.map((p) => {
   const extra = PROGRAM_EXTRA[p.slug];

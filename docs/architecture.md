@@ -184,7 +184,10 @@ the six services are named beside the title and shown as tiles just below
 details under its row, in one section every service shares, so each has
 the same layout (`SERVICES_IN_FULL` in `redesign.js`: a title, what it is,
 lists, facts, steps and a way to start). The details have the service's
-address (`/services/#<service>`), where the homepage's reel leads. The pages not yet moved keep
+address (`/services/#<service>`), where the homepage's reel leads. `Exhibit.astro` (`exhibit.js`) puts one
+of the lab's objects, turning, in a page's head, as on the program pages;
+Programs names its four beside the title (`.page-toc`, as Services does its
+six) and shows them as cards. The pages not yet moved keep
 `BaseLayout` and the old design. `Head` takes `theme`, `fonts` and
 `inPageHashes` so a page can pick its first look, preload its own fonts and
 keep `/#programs` and `/#contact` on the homepage instead of redirecting them

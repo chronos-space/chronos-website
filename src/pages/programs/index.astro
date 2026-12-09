@@ -1,142 +1,123 @@
 ---
-// The Programs exhibition: one scene per program, each with its own exhibit
-// (src/scripts/programs-explorer.js). On a large screen the scenes slide past
-// a sticky stage as the visitor scrolls, and each exhibit's film plays; on
-// phones, short screens, with reduced motion or without JavaScript they're
-// ordinary sections with a still of the exhibit.
-import Cta from "../../components/lab/Cta.astro";
-import Arrow from "../../components/lab/Arrow.astro";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import LabPage from "../../components/lab/LabPage.astro";
+// Programs: the four programs, each as a card with its object, what it is
+// and who it's for, leading to its own page. In the redesign's look
+// (RedesignPage): its way back leads to the homepage's Programs.
+import PageCta from "../../components/redesign/PageCta.astro";
+import PageHead from "../../components/redesign/PageHead.astro";
+import { still } from "../../components/redesign/stills.js";
+import RedesignPage from "../../layouts/RedesignPage.astro";
+import { PROGRAMS } from "../../data/redesign.js";
 import { programs } from "../../data/programs.js";
-import { programPage, route } from "../../data/routes.js";
+import { route } from "../../data/routes.js";
 
-// A still of each exhibit, in the page so it shows at once and without
-// JavaScript (src/assets/exhibits/stills/, written by scripts/encode-film.mjs).
-const stills = Object.entries(
-  import.meta.glob("../../assets/exhibits/stills/*.webp", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }),
-);
+const page = route("programs");
 
-// Short names for the program navigation.
-const SHORT = [
-  "Pre-University",
-  "Applied Skills",
-  "Product Development",
-  "Consulting",
-];
-
-// The exhibit of each program, in order: its class and accessible name.
-const EXHIBITS = [
-  { kind: "rover", label: "Chronos educational rover" },
-  {
-    kind: "network",
-    label:
-      "A map of engineering and computing fields: computer science, cybersecurity, networks, software engineering, AI and data, electronics, mechanical design, architecture, robotics, and product development.",
-  },
-  {
-    kind: "glove",
-    label:
-      "Rendering of the Sign Language glove, which translates Lebanese Sign Language: five articulated fingers with flex sensors, routed wiring, and electronics at the wrist.",
-    caption: "SIGN LANGUAGE GLOVE / RENDERING",
-  },
-  {
-    kind: "workspace",
-    label:
-      "Digital engineering concept: a physical display showing independent business software development beside a working twin-rail lead-screw positioning assembly.",
-  },
-];
+/** "EXPLORE YOUR" → "Explore your". */
+const sentence = (text = "") => text.charAt(0) + text.slice(1).toLowerCase();
+const cards = programs.map((p, i) => {
+  const [lead, last] = p.exhibition.headline;
+  return {
+    ...PROGRAMS[i],
+    verb: sentence(p.exhibition.verb),
+    headline: [sentence(lead), last.toLowerCase().replace(/\.$/, "")],
+    text: p.exhibition.text,
+    meta: p.exhibition.meta,
+    status: p.status,
+  };
+});
 ---
 
-<BaseLayout route={route("programs")}>
-  <LabPage name="programs">
-    <section class="pe-sequence" aria-label="The four Chronos programs">
-      <div class="pe-stage">
-        <div class="pe-heading">
-          <h1>Programs</h1>
-        </div>
-        <div class="pe-scenes">
-          {programs.map((p, i) => {
-            const scene = p.exhibition;
-            const exhibit = EXHIBITS[i];
-            return (
-              <article
-                class="pe-scene"
-                id={`program-scene-${p.n}`}
-                aria-labelledby={`program-heading-${p.n}`}
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      Four programs. One <em>direction</em>.
+    </Fragment>
+    Four ways into the lab in Beirut: for students in grades 11 and 12, for
+    university students and recent graduates, for university teams with a
+    product in mind, and for businesses and institutions.
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href="/#contact">
+        Ask about the programs
+      </a>
+    </div>
+    <nav slot="visual" class="page-toc" aria-label="The four programs">
+      <ol>
+        {cards.map((c) => (
+          <li>
+            <a href={`#${c.slug}`}>
+              <span class="svc-n">{c.n}</span>
+              <span class="page-toc-name">{c.title}</span>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
               >
-                <div class="pe-copy">
-                  <span class="pe-label">
-                    PROGRAM {p.n} / {scene.verb}
-                  </span>
-                  <h2 id={`program-heading-${p.n}`}>
-                    {scene.headline.map((line, n) => (
-                      <span class:list={{ "pe-accent": n > 0 }}>{line}</span>
-                    ))}
-                  </h2>
-                  <h3>{p.title}</h3>
-                  <p>{scene.text}</p>
-                  <span class="pe-meta">{scene.meta}</span>
-                  <a class="pe-action" href={programPage(p.n).path}>
-                    Explore Program <Arrow />
-                  </a>
-                </div>
-                <figure
-                  class={`pe-visual pe-${exhibit.kind}`}
-                  data-program-media={p.n}
-                  aria-label={exhibit.label}
-                >
-                  <img
-                    class="pe-still"
-                    src={
-                      stills.find(([path]) =>
-                        path.endsWith(`/${exhibit.kind}.webp`),
-                      )?.[1]
-                    }
-                    width="1200"
-                    height="840"
-                    alt=""
-                    loading={i ? "lazy" : "eager"}
-                    decoding="async"
-                  />
-                  {exhibit.caption && (
-                    <figcaption>{exhibit.caption}</figcaption>
-                  )}
-                </figure>
-              </article>
-            );
-          })}
-        </div>
-        <nav class="pe-navigation" aria-label="Choose a program">
-          {programs.map((p) => (
-            <button
-              type="button"
-              data-program-go={p.n}
-              aria-controls={`program-scene-${p.n}`}
-              aria-label={`Program ${p.n}: ${p.title}`}
-            >
-              <span>{p.n}</span> <b>{SHORT[Number(p.n) - 1]}</b>
-            </button>
-          ))}
-          <span class="pe-scroll-hint">SCROLL TO EXPLORE ↓</span>
-          <span class="pe-progress" aria-hidden="true">
-            <i></i>
-          </span>
-        </nav>
-      </div>
-    </section>
-    <Cta copy="Ask the team about dates and how to join.">
-      FOUR PROGRAMS.
-      <br />
-      <em>ONE DIRECTION.</em>
-    </Cta>
-  </LabPage>
-</BaseLayout>
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </PageHead>
 
-<script>
-  import { startProgramsExplorer } from "../../scripts/programs-explorer.js";
-  startProgramsExplorer();
-</script>
+  <section class="band b-alt prog-band" aria-label="The four programs">
+    <div class="wrap">
+      <ol class="prog-grid">
+        {cards.map((c) => (
+          <li class="prog-card" id={c.slug} aria-labelledby={`prog-${c.slug}`}>
+            <a
+              class="prog-vis reel-vis"
+              href={c.page}
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <span class:list={["reel-obj", { ink: c.exhibit === "network" }]}>
+                <img
+                  src={still(c.exhibit)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+            </a>
+            <div class="prog-body">
+              <span class="prog-label">
+                Program {c.n} · {c.verb}
+              </span>
+              <h2 class="prog-headline">
+                {c.headline[0]} <em>{c.headline[1]}</em>.
+              </h2>
+              <h3 id={`prog-${c.slug}`}>{c.title}</h3>
+              <p>{c.text}</p>
+              <p class="prog-meta">{c.meta}</p>
+              <p class="prog-status">{c.status}</p>
+              <div class="acts">
+                {c.signup && (
+                  <a class="pill red" href={c.signup}>
+                    Sign up
+                  </a>
+                )}
+                <a
+                  class:list={["pill", c.signup ? "line" : "red"]}
+                  href={c.page}
+                >
+                  Explore the program
+                </a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <PageCta>
+    Four ways <em>in</em>.
+    <Fragment slot="copy">Ask the team about dates and how to join.</Fragment>
+  </PageCta>
+</RedesignPage>

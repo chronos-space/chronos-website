@@ -259,6 +259,16 @@ section:focus {
     border-color 0.2s;
 }
 
+/* On the smallest phones a long label wraps rather than widen the page. */
+@media (max-width: 360px) {
+  .pill {
+    max-width: 100%;
+    padding: 8px 18px;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
 .pill.red {
   background: var(--red);
   color: #fff;
@@ -2534,6 +2544,7 @@ section:focus {
   background: var(--card);
 }
 
+.offers h3,
 .offers h4 {
   margin: 0 0 6px;
   font-family: var(--display);
@@ -3017,31 +3028,32 @@ section:focus {
   }
 }
 
-/* The six services' names beside the Services page's title, each leading to
-   its card: the whole offer on the first screen. */
-.page-head:has(.svc-toc) {
+/* An index page's items named beside its title, each leading to its place
+   below (Services' six, Programs' four): the whole offer on the first
+   screen. */
+.page-head:has(.page-toc) {
   padding-bottom: clamp(24px, 3vw, 40px);
 }
 
-.page-head-visual:has(.svc-toc) {
+.page-head-visual:has(.page-toc) {
   aspect-ratio: auto;
   overflow: visible;
   border: 0;
   border-radius: 0;
 }
 
-.svc-toc ol {
+.page-toc ol {
   margin: 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line-2);
 }
 
-.svc-toc li {
+.page-toc li {
   border-bottom: 1px solid var(--line-2);
 }
 
-.svc-toc a {
+.page-toc a {
   display: grid;
   grid-template-columns: 3ch 1fr 18px;
   gap: 14px;
@@ -3054,7 +3066,7 @@ section:focus {
     padding 0.3s var(--ease);
 }
 
-.svc-toc-name {
+.page-toc-name {
   font-family: var(--display);
   font-size: clamp(1.15rem, 1.7vw, 1.45rem);
   font-weight: 800;
@@ -3062,19 +3074,19 @@ section:focus {
   letter-spacing: -0.01em;
 }
 
-.svc-toc svg {
+.page-toc svg {
   color: var(--muted);
   transition:
     color 0.2s,
     transform 0.3s var(--ease);
 }
 
-.svc-toc a:hover {
+.page-toc a:hover {
   padding-left: 10px;
   color: var(--accent);
 }
 
-.svc-toc a:hover svg {
+.page-toc a:hover svg {
   color: var(--accent);
   transform: translateY(2px);
 }
@@ -3163,6 +3175,242 @@ section:focus {
   max-width: 60ch;
   margin: 0 0 10px;
   color: var(--ink-2);
+}
+
+/* An object turning on its mat, on the other pages (Exhibit.astro,
+   exhibit.js); in a page's head it fills the visual. */
+.exhibit {
+  margin: 0;
+  cursor: ew-resize;
+}
+
+.page-head-visual .exhibit {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.exhibit-hint {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .exhibit-hint {
+    display: none;
+  }
+}
+
+/* Programs: the four, two by two, each with its object. */
+.prog-band {
+  padding-top: clamp(40px, 5vw, 64px);
+}
+
+.prog-card {
+  scroll-margin-top: calc(var(--nav) + 16px);
+}
+
+.prog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prog-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.prog-vis {
+  display: block;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.prog-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(20px, 2.6vw, 32px);
+}
+
+.prog-label {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.prog-headline {
+  margin: 6px 0 4px;
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.prog-headline em {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.prog-card h3 {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.prog-card p {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+}
+
+.prog-meta {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.prog-card .prog-status {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.prog-card .acts {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* A program's status, under its facts. */
+.page-status {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--tint);
+  font-weight: 700;
+}
+
+/* Small cards leading to related pages: the other programs. */
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.3s var(--ease);
+}
+
+.mini:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.mini-vis {
+  flex: 0 0 38%;
+  height: auto;
+  min-height: 110px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.mini-text {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 14px 16px;
+}
+
+.mini-name {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.mini-note {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* Five steps in a row; and the words under them. */
+.page-steps.steps-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.page-note {
+  max-width: 70ch;
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.page-outcome {
+  max-width: 40ch;
+  margin: 28px 0 0;
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.offers-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 32px;
+}
+
+@media (max-width: 1100px) {
+  .page-steps.steps-5,
+  .offers-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .prog-grid,
+  .page-steps.steps-5,
+  .offers-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The end: the way in, on the contact band's dark. */
