@@ -149,7 +149,11 @@ Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
 native, in-page # links glide and keep their address, and reduced motion
 turns it off. The film's playhead eases after the scroll, blends the two
 nearest frames while it moves, and asks for the frames just ahead to be
-decoded before it reaches them.
+decoded before it reaches them. The film takes its playing layout before
+the first paint (an inline script in `Film.astro`), so nothing shifts as
+it starts; until the visitor first scrolls, touches, moves the mouse or
+presses a key, the landing is a still frame and only its frames and the
+first chapter's are fetched.
 
 The other pages keep `BaseLayout` and the old design for now. `Head` takes
 `theme`, `fonts` and `inPageHashes` so a page can pick its first look, preload
