@@ -59,8 +59,7 @@ export function startTheme() {
   };
   toggle.addEventListener("click", () => {
     const light = root.getAttribute("data-theme") !== "light";
-    if (light) root.setAttribute("data-theme", "light");
-    else root.removeAttribute("data-theme");
+    root.setAttribute("data-theme", light ? "light" : "dark");
     try {
       localStorage.setItem("chronos-theme", light ? "light" : "dark");
     } catch {

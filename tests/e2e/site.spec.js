@@ -248,59 +248,75 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await context.close();
 });
 
-test("the home journey loads, moves between chapters and can be skipped", async ({
+/** "Our story" in the navbar, then wait until the film has scrolled to its end. */
+async function toTheEnd(page) {
+  await page.locator('.bar-nav a[href="#story"]').click();
+  await expect(page.locator(".film .ending-dots")).toHaveClass(/\blive\b/);
+  await expect
+    .poll(async () => {
+      const before = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(150);
+      return (await page.evaluate(() => scrollY)) === before;
+    })
+    .toBe(true);
+}
+
+test("the homepage film plays, ends in the name in dots, and can be skipped", async ({
   page,
 }) => {
   await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveAttribute("data-journey-ready", "true");
-  await expect(journey.locator(".journey-media canvas")).toHaveCount(1);
-  await expect(journey.locator(".journey-chapter")).toHaveCount(5);
-  const chapters = journey.locator(".journey-nav [data-journey-go]");
-  await chapters.nth(2).click();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  // The chapter changes as the film catches up with the scroll.
-  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
-  await journey.getByRole("button", { name: /Skip story/ }).click();
-  await expect(page.locator("#home-content")).toBeFocused();
+  const film = page.locator(".film");
+  await expect(film).toHaveClass(/is-live/);
+  await expect(film).toHaveAttribute("data-film-ready", "true");
+  await expect(film.locator(".chap")).toHaveCount(5);
+  const rail = film.locator(".rail button");
+  await film.getByRole("link", { name: /Scroll: why here/ }).click();
+  await expect(rail.nth(0)).toHaveAttribute("aria-current", "step");
+  await rail.nth(2).click();
+  await expect(rail.nth(2)).toHaveAttribute("aria-current", "step");
+  await expect(film.locator(".chap").nth(2)).toBeVisible();
+  const dots = film.locator(".ending-dots");
+  await expect(dots).not.toHaveClass(/\blive\b/);
+  // Skipping the film goes to the lab.
+  await film.getByRole("link", { name: "Skip the film" }).click();
+  await expect(page).toHaveURL(/#lab$/);
+  await expect
+    .poll(() =>
+      page.locator("#lab").evaluate((el) => el.getBoundingClientRect().top),
+    )
+    .toBeLessThan(120);
+  // "Our story" lands at the end: the name in dots, and "Stay."
+  await toTheEnd(page);
+  await expect(
+    film.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+  await expect(film.locator(".ending-text")).toHaveCSS("opacity", "1");
+  await expect(film.locator(".rail")).toBeHidden();
+  // The dots are drawn: some of the canvas is lit.
+  await expect
+    .poll(() =>
+      dots.evaluate((c) => {
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let lit = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i]) lit++;
+        return lit;
+      }),
+    )
+    .toBeGreaterThan(100);
 });
 
-test("the journey's chapters follow the scroll while its film is still loading", async ({
-  page,
-}) => {
-  // Hold the film's frames back, so it never has one to draw.
-  await page.route(/\.avif(\?|$)/, () => {});
-  await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveClass(/journey-enhanced/);
-  const chapters = journey.locator(".journey-nav [data-journey-go]");
-  await chapters.nth(2).click();
-  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
-  await expect(journey.locator(".journey-chapter").nth(2)).toHaveAttribute(
-    "data-active",
-    "true",
-  );
-  await expect(journey).not.toHaveAttribute("data-journey-ready", "true");
-  await page.unrouteAll({ behavior: "ignoreErrors" });
-});
-
-test("when the journey's film can't load, its story is shown as text", async ({
+test("when the film's frames can't load, the landing and the chapters still show", async ({
   page,
   errors,
 }) => {
-  // Neither the film's frames nor the stills it falls back to.
-  await page.route(
-    /\.avif(\?|$)|\/(wide|tall)-\d-\w+\.[\w-]+\.webp(\?|$)/,
-    (route) => route.abort(),
-  );
+  await page.route(/\.avif(\?|$)/, (route) => route.abort());
   await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveAttribute("data-journey-ready", "fallback");
-  await expect(journey).toHaveClass(/journey-fallback/);
-  await expect(journey.locator(".journey-chapter").nth(4)).toBeVisible();
-  await expect(journey.locator(".journey-loading")).toContainText(
-    "couldn't load",
-  );
+  const film = page.locator(".film");
+  // The landing's still stands in for the film.
+  await expect(film).toHaveAttribute("data-film-ready", "true");
+  await expect(film.locator("h1")).toBeVisible();
+  await film.locator(".rail button").nth(2).dispatchEvent("click");
+  await expect(film.locator(".chap").nth(2)).toBeVisible();
   // The blocked pictures are expected here.
   errors.splice(
     0,
@@ -309,15 +325,44 @@ test("when the journey's film can't load, its story is shown as text", async ({
   );
 });
 
-test("without IntersectionObserver, the journey, the exhibit films and the rover still work @webgl", async ({
+test("the program cards are tabs: one program at a time, by click or arrow keys, and its button picks the topic", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const tabs = page.getByRole("tab");
+  await expect(tabs).toHaveCount(programs.length);
+  await expect(page.getByRole("tabpanel")).toHaveCount(1);
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(`#program-${programs[1].slug}`)).toBeVisible();
+  await expect(page.locator(`#program-${programs[0].slug}`)).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(2)).toBeFocused();
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+  await page
+    .locator(`#program-${programs[2].slug}`)
+    .getByRole("link", { name: "Ask about this program" })
+    .click();
+  await expect(page.locator("#topic")).toHaveValue("Product development");
+  // Each panel leads to the program's own page.
+  await expect(
+    page
+      .locator(`#program-${programs[2].slug}`)
+      .getByRole("link", { name: "The program in full" }),
+  ).toHaveAttribute("href", `/programs/${programs[2].slug}/`);
+});
+
+test("without IntersectionObserver, the homepage film, the exhibit films and the rover still work @webgl", async ({
   page,
 }) => {
   await page.addInitScript(() => delete window.IntersectionObserver);
   await go(page, "home");
-  await expect(page.locator(".chronos-journey")).toHaveAttribute(
-    "data-journey-ready",
+  await expect(page.locator(".film")).toHaveAttribute(
+    "data-film-ready",
     "true",
   );
+  await expect(page.locator(".plate.in")).toHaveCount(1);
   await go(page, "programs");
   const buttons = page.locator(".pe-navigation [data-program-go]");
   for (const [i, kind] of [
@@ -366,7 +411,7 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await go(page, "home");
+  await go(page, "about");
   const toggle = page.locator("#menu-toggle");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -378,7 +423,142 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the light theme: the header switch turns it on, it's kept, and the film and footer stay dark", async ({
+test("the homepage's People section is a print for each person, with their links where given", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const prints = page.locator("#people .print");
+  await expect(prints).toHaveCount(people.length);
+  for (const [i, [name]] of people.entries())
+    await expect(prints.nth(i).locator(".who")).toHaveText(name);
+  // A placeholder until a portrait is in src/assets/people/.
+  await expect(prints.first().locator(".photo")).toBeAttached();
+  // Links only where they exist: personalSites (people.js) for now.
+  for (const [name, site] of Object.entries(personalSites)) {
+    const print = prints.filter({ hasText: name });
+    await expect(
+      print.getByRole("link", { name: `${name} on Website` }),
+    ).toHaveAttribute("href", site.url);
+    for (const profile of site.profiles.filter((u) => /linkedin/.test(u)))
+      await expect(
+        print.getByRole("link", { name: `${name} on LinkedIn` }),
+      ).toHaveAttribute("href", profile);
+  }
+});
+
+test("the homepage's footer is a curtain: the page lifts away at the end to reveal it", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const footer = page.locator("footer.curtain");
+  await expect(footer).toHaveCSS("position", "sticky");
+  // Under the page until the end: the page covers it.
+  const covered = () =>
+    page.evaluate(() => {
+      const foot = document.querySelector("footer.curtain");
+      const hit = document.elementFromPoint(innerWidth / 2, innerHeight - 20);
+      return !foot.contains(hit);
+    });
+  expect(await covered()).toBe(true);
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  await expect.poll(covered).toBe(false);
+  await expect
+    .poll(() =>
+      footer.evaluate((el) => Number(el.style.getPropertyValue("--p"))),
+    )
+    .toBeGreaterThan(0.95);
+  await expect(
+    footer.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+});
+
+test("the Beirut section's clock shows the time at the lab, and fills as it scrolls by", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const section = page.locator("#time");
+  const shown = await section.locator(".clock-time").textContent();
+  const beirut = (offset) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Beirut",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(Date.now() + offset));
+  expect([beirut(-60_000), beirut(0)]).toContain(shown);
+  await expect(section.locator(".tick.lit")).toHaveCount(0);
+  await section.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => section.locator(".tick.lit").count())
+    .toBeGreaterThan(30);
+});
+
+test("the homepage scrolls smoothly: the wheel glides, # links glide and keep their address, reduced motion turns it off", async ({
+  page,
+  browser,
+}) => {
+  await go(page, "home");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  // One wheel step moves the page over several frames, not at once.
+  await page.mouse.move(700, 450);
+  const steps = await page.evaluate(async () => {
+    const seen = [];
+    const done = new Promise((resolve) => {
+      const watch = () => {
+        seen.push(scrollY);
+        if (seen.length < 40) requestAnimationFrame(watch);
+        else resolve();
+      };
+      requestAnimationFrame(watch);
+    });
+    window.dispatchEvent(
+      new WheelEvent("wheel", { deltaY: 300, bubbles: true, cancelable: true }),
+    );
+    await done;
+    return seen.filter((y, i) => i && y !== seen[i - 1]).length;
+  });
+  expect(steps).toBeGreaterThan(5);
+  // A # link glides there, under the navbar, and the address follows.
+  await page.locator('.bar-nav a[href="#people"]').click();
+  await expect(page).toHaveURL(/#people$/);
+  await expect
+    .poll(() =>
+      page.locator("#people").evaluate((el) => el.getBoundingClientRect().top),
+    )
+    .toBeLessThan(80);
+  const still = await newContext(browser, { reducedMotion: "reduce" });
+  const calm = await still.newPage();
+  await go(calm, "home");
+  await expect(calm.locator("html")).not.toHaveClass(/\blenis\b/);
+  await still.close();
+});
+
+test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  const toggle = page.locator("#menu-btn");
+  const menu = page.locator("#sheet-menu");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await menu.getByRole("link", { name: "People" }).click();
+  await expect(page).toHaveURL(/#people$/);
+  await expect(menu).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the old pages start light too; the header switch turns dark on, it's kept, and the footer stays dark", async ({
   page,
 }) => {
   const root = page.locator("html");
@@ -388,37 +568,69 @@ test("the light theme: the header switch turns it on, it's kept, and the film an
       .locator(selector)
       .evaluate((el) => getComputedStyle(el).backgroundColor);
   await go(page, "about");
-  await expect(root).not.toHaveAttribute("data-theme", "light");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  const darkFooter = await ground(".footer");
-
-  await toggle.click();
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
   await expect(page.locator("#theme-color")).toHaveAttribute(
     "content",
     "#e3ecef",
   );
-  expect(await ground(".footer")).toBe(darkFooter);
-
-  // Kept for the next page, applied before it paints.
-  await go(page, "home");
-  await expect(root).toHaveAttribute("data-theme", "light");
-  await expect(page.locator(".chronos-journey h1")).toHaveCSS(
-    "color",
-    "rgb(227, 236, 239)",
-  );
+  const footer = await ground(".footer");
 
   await toggle.click();
   await expect(root).not.toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveAttribute("aria-label", "Light mode");
+  await expect(page.locator("#theme-color")).toHaveAttribute(
+    "content",
+    "#08151e",
+  );
+  expect(await ground(".footer")).toBe(footer);
   expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
     "dark",
   );
 
+  // Kept for the next page, applied before it paints, and shared with the
+  // redesigned homepage.
+  await go(page, "services");
+  await expect(root).not.toHaveAttribute("data-theme", "light");
+  await go(page, "home");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+
   // The address can set it too, for sharing a look.
   await page.goto(`${hrefFor("services")}?theme=light`);
   await expect(root).toHaveAttribute("data-theme", "light");
+});
+
+test("the homepage starts light; its switch turns dark on, it's kept, and the film and footer stay dark", async ({
+  page,
+}) => {
+  const root = page.locator("html");
+  const toggle = page.locator("#mode");
+  const ground = (selector) =>
+    page
+      .locator(selector)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  await go(page, "home");
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const footer = await ground(".footer");
+  const stage = await ground(".film .stage");
+  await toggle.click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-label", "Light mode");
+  expect(await ground(".footer")).toBe(footer);
+  expect(await ground(".film .stage")).toBe(stage);
+  expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
+    "dark",
+  );
+  await go(page, "home");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await toggle.click();
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
+  // The address can set it too.
+  await page.goto("/?theme=dark");
+  await expect(root).toHaveAttribute("data-theme", "dark");
 });
 
 test("content is in place as the page loads, without fading in", async ({
@@ -477,7 +689,7 @@ for (const [width, height] of [
           ]),
         };
       });
-    await go(page, "home");
+    await go(page, "about");
     const expected = await chrome();
     await go(page, "program-01");
     // Once the rover story has set up (without WebGL, as its transcript).
@@ -488,9 +700,10 @@ for (const [width, height] of [
     if (width === 390) {
       await page.locator("#menu-toggle").click();
       await expect(page.locator(".nav-sheet-cta")).toBeVisible();
+      // The menu's ground in the light theme, the first look.
       await expect(page.locator("#nav")).toHaveCSS(
         "background-color",
-        "rgb(8, 21, 30)",
+        "rgb(227, 236, 239)",
       );
       await page.locator(".nav-sheet-cta").click();
       await expectAt(page, "contact");

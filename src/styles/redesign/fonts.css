@@ -1,0 +1,30 @@
+/*
+ * The redesigned homepage's fonts, self-hosted (src/assets/fonts/LICENSE.md):
+ * Archivo for headlines (its width axis gives the wide, bold cuts), Figtree
+ * for everything else, and Newsreader italic for the one serif word in a
+ * headline. Latin subsets, cut down to the weights and widths in use.
+ */
+@font-face {
+  font-family: Archivo;
+  font-style: normal;
+  font-weight: 500 900;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url("../../assets/fonts/archivo-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../../assets/fonts/figtree-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("../../assets/fonts/newsreader-italic-latin.woff2") format("woff2");
+}

@@ -1,0 +1,102 @@
+---
+// The footer, as a curtain: it sits under the page, pinned to the bottom of
+// the screen, and at the end the page lifts away to reveal it, in the brand
+// red, with the CHRONOS wordmark rising into place across its full width
+// (src/scripts/redesign/curtain.js). Above the wordmark: what Chronos is for,
+// the sections and programs, and how to reach it (email, WhatsApp, the
+// address on a map, and the profiles, marked rel="me" like structured data's
+// sameAs). Where the footer is taller than the screen, it's a plain block
+// at the end instead.
+import {
+  CITY,
+  EMAIL,
+  MAP,
+  PHONE,
+  PROFILES,
+  PURPOSE,
+  STREET,
+  WHATSAPP,
+} from "../../data/identity.js";
+import { PROGRAMS } from "../../data/redesign.js";
+
+const year = new Date().getFullYear();
+const SECTIONS = [
+  ["#story", "Our story"],
+  ["#lab", "The lab"],
+  ["#products", "Products"],
+  ["#people", "People"],
+  ["#contact", "Contact"],
+];
+---
+
+<footer class="footer curtain" id="curtain">
+  <div class="curtain-in">
+    <p class="curtain-line">{PURPOSE}.</p>
+    <div class="curtain-info">
+      <div>
+        <h2>Chronos</h2>
+        <ul>
+          {SECTIONS.map(([href, text]) => (
+            <li>
+              <a href={href}>{text}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2>Programs</h2>
+        <ul>
+          {PROGRAMS.map((p) => (
+            <li>
+              <a href="#programs" data-program={p.slug}>
+                {p.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <div>
+          <h2>Reach us</h2>
+          <ul>
+            <li>
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            </li>
+            <li>
+              <a href={WHATSAPP}>WhatsApp {PHONE}</a>
+            </li>
+            <li>
+              <a href={MAP}>{`${STREET}, ${CITY}`}</a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2>Follow</h2>
+          <ul>
+            {PROFILES.map(([label, href]) => (
+              <li>
+                <a href={href} rel="me">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="curtain-legal">
+        <span>
+          © {year} Chronos, {CITY}, Lebanon
+        </span>
+        <span>Made in Lebanon.</span>
+      </div>
+    </div>
+    <div class="curtain-word" role="img" aria-label="Chronos">
+      <span></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { startCurtain } from "../../scripts/redesign/curtain.js";
+  startCurtain();
+</script>
