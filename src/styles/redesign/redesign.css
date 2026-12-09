@@ -1787,6 +1787,10 @@ section:focus {
 #app {
   position: relative;
   z-index: 1;
+
+  /* Its first section's top margin (the film as a page, in the light look)
+     stays inside it, so the curtain below never shows through above it. */
+  display: flow-root;
   background: var(--bg);
   box-shadow: 0 40px 60px -30px rgb(0 0 0 / 60%);
 }
