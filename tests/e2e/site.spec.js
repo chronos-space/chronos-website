@@ -77,7 +77,7 @@ test("the programs page names the four, and leads to each program's page and bac
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test("the program pages' objects load their frames and turn", async ({
+test("the moved pages' objects load their frames and turn", async ({
   page,
 }) => {
   for (const name of [
@@ -85,6 +85,8 @@ test("the program pages' objects load their frames and turn", async ({
     "program-03",
     "program-04",
     "final-year-projects",
+    "projects",
+    "sign-language",
   ]) {
     await go(page, name);
     const exhibit = page.locator("[data-exhibit]");
@@ -391,14 +393,10 @@ test("without IntersectionObserver, the homepage film, the exhibit films and the
   await roverReady(page);
 });
 
-test("the glove and the circuit board films load and play as they scroll", async ({
+test("the circuit board film loads and plays as it scrolls", async ({
   page,
 }) => {
-  for (const [name, kind] of [
-    ["projects", "glove"],
-    ["sign-language", "glove"],
-    ["space", "circuit"],
-  ]) {
+  for (const [name, kind] of [["space", "circuit"]]) {
     await go(page, name);
     const film = page.locator(`[data-film="${kind}"]`);
     await expect(film, name).toHaveAttribute("role", "img");
@@ -422,8 +420,8 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
-  await page.locator(`#nav a[href="${hrefFor("projects")}"]`).click();
-  await expectAt(page, "projects");
+  await page.locator(`#nav a[href="${hrefFor("space")}"]`).click();
+  await expectAt(page, "space");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
@@ -451,6 +449,8 @@ test("the redesigned pages have the homepage's navbar and a way back to their se
     ["program-03", "programs"],
     ["program-04", "programs"],
     ["final-year-projects", "programs"],
+    ["projects", "products"],
+    ["sign-language", "products"],
   ]) {
     await go(page, name);
     await expect(page.locator("[data-back]"), name).toHaveAttribute(
@@ -489,7 +489,13 @@ test("the homepage's People section is a print for each person, with their links
 test("the redesigned pages' footer links to every page, so each can be found from the others", async ({
   page,
 }) => {
-  for (const name of ["home", "services", "programs", "program-03"]) {
+  for (const name of [
+    "home",
+    "services",
+    "programs",
+    "program-03",
+    "projects",
+  ]) {
     await go(page, name);
     const footer = page.locator("footer.curtain");
     for (const target of [

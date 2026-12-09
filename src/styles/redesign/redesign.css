@@ -3042,7 +3042,8 @@ section:focus {
   border-radius: 0;
 }
 
-.page-toc ol {
+.page-toc ol,
+ol.page-toc {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -3053,7 +3054,8 @@ section:focus {
   border-bottom: 1px solid var(--line-2);
 }
 
-.page-toc a {
+.page-toc a,
+.page-toc-row {
   display: grid;
   grid-template-columns: 3ch 1fr 18px;
   gap: 14px;
@@ -3064,6 +3066,20 @@ section:focus {
   transition:
     color 0.2s,
     padding 0.3s var(--ease);
+}
+
+.page-toc-row {
+  grid-template-columns: 3ch 1fr;
+}
+
+.page-toc-name small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-family: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .page-toc-name {
@@ -3371,6 +3387,67 @@ section:focus {
   font-size: 14px;
 }
 
+/* A project: its object beside what it is (Projects). */
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  margin-top: 32px;
+  padding: clamp(18px, 2.6vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+}
+
+.project .exhibit {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.project h3 {
+  margin: 6px 0 10px;
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.project .acts {
+  margin-top: 22px;
+}
+
+/* Steps that show where something stands: done, here, still to come. */
+
+/* Still to come: an outline, without its card. */
+.steps-progress li:not(.done, .here) {
+  border-style: dashed;
+  background: transparent;
+}
+
+.steps-progress li:not(.done, .here) b,
+.steps-progress li:not(.done, .here) strong {
+  color: var(--muted);
+  -webkit-text-stroke: 0;
+}
+
+.steps-progress li.here {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.steps-progress li.done b,
+.steps-progress li.here b {
+  color: var(--accent);
+}
+
+.steps-progress li span {
+  color: var(--accent);
+  font-weight: 800;
+}
+
 /* Five steps in a row; and the words under them. */
 .page-steps.steps-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -3406,6 +3483,7 @@ section:focus {
 }
 
 @media (max-width: 760px) {
+  .project,
   .prog-grid,
   .page-steps.steps-5,
   .offers-3 {
