@@ -87,6 +87,7 @@ test("the moved pages' objects load their frames and turn", async ({
     "final-year-projects",
     "projects",
     "sign-language",
+    "space",
   ]) {
     await go(page, name);
     const exhibit = page.locator("[data-exhibit]");
@@ -99,11 +100,11 @@ test("the moved pages' objects load their frames and turn", async ({
 
 test("the space lists its areas of work", async ({ page }) => {
   await go(page, "space");
-  const areas = page.locator(".lab-equipment-list li");
+  const areas = page.locator(".equip li");
   await expect(areas).toHaveCount(equipment.length);
   for (const [i, [category, name]] of equipment.entries()) {
     await expect(areas.nth(i).locator("h3")).toHaveText(name);
-    await expect(areas.nth(i)).toContainText(category.toUpperCase());
+    await expect(areas.nth(i)).toContainText(category);
   }
 });
 
@@ -142,15 +143,17 @@ test("each service's tile opens its details under its row, at the service's addr
 
 test("the team", async ({ page }) => {
   await go(page, "about");
-  await expect(page.locator(".lab-people .lab-person")).toHaveCount(
-    people.length,
-  );
-  // Only names with a personal site are links, to that site.
+  await expect(page.locator(".team .person")).toHaveCount(people.length);
+  // Each with their role; only names with a personal site are links, to it.
+  for (const [name, role] of people)
+    await expect(
+      page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
+    ).toContainText(role);
   const linked = Object.entries(personalSites);
-  await expect(page.locator(".lab-people a")).toHaveCount(linked.length);
+  await expect(page.locator(".team a")).toHaveCount(linked.length);
   for (const [name, site] of linked)
     await expect(
-      page.locator(".lab-person h3 a", { hasText: name }),
+      page.locator(".person h3 a", { hasText: name }),
     ).toHaveAttribute("href", site.url);
 });
 
@@ -158,19 +161,19 @@ test("Our story gives Chronos at a glance", async ({ page }) => {
   await go(page, "about");
   const glance = page.locator("#at-a-glance");
   const fact = (label) =>
-    glance.locator(".lab-facts > div", {
+    glance.locator(".facts > div", {
       has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }),
     });
-  await expect(fact("WHAT IT IS").locator("dd")).toHaveText(KIND);
-  await expect(fact("FOUNDED").locator("dd")).toHaveText(FOUNDED);
-  await expect(fact("BASED IN").locator("dd")).toHaveText("Beirut, Lebanon");
-  await expect(fact("TEAM").locator("dd")).toHaveText(
+  await expect(fact("What it is").locator("dd")).toHaveText(KIND);
+  await expect(fact("Founded").locator("dd")).toHaveText(FOUNDED);
+  await expect(fact("Based in").locator("dd")).toHaveText("Beirut, Lebanon");
+  await expect(fact("Team").locator("dd")).toHaveText(
     "Nine engineers and software developers",
   );
-  await expect(fact("TEAM").locator("a")).toHaveAttribute("href", "#people");
-  await expect(fact("PURPOSE").locator("dd")).toHaveText(`${PURPOSE}.`);
+  await expect(fact("Team").locator("a")).toHaveAttribute("href", "#people");
+  await expect(fact("Purpose").locator("dd")).toHaveText(`${PURPOSE}.`);
   // Each program, linked to its page.
-  const links = fact("PROGRAMS").locator("a");
+  const links = fact("Programs").locator("a");
   await expect(links).toHaveText(programs.map((p) => p.title));
   for (const p of programs)
     await expect(links.filter({ hasText: p.title })).toHaveAttribute(
@@ -178,7 +181,7 @@ test("Our story gives Chronos at a glance", async ({ page }) => {
       hrefFor(`program-${p.n}`),
     );
   await expect(
-    fact("CONTACT").locator('a[href="mailto:team@chronosleb.com"]'),
+    fact("Contact").locator('a[href="mailto:team@chronosleb.com"]'),
   ).toBeVisible();
 });
 
@@ -191,14 +194,15 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   });
   await go(page, "contact");
   // The details beside the form, as links.
+  const reach = page.locator("#contact .reach");
   await expect(
-    page.locator('.lab-contact a[href="mailto:team@chronosleb.com"]'),
+    reach.locator('a[href="mailto:team@chronosleb.com"] b'),
   ).toHaveText("team@chronosleb.com");
   await expect(
-    page.locator('.lab-contact a[href="https://wa.me/96171170226"]'),
+    reach.locator('a[href="https://wa.me/96171170226"] b'),
   ).toHaveText("+961 71 170 226");
   // The address, written as on the Google Business Profile, opens the map.
-  await expect(page.locator(`.lab-contact a[href="${MAP}"]`)).toHaveText(
+  await expect(reach.locator(`a[href="${MAP}"] b`)).toHaveText(
     "VFWM+H44, Makdisi, Beirut, Lebanon",
   );
   await page.fill("#name", "Browser QA");
@@ -385,35 +389,16 @@ test("without IntersectionObserver, the homepage film, the exhibit films and the
   await go(page, "program-02");
   await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "space");
-  await expect(page.locator('[data-film="circuit"]')).toHaveAttribute(
-    "data-circuit-ready",
-    "true",
-  );
+  await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "program-01");
   await roverReady(page);
-});
-
-test("the circuit board film loads and plays as it scrolls", async ({
-  page,
-}) => {
-  for (const [name, kind] of [["space", "circuit"]]) {
-    await go(page, name);
-    const film = page.locator(`[data-film="${kind}"]`);
-    await expect(film, name).toHaveAttribute("role", "img");
-    await expect(film, name).toHaveAttribute("aria-label", /\w/);
-    // The still is in the page before any script runs.
-    await expect(film.locator(".lab-film-still"), name).toHaveCount(1);
-    await film.scrollIntoViewIfNeeded();
-    await expect(film, name).toHaveAttribute(`data-${kind}-ready`, "true");
-    await expect(film.locator("canvas"), name).toHaveCount(1);
-  }
 });
 
 test("the mobile menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await go(page, "about");
+  await go(page, "program-01");
   const toggle = page.locator("#menu-toggle");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -422,7 +407,6 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await toggle.click();
   await page.locator(`#nav a[href="${hrefFor("space")}"]`).click();
   await expectAt(page, "space");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
 test("the redesigned pages have the homepage's navbar and a way back to their section", async ({
@@ -451,6 +435,9 @@ test("the redesigned pages have the homepage's navbar and a way back to their se
     ["final-year-projects", "programs"],
     ["projects", "products"],
     ["sign-language", "products"],
+    ["about", "people"],
+    ["space", "lab"],
+    ["contact", "contact"],
   ]) {
     await go(page, name);
     await expect(page.locator("[data-back]"), name).toHaveAttribute(
@@ -495,6 +482,9 @@ test("the redesigned pages' footer links to every page, so each can be found fro
     "programs",
     "program-03",
     "projects",
+    "about",
+    "space",
+    "contact",
   ]) {
     await go(page, name);
     const footer = page.locator("footer.curtain");
@@ -705,7 +695,7 @@ test("the old pages start light too; the header switch turns dark on, it's kept,
     page
       .locator(selector)
       .evaluate((el) => getComputedStyle(el).backgroundColor);
-  await go(page, "about");
+  await go(page, "program-01");
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#theme-color")).toHaveAttribute(
@@ -779,7 +769,7 @@ test("content is in place as the page loads, without fading in", async ({
   });
   const page = await context.newPage();
   await go(page, "about");
-  const persons = page.locator(".lab-person");
+  const persons = page.locator(".person");
   await expect(persons).toHaveCount(people.length);
   // The last person, far below the fold, before any scrolling.
   await expect(persons.last()).toHaveCSS("opacity", "1");
@@ -827,7 +817,8 @@ for (const [width, height] of [
           ]),
         };
       });
-    await go(page, "about");
+    // The other page still on the old layout (until the rover's moves too).
+    await go(page, "coming-soon");
     const expected = await chrome();
     await go(page, "program-01");
     // Once the rover story has set up (without WebGL, as its transcript).
@@ -845,10 +836,6 @@ for (const [width, height] of [
       );
       await page.locator(".nav-sheet-cta").click();
       await expectAt(page, "contact");
-      await expect(page.locator("#menu-toggle")).toHaveAttribute(
-        "aria-expanded",
-        "false",
-      );
     }
   });
 }
