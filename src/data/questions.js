@@ -124,7 +124,8 @@ export const BY_PROGRAM = {
   "03": [
     {
       q: "Can I bring my university project, such as a final-year project?",
-      a: "Yes, from early 2027. Chronos incubates existing projects: university teams bring a project from their studies, and Chronos helps develop it beyond the academic requirements, toward a product that can be manufactured.",
+      a: "Yes, now. Chronos incubates existing projects: university teams bring a project from their studies, and Chronos helps develop it beyond the academic requirements, toward a product that can be manufactured.",
+      link: { text: "Final-year projects", to: "final-year-projects" },
     },
     {
       q: "What does Chronos provide?",
@@ -187,6 +188,37 @@ export const PRINTING = [
 ];
 
 /**
+ * The final-year projects page's questions (the owners, 2026-12-09).
+ * @type {Question[]}
+ */
+export const FINAL_YEAR = [
+  {
+    q: "Can I bring my final-year project to Chronos?",
+    a: "Yes, now. Students from any university in Lebanon can bring a final-year project, in engineering, architecture, agriculture and other fields.",
+  },
+  {
+    q: "What help does a project get?",
+    a: "Technical mentorship, the lab and its equipment, fabrication, help with the business and financial model, and connections to research institutions, markets and investors in Lebanon and abroad.",
+  },
+  {
+    q: "Which fields does Chronos take?",
+    a: "Mechatronics and robotics, electrical and electronics, mechanical, software and computer engineering, civil engineering, architecture, agriculture and more.",
+  },
+  {
+    q: "What happens after I graduate?",
+    a: "If the project can become a product, Chronos can incubate it, toward a product made in Lebanon or a startup.",
+  },
+  {
+    q: "Where does the work happen?",
+    a: "At the lab in Makdisi, Beirut. Visits are by appointment.",
+  },
+  {
+    q: "How do I start?",
+    a: "Message the team on WhatsApp, by email or through the contact page, with a short description of your project and where it stands.",
+  },
+];
+
+/**
  * The pages that show questions, by route name (routes.js), and which ones.
  * Structured data gives a page's questions only if the page shows them, so
  * both read this. The Pre-University page (the rover story) doesn't show its
@@ -199,6 +231,7 @@ const ON_PAGE = {
   "program-03": BY_PROGRAM["03"],
   "program-04": BY_PROGRAM["04"],
   "3d-printing": PRINTING,
+  "final-year-projects": FINAL_YEAR,
 };
 
 /**

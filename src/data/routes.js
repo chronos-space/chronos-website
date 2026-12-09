@@ -25,6 +25,8 @@ export const ROUTES = [
     program: p.n,
     ...(p.n === ROVER_PROGRAM ? { rover: true } : {}),
   })),
+  // Product Development's university stream, by the name students search.
+  page("final-year-projects", "/final-year-projects/", { nav: "programs" }),
   page("projects", "/projects/"),
   page("sign-language", "/projects/sign-language/", {
     hash: "projects/sign-language",

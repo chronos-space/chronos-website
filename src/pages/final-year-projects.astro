@@ -1,0 +1,113 @@
+---
+// Final-year projects: Product Development's university stream, on its own
+// page because students search for it by that name ("final year project
+// Lebanon"). Answer first: who, which fields, what you get, how to start.
+// The facts are in src/data/final-year.js; the questions in questions.js.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Cta from "../components/lab/Cta.astro";
+import Label from "../components/lab/Label.astro";
+import LabLink from "../components/lab/LabLink.astro";
+import LabPage from "../components/lab/LabPage.astro";
+import Masthead from "../components/lab/Masthead.astro";
+import Questions from "../components/lab/Questions.astro";
+import SectionHead from "../components/lab/SectionHead.astro";
+import Title from "../components/lab/Title.astro";
+import { FIELDS, HELP, START, STEPS, WHEN, WHO } from "../data/final-year.js";
+import { route } from "../data/routes.js";
+---
+
+<BaseLayout route={route("final-year-projects")}>
+  <LabPage name="program-detail">
+    <Masthead index="PRODUCT DEVELOPMENT / FINAL-YEAR PROJECTS">
+      <Fragment slot="title">
+        BRING YOUR
+        <br />
+        <em>FINAL-YEAR PROJECT.</em>
+      </Fragment>
+      Students from any university in Lebanon can bring their final-year project
+      to the Chronos lab in Beirut, now: technical mentorship, the lab and its
+      equipment, fabrication, business models and connections, and help taking
+      it further after graduation, into a product or a startup.
+      <LabLink slot="extra" to="program-03">
+        Product Development
+      </LabLink>
+    </Masthead>
+    <section class="lab-section lab-detail-grid">
+      <aside>
+        <Label>IN SHORT</Label>
+        <Title as="h2">Final-year projects</Title>
+        <dl class="lab-facts">
+          <div>
+            <dt>WHO</dt>
+            <dd>{WHO}</dd>
+          </div>
+          <div>
+            <dt>WHEN</dt>
+            <dd>{WHEN}</dd>
+          </div>
+          <div>
+            <dt>WHERE</dt>
+            <dd>The lab in Makdisi, Beirut, by appointment</dd>
+          </div>
+          <div>
+            <dt>TO START</dt>
+            <dd>{START}</dd>
+          </div>
+        </dl>
+      </aside>
+      <div>
+        <p class="lab-lead">
+          Your university sets the requirements. Chronos helps you build the
+          project, and if it can become a product, take it beyond graduation.
+        </p>
+        <Label>FIELDS</Label>
+        <ul class="lab-subjects">
+          {FIELDS.map((field) => (
+            <li>{field}</li>
+          ))}
+          <li>And more</li>
+        </ul>
+        <LabLink to="contact" primary>
+          Tell the team about your project
+        </LabLink>
+      </div>
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead label="WHAT YOU GET">
+        MORE THAN
+        <br />
+        <em>A GRADE.</em>
+      </SectionHead>
+      <div class="lab-origins">
+        {HELP.map(([name, what]) => (
+          <article>
+            <h3>{name}</h3>
+            <p>{what}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section class="lab-section">
+      <SectionHead label="HOW IT WORKS">
+        FROM PROJECT
+        <br />
+        <em>TO PRODUCT.</em>
+      </SectionHead>
+      <ol class="lab-process" aria-label="How a final-year project goes">
+        {STEPS.map(([step, what], i) => (
+          <li>
+            <span>0{i + 1}</span>
+            <strong>{step}</strong>
+            <small>{what}</small>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <Questions name="final-year-projects" tone />
+    <Cta copy="Message the team on WhatsApp, by email or here, with a short description of your project and where it stands.">
+      BRING THE PROJECT.
+      <br />
+      BUILD IT <em>HERE.</em>
+    </Cta>
+  </LabPage>
+</BaseLayout>

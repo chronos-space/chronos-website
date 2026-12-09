@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { programs } from "../../src/data/programs.js";
 import {
   BY_PROGRAM,
+  FINAL_YEAR,
   GENERAL,
   PRINTING,
   answerText,
@@ -13,7 +14,12 @@ import {
 } from "../../src/data/questions.js";
 import { ROUTES } from "../../src/data/routes.js";
 
-const ALL = [...GENERAL, ...Object.values(BY_PROGRAM).flat(), ...PRINTING];
+const ALL = [
+  ...GENERAL,
+  ...Object.values(BY_PROGRAM).flat(),
+  ...PRINTING,
+  ...FINAL_YEAR,
+];
 
 test("every question asks, and every answer is a short plain fact", () => {
   for (const { q, a } of ALL) {

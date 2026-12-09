@@ -238,6 +238,34 @@ test("the 3D printing page describes its service, under Services", async ({
   ).toBeAttached();
 });
 
+test("the final-year projects page describes its service, under Product Development", async ({
+  page,
+}) => {
+  await page.goto(route("final-year-projects").path);
+  const h = await head(page);
+  const graph = h.jsonLd[0]["@graph"];
+  const byId = new Map(graph.map((n) => [n["@id"], n]));
+  const webpage = byId.get(`${h.canonical}#webpage`);
+  const service = byId.get(webpage.mainEntity["@id"]);
+  expect(service["@type"]).toBe("Service");
+  expect(service.serviceType).toBe("Project incubation");
+  expect(service.areaServed.name).toBe("Lebanon");
+  expect(service.audience["@type"]).toBe("EducationalAudience");
+  expect(service.keywords).toContain("final-year project");
+  const crumbs = byId.get(webpage.breadcrumb["@id"]);
+  expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
+    "Home",
+    "Programs",
+    "Product Development",
+    "Final-year projects",
+  ]);
+  // Product Development's university stream links to it.
+  await page.goto(route("program-03").path);
+  await expect(
+    page.locator(`a[href="${route("final-year-projects").path}"]`).first(),
+  ).toBeAttached();
+});
+
 test("indexed pages state facts instead of hedging", async ({ page }) => {
   // Lines like these make search snippets and AI answers hedge about Chronos
   // (SEO-GEO roadmap, item 2). Say what is true today instead; a line about
