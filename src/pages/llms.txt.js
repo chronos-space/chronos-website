@@ -8,7 +8,9 @@ import {
   FOUNDED,
   PHONE,
   STREET,
+  VISITS,
 } from "../data/identity.js";
+import { equipment } from "../data/equipment.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
@@ -22,7 +24,7 @@ export function GET({ site }) {
   };
   const program = (p) => {
     const route = ROUTES.find((r) => r.program === p.n);
-    return `- [${p.title}](${url(route.path)}): ${p.summary} For: ${p.aud}. Format: ${p.duration}. ${p.schedule}.`;
+    return `- [${p.title}](${url(route.path)}): ${p.summary} For: ${p.aud}. Format: ${p.duration}. ${p.schedule}. ${p.status}`;
   };
   const text = [
     `# ${ORGANIZATION.name}`,
@@ -31,7 +33,9 @@ export function GET({ site }) {
     "",
     DESCRIPTION.join("\n\n"),
     "",
-    `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Programs launch gradually; ask the team about current availability. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page. Address: ${STREET}, ${CITY}, ${COUNTRY}.`,
+    `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. ${VISITS}. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page. Address: ${STREET}, ${CITY}, ${COUNTRY}.`,
+    "",
+    `In the lab: ${equipment.map(([, name]) => name[0].toLowerCase() + name.slice(1)).join(", ")}.`,
     "",
     "## Programs",
     "",

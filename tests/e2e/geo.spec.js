@@ -24,6 +24,14 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   expect(text).toContain(PHONE);
   expect(text).toContain("Founded December 2026 in Beirut, Lebanon.");
   expect(text).toContain("Address: VFWM+H44, Makdisi, Beirut, Lebanon.");
+  // Facts instead of hedges (SEO-GEO roadmap, item 2): where each program
+  // stands, how to visit, and what the lab has.
+  for (const p of programs) expect(text).toContain(p.status);
+  expect(text).toContain("Visits to the lab are by appointment.");
+  expect(text).toMatch(/^In the lab: 3 Bambu Lab A1 Combo 3D printers, /m);
+  expect(text).not.toMatch(
+    /launch(es)? gradually|will be published|to be confirmed/i,
+  );
   expect(text.replaceAll(EMAIL, "").replaceAll(PHONE, "")).not.toMatch(
     /@|\+961|\bphone:/i,
   );

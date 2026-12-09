@@ -52,9 +52,12 @@ test("every page has its own title, description, canonical URL and preview", asy
     );
     expect(h.twitterCard).toBe("summary_large_image");
     expect(h.twitterSite).toBe("@chronosleb");
-    // Indexed, with large image previews and full snippets allowed.
+    // Indexed, with large image previews and full snippets allowed, except
+    // the pages routes.js keeps out of search (Coming soon).
     expect(h.robots, route.path).toBe(
-      "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      route.noindex
+        ? "noindex"
+        : "max-image-preview:large, max-snippet:-1, max-video-preview:-1",
     );
     titles.add(h.title);
     descriptions.add(h.description);
@@ -175,6 +178,18 @@ test("structured data describes the organisation, the site, each page, its progr
   }
 });
 
+test("indexed pages state facts instead of hedging", async ({ page }) => {
+  // Lines like these make search snippets and AI answers hedge about Chronos
+  // (SEO-GEO roadmap, item 2). Say what is true today instead; a line about
+  // the future names what will happen and when.
+  const HEDGES =
+    /launch(es)? gradually|rollout is phased|will be published|to be confirmed|not a claim|concept visuali[sz]ation/i;
+  for (const route of ROUTES.filter((r) => !r.noindex)) {
+    await page.goto(route.path);
+    expect(await page.content(), route.path).not.toMatch(HEDGES);
+  }
+});
+
 test("the IndexNow key file is served as plain text", async ({ request }) => {
   // Bing and the other IndexNow engines fetch it to check the deploy's notice
   // (scripts/indexnow.mjs) comes from the site.
@@ -206,7 +221,12 @@ test("the sitemap lists every page and robots.txt points to it", async ({
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((m) => new URL(m[1]).pathname)
     .sort();
-  expect(paths).toEqual(ROUTES.map((r) => r.path).sort());
+  // Every page but those kept out of search (routes.js, `noindex`).
+  expect(paths).toEqual(
+    ROUTES.filter((r) => !r.noindex)
+      .map((r) => r.path)
+      .sort(),
+  );
   // Every page says when its content last changed (scripts/content-dates.mjs).
   const entries = [...xml.matchAll(/<url>(.*?)<\/url>/gs)].map((m) => m[1]);
   for (const entry of entries) {

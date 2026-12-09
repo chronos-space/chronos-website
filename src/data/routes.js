@@ -34,8 +34,10 @@ export const ROUTES = [
   page("services", "/services/"),
   page("about", "/about/"),
   page("contact", "/contact/"),
-  // What isn't ready yet. It belongs to no navigation item.
-  page("coming-soon", "/coming-soon/", { nav: "" }),
+  // What isn't ready yet. It belongs to no navigation item, and it stays out
+  // of search (noindex, not in the sitemap): a list of what Chronos doesn't
+  // have yet isn't what search engines and AI assistants should lead with.
+  page("coming-soon", "/coming-soon/", { nav: "", noindex: true }),
 ];
 
 /**
