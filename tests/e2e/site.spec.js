@@ -504,25 +504,39 @@ test("the homepage scrolls smoothly: the wheel glides, # links glide and keep th
 }) => {
   await go(page, "home");
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
-  // One wheel step moves the page over several frames, not at once.
+  // One wheel step moves the page, and not in one jump: some frames land
+  // part of the way there. (Lenis eases by time, so a slow machine draws
+  // fewer frames on the way; it still passes through the middle.)
   await page.mouse.move(700, 450);
-  const steps = await page.evaluate(async () => {
+  const { start, seen } = await page.evaluate(async () => {
+    const start = scrollY;
     const seen = [];
-    const done = new Promise((resolve) => {
-      const watch = () => {
-        seen.push(scrollY);
-        if (seen.length < 40) requestAnimationFrame(watch);
-        else resolve();
+    const t0 = performance.now();
+    const settled = new Promise((resolve) => {
+      let moved = t0;
+      const watch = (now) => {
+        if (scrollY !== (seen.at(-1) ?? start)) {
+          seen.push(scrollY);
+          moved = now;
+        }
+        if (now - moved > 600 || now - t0 > 5000) resolve();
+        else requestAnimationFrame(watch);
       };
       requestAnimationFrame(watch);
     });
     window.dispatchEvent(
       new WheelEvent("wheel", { deltaY: 300, bubbles: true, cancelable: true }),
     );
-    await done;
-    return seen.filter((y, i) => i && y !== seen[i - 1]).length;
+    await settled;
+    return { start, seen };
   });
-  expect(steps).toBeGreaterThan(5);
+  const end = seen.at(-1) ?? start;
+  expect(end - start).toBeGreaterThan(100);
+  const partway = seen.filter((y) => {
+    const share = (y - start) / (end - start);
+    return share > 0.05 && share < 0.95;
+  });
+  expect(partway.length).toBeGreaterThan(0);
   // A # link glides there, under the navbar, and the address follows.
   await page.locator('.bar-nav a[href="#people"]').click();
   await expect(page).toHaveURL(/#people$/);

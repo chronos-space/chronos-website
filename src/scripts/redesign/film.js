@@ -73,6 +73,11 @@ function play(film) {
     tall: () => import("../journey-frames-tall.js"),
   };
   let aspect = shape();
+  // Until the visitor does something (scrolls, touches, moves the mouse,
+  // presses a key), the landing is a still frame and only the frames it
+  // and the first chapter need are fetched: the page loads light and quiet,
+  // and the loop and the rest of the film start the moment they're wanted.
+  let engaged = false;
   let film_ = null; // [[{ url, image, state }] × shots]
   let queue = [];
   let loading = 0;
@@ -96,7 +101,11 @@ function play(film) {
     const byDistance = [...film_.keys()].sort(
       (a, b) => Math.abs(a - here) - Math.abs(b - here),
     );
-    const order = current < HOLD ? [HERO_SHOT, ...byDistance] : byDistance;
+    const order = !engaged
+      ? [HERO_SHOT, 0]
+      : current < HOLD
+        ? [HERO_SHOT, ...byDistance]
+        : byDistance;
     const next = [];
     for (const s of new Set(order))
       for (const stride of [8, 4, 2, 1])
@@ -365,7 +374,7 @@ function play(film) {
         (1 - Math.exp(-dt * (smoothScrolling() ? EASE_SMOOTH : EASE)));
     if (Math.abs(current - target) < 0.00025) current = target;
     const moving = current !== target;
-    const landing = visible && current < HOLD * 0.25;
+    const landing = engaged && visible && current < HOLD * 0.25;
     if (landing) {
       heroPos += heroDir * HERO_FPS * dt;
       const n = count(HERO_SHOT) - 1;
@@ -481,7 +490,27 @@ function play(film) {
     e.preventDefault();
     goTo(HOLD + 0.08 * seg);
   });
-  addEventListener("scroll", wake, { passive: true });
+  const engage = () => {
+    if (engaged) return;
+    engaged = true;
+    ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"].forEach(
+      (type) => removeEventListener(type, engage),
+    );
+    plan();
+    pump();
+    wake();
+  };
+  ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"].forEach(
+    (type) => addEventListener(type, engage, { passive: true }),
+  );
+  addEventListener(
+    "scroll",
+    () => {
+      if (scrollY > 2) engage();
+      wake();
+    },
+    { passive: true },
+  );
   addEventListener("resize", () => {
     if (shape() !== aspect) {
       aspect = shape();
@@ -503,6 +532,8 @@ function play(film) {
   }).observe(document.body);
   measure();
   current = target = scrollProgress();
+  // Arriving part-way down (a # link, a reload) counts as engaged.
+  if (current > 0 || scrollY > 2) engaged = true;
   load(aspect);
   wake();
 }

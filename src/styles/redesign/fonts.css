@@ -1,16 +1,16 @@
 /*
  * The redesigned homepage's fonts, self-hosted (src/assets/fonts/LICENSE.md):
- * Archivo for headlines (its width axis gives the wide, bold cuts), Figtree
- * for everything else, and Newsreader italic for the one serif word in a
- * headline. Latin subsets, cut down to the weights and widths in use.
+ * Bricolage Grotesque for headlines (its optical size axis draws it tighter
+ * as it grows), Figtree for everything else, and Newsreader italic for the
+ * one serif word in a headline. Latin subsets, cut down to the weights in
+ * use.
  */
 @font-face {
-  font-family: Archivo;
+  font-family: "Bricolage Grotesque";
   font-style: normal;
-  font-weight: 500 900;
-  font-stretch: 100% 125%;
+  font-weight: 600 800;
   font-display: swap;
-  src: url("../../assets/fonts/archivo-latin.woff2") format("woff2");
+  src: url("../../assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
 }
 
 @font-face {
