@@ -17,7 +17,12 @@ import { equipment } from "../data/equipment.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
-import { BY_PROGRAM, GENERAL, answerText } from "../data/questions.js";
+import {
+  BY_PROGRAM,
+  GENERAL,
+  PRINTING,
+  answerText,
+} from "../data/questions.js";
 
 export function GET({ site }) {
   const url = (path) => new URL(path, site).href;
@@ -50,13 +55,16 @@ export function GET({ site }) {
     "",
     "## About Chronos",
     "",
-    ...["about", "projects", "space", "services", "contact"].map(page),
+    ...["about", "projects", "space", "services", "3d-printing", "contact"].map(
+      page,
+    ),
     "",
     "## Questions",
     "",
     ...[
       ["About Chronos", GENERAL],
       ...programs.map((p) => [p.title, BY_PROGRAM[p.n] ?? []]),
+      ["3D printing", PRINTING],
     ].flatMap(([heading, items]) => [
       `### ${heading}`,
       "",

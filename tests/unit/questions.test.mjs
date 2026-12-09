@@ -7,12 +7,13 @@ import { programs } from "../../src/data/programs.js";
 import {
   BY_PROGRAM,
   GENERAL,
+  PRINTING,
   answerText,
   questionsFor,
 } from "../../src/data/questions.js";
 import { ROUTES } from "../../src/data/routes.js";
 
-const ALL = [...GENERAL, ...Object.values(BY_PROGRAM).flat()];
+const ALL = [...GENERAL, ...Object.values(BY_PROGRAM).flat(), ...PRINTING];
 
 test("every question asks, and every answer is a short plain fact", () => {
   for (const { q, a } of ALL) {

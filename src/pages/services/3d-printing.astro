@@ -1,0 +1,125 @@
+---
+// 3D printing and prototyping: one of the services, on its own page because
+// people search for it ("3D printing Beirut"). Answer first: what, in which
+// materials, from which files, how to get the parts. The facts are in
+// src/data/printing.js; the questions in questions.js.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Cta from "../../components/lab/Cta.astro";
+import Label from "../../components/lab/Label.astro";
+import LabLink from "../../components/lab/LabLink.astro";
+import LabPage from "../../components/lab/LabPage.astro";
+import Masthead from "../../components/lab/Masthead.astro";
+import Questions from "../../components/lab/Questions.astro";
+import SectionHead from "../../components/lab/SectionHead.astro";
+import Title from "../../components/lab/Title.astro";
+import {
+  COLOURS,
+  DELIVERY,
+  DESIGN,
+  FILES,
+  MATERIALS,
+  PRINTERS,
+  STEPS,
+  TIME,
+  USES,
+} from "../../data/printing.js";
+import { route } from "../../data/routes.js";
+---
+
+<BaseLayout route={route("3d-printing")}>
+  <LabPage name="program-detail">
+    <Masthead index="SERVICES / 3D PRINTING">
+      <Fragment slot="title">
+        3D PRINTING
+        <br />
+        <em>IN BEIRUT.</em>
+      </Fragment>
+      Prototypes, replacement parts, enclosures and models, printed at the
+      Chronos lab in Makdisi, Beirut, in PLA, PETG or flexible TPU, in up to
+      four colours. Send a 3D file, or a sketch or an idea and the team designs
+      the part.
+      <LabLink slot="extra" to="services">
+        All services
+      </LabLink>
+    </Masthead>
+    <section class="lab-section lab-detail-grid">
+      <aside>
+        <Label>IN SHORT</Label>
+        <Title as="h2">3D printing and prototyping</Title>
+        <dl class="lab-facts">
+          <div>
+            <dt>MATERIALS</dt>
+            <dd>{MATERIALS.map(([m]) => m).join(", ")}</dd>
+          </div>
+          <div>
+            <dt>COLOURS</dt>
+            <dd>{COLOURS}</dd>
+          </div>
+          <div>
+            <dt>FILES</dt>
+            <dd>{FILES.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>PRINTERS</dt>
+            <dd>{PRINTERS}</dd>
+          </div>
+          <div>
+            <dt>YOUR PARTS</dt>
+            <dd>{DELIVERY}</dd>
+          </div>
+          <div>
+            <dt>TIME</dt>
+            <dd>{TIME}</dd>
+          </div>
+        </dl>
+      </aside>
+      <div>
+        <p class="lab-lead">
+          For individuals, students, businesses and institutions: a first
+          prototype, parts for a university or final-year project, a replacement
+          for a broken or hard-to-find part, an enclosure for electronics, or a
+          model. {DESIGN}.
+        </p>
+        <Label>WHAT WE PRINT</Label>
+        <ul class="lab-subjects">
+          {USES.map(([name]) => (
+            <li>{name}</li>
+          ))}
+        </ul>
+        <div class="lab-objective">
+          <Label>MATERIALS</Label>
+          <p>
+            {MATERIALS.map(([m, use]) => `${m}: ${use.toLowerCase()}.`).join(
+              " ",
+            )}
+          </p>
+        </div>
+        <LabLink to="contact" primary>
+          Send your file or idea
+        </LabLink>
+      </div>
+    </section>
+    <section class="lab-section lab-tone">
+      <SectionHead label="HOW IT WORKS">
+        FROM FILE
+        <br />
+        <em>TO PART.</em>
+      </SectionHead>
+      <ol class="lab-process" aria-label="How a 3D printing job goes">
+        {STEPS.map(([step, what], i) => (
+          <li>
+            <span>0{i + 1}</span>
+            <strong>{step}</strong>
+            <small>{what}</small>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <Questions name="3d-printing" />
+    <Cta copy="Send your file, sketch or idea on WhatsApp, by email or here: the team replies with what it needs to scope the job.">
+      SEND A FILE.
+      <br />
+      GET A <em>PART.</em>
+    </Cta>
+  </LabPage>
+</BaseLayout>
