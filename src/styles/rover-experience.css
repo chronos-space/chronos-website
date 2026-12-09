@@ -254,6 +254,10 @@
   margin: 0;
 }
 
+.story-facts .story-fact-wide {
+  grid-column: 1 / -1;
+}
+
 .story-cta {
   display: inline-flex;
   align-items: center;
