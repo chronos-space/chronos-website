@@ -69,6 +69,7 @@ export const PROGRAMS = programs.map((p) => {
     title: p.title,
     audience: p.aud,
     summary: p.summary,
+    signup: p.signup ?? null,
     subjects: p.subjects,
     exhibit: extra.exhibit,
     topic: extra.topic,
