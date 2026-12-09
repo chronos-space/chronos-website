@@ -1,6 +1,7 @@
 // Real pages: old `#` links redirect, unknown addresses get the 404 page, and
 // every page is readable without JavaScript.
 import { programs, productStreams } from "../../src/data/programs.js";
+import { HOME_SECTIONS } from "../../src/data/redesign.js";
 import { OLD_HASHES } from "../../src/data/routes.js";
 import { ROUTES, route } from "../site.js";
 import { expect, newContext, test } from "./helpers.js";
@@ -9,11 +10,22 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
 test("old # addresses redirect to the new pages", async ({ page }) => {
   for (const route of ROUTES) {
+    // The homepage's own sections (/#programs, /#contact) stay on it.
+    if (HOME_SECTIONS.includes(route.hash)) continue;
     await page.goto("about:blank");
     await page.goto(`/#${route.hash}`);
     await expect(page, `#${route.hash}`).toHaveURL(
       new RegExp(`^http://127\\.0\\.0\\.1:\\d+${escape(route.path)}$`),
     );
+  }
+});
+
+test("the homepage's sections keep their # addresses", async ({ page }) => {
+  for (const name of HOME_SECTIONS.filter((n) => n !== "story")) {
+    await page.goto("about:blank");
+    await page.goto(`/#${name}`);
+    await expect(page, `#${name}`).toHaveURL(new RegExp(`/#${name}$`));
+    await expect(page.locator(`#${name}`)).toBeAttached();
   }
 });
 

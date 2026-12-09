@@ -1,5 +1,6 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
 import { equipment } from "../../src/data/equipment.js";
+import { services } from "../../src/data/services.js";
 import {
   FOUNDED,
   KIND,
@@ -8,6 +9,7 @@ import {
   PURPOSE,
 } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
+import { programPage } from "../../src/data/routes.js";
 import { people, personalSites } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
 import {
@@ -45,38 +47,28 @@ for (const [width, height] of [
 
 test("the navigation marks the current page", async ({ page }) => {
   await go(page, "programs");
-  await expect(page.locator('.nav a[aria-current="page"]')).toHaveText(
+  await expect(page.locator('.bar-nav a[aria-current="true"]')).toHaveText(
     "Programs",
   );
-  // One call to action in the header, "Let's talk", to the contact page.
-  await expect(page.locator(".nav-header-cta")).toHaveAttribute(
+  // One call to action in the header, "Talk to us", to the contact form.
+  await expect(page.locator(".bar-end .pill.red")).toHaveAttribute(
     "href",
-    hrefFor("contact"),
+    "/#contact",
   );
 });
 
-// Only the scrolling and links: the exhibits have their own test below.
-test("the programs exhibition scrolls to each program and links to its page", async ({
+test("the programs page names the four, and leads to each program's page and back", async ({
   page,
 }) => {
   await go(page, "programs");
-  await expect(page.locator(".pe-scene")).toHaveCount(4);
-  const buttons = page.locator(".pe-navigation [data-program-go]");
-  await expect(buttons).toHaveCount(4);
-  // The numbered buttons and their keys scroll to a program.
-  await buttons.first().focus();
-  await page.keyboard.press("End");
-  await expect(buttons.nth(3)).toHaveAttribute("aria-current", "step");
-  await buttons.nth(1).click();
-  await expect(buttons.nth(1)).toHaveAttribute("aria-current", "step");
-  await buttons.nth(3).click();
-  await expect(buttons.nth(3)).toHaveAttribute("aria-current", "step");
-  await page
-    .locator("#program-scene-04")
-    .getByRole("link", { name: "Explore Program" })
-    .click();
+  await expect(page.locator(".page-toc a")).toHaveCount(programs.length);
+  const cards = page.locator(".prog-card");
+  await expect(cards).toHaveCount(programs.length);
+  for (const [i, p] of programs.entries())
+    await expect(cards.nth(i).locator("h3")).toHaveText(p.title);
+  await cards.nth(3).getByRole("link", { name: "Explore the program" }).click();
   await expectAt(page, "program-04");
-  await expect(page.locator("h1")).toContainText("EXPERTISE PUT TO WORK");
+  await expect(page.locator("h1")).toContainText("Expertise put to work");
   await page.goBack();
   await expectAt(page, "programs");
   await page.goForward();
@@ -85,53 +77,83 @@ test("the programs exhibition scrolls to each program and links to its page", as
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test("each program's exhibit film loads", async ({ page }) => {
-  await go(page, "programs");
-  const buttons = page.locator(".pe-navigation [data-program-go]");
-  for (const [i, kind] of [
-    "rover",
-    "network",
-    "glove",
-    "workspace",
-  ].entries()) {
-    // Each exhibit starts when its program is on screen.
-    await buttons.nth(i).click();
-    await expect(buttons.nth(i)).toHaveAttribute("aria-current", "step");
-    const exhibit = page.locator(`.pe-${kind}`);
-    await expect(exhibit, kind).toHaveAttribute(`data-${kind}-ready`, "true");
-    await expect(exhibit.locator("canvas"), kind).toHaveCount(1);
+test("the moved pages' objects load their frames and turn", async ({
+  page,
+}) => {
+  for (const name of [
+    "program-02",
+    "program-03",
+    "program-04",
+    "final-year-projects",
+    "projects",
+    "sign-language",
+    "space",
+  ]) {
+    await go(page, name);
+    const exhibit = page.locator("[data-exhibit]");
+    await expect(exhibit, name).toHaveAttribute("aria-label", /\w/);
+    // The still is in the page before any script runs; the frames follow.
+    await expect(exhibit.locator("img"), name).toHaveCount(1);
+    await expect(exhibit.locator("canvas.on"), name).toHaveCount(1);
   }
 });
 
 test("the space lists its areas of work", async ({ page }) => {
   await go(page, "space");
-  const areas = page.locator(".lab-equipment-list li");
+  const areas = page.locator(".equip li");
   await expect(areas).toHaveCount(equipment.length);
   for (const [i, [category, name]] of equipment.entries()) {
     await expect(areas.nth(i).locator("h3")).toHaveText(name);
-    await expect(areas.nth(i)).toContainText(category.toUpperCase());
+    await expect(areas.nth(i)).toContainText(category);
   }
 });
 
-test("service details open", async ({ page }) => {
+test("each service's tile opens its details under its row, at the service's address", async ({
+  page,
+}) => {
   await go(page, "services");
-  await page.locator(".lab-service-list summary").first().click();
-  await expect(
-    page.locator(".lab-service-list details").first(),
-  ).toHaveAttribute("open", "");
+  // Named beside the title, and as tiles that each lead to their details.
+  await expect(page.locator(".page-toc a")).toHaveCount(services.length);
+  const tiles = page.locator("[data-tiles] [data-tile]");
+  await expect(tiles).toHaveCount(services.length);
+  for (const [i, [name, note]] of services.entries()) {
+    await expect(tiles.nth(i)).toContainText(name);
+    await expect(tiles.nth(i)).toContainText(note);
+  }
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
+  // Pressing a tile opens its details, and only its; again closes them.
+  const tile = tiles.nth(2);
+  const id = await tile.getAttribute("data-tile");
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(`[id="${id}"]`)).toBeVisible();
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(1);
+  await expect(page).toHaveURL(new RegExp(`#${id}$`));
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
+  // The homepage's reel leads to a service by its address; it opens there.
+  await page.goto(`${hrefFor("services")}#3d-printing`);
+  const printing = page.locator('[id="3d-printing"]');
+  await expect(printing).toBeVisible();
+  await expect(printing).toContainText("PLA");
+  await printing.getByRole("button", { name: /^Close/ }).click();
+  await expect(printing).toBeHidden();
 });
 
 test("the team", async ({ page }) => {
   await go(page, "about");
-  await expect(page.locator(".lab-people .lab-person")).toHaveCount(
-    people.length,
-  );
-  // Only names with a personal site are links, to that site.
+  await expect(page.locator(".team .person")).toHaveCount(people.length);
+  // Each with their role; only names with a personal site are links, to it.
+  for (const [name, role] of people)
+    await expect(
+      page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
+    ).toContainText(role);
   const linked = Object.entries(personalSites);
-  await expect(page.locator(".lab-people a")).toHaveCount(linked.length);
+  await expect(page.locator(".team a")).toHaveCount(linked.length);
   for (const [name, site] of linked)
     await expect(
-      page.locator(".lab-person h3 a", { hasText: name }),
+      page.locator(".person h3 a", { hasText: name }),
     ).toHaveAttribute("href", site.url);
 });
 
@@ -139,19 +161,19 @@ test("Our story gives Chronos at a glance", async ({ page }) => {
   await go(page, "about");
   const glance = page.locator("#at-a-glance");
   const fact = (label) =>
-    glance.locator(".lab-facts > div", {
+    glance.locator(".facts > div", {
       has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }),
     });
-  await expect(fact("WHAT IT IS").locator("dd")).toHaveText(KIND);
-  await expect(fact("FOUNDED").locator("dd")).toHaveText(FOUNDED);
-  await expect(fact("BASED IN").locator("dd")).toHaveText("Beirut, Lebanon");
-  await expect(fact("TEAM").locator("dd")).toHaveText(
+  await expect(fact("What it is").locator("dd")).toHaveText(KIND);
+  await expect(fact("Founded").locator("dd")).toHaveText(FOUNDED);
+  await expect(fact("Based in").locator("dd")).toHaveText("Beirut, Lebanon");
+  await expect(fact("Team").locator("dd")).toHaveText(
     "Nine engineers and software developers",
   );
-  await expect(fact("TEAM").locator("a")).toHaveAttribute("href", "#people");
-  await expect(fact("PURPOSE").locator("dd")).toHaveText(`${PURPOSE}.`);
+  await expect(fact("Team").locator("a")).toHaveAttribute("href", "#people");
+  await expect(fact("Purpose").locator("dd")).toHaveText(`${PURPOSE}.`);
   // Each program, linked to its page.
-  const links = fact("PROGRAMS").locator("a");
+  const links = fact("Programs").locator("a");
   await expect(links).toHaveText(programs.map((p) => p.title));
   for (const p of programs)
     await expect(links.filter({ hasText: p.title })).toHaveAttribute(
@@ -159,7 +181,7 @@ test("Our story gives Chronos at a glance", async ({ page }) => {
       hrefFor(`program-${p.n}`),
     );
   await expect(
-    fact("CONTACT").locator('a[href="mailto:team@chronosleb.com"]'),
+    fact("Contact").locator('a[href="mailto:team@chronosleb.com"]'),
   ).toBeVisible();
 });
 
@@ -172,14 +194,15 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   });
   await go(page, "contact");
   // The details beside the form, as links.
+  const reach = page.locator("#contact .reach");
   await expect(
-    page.locator('.lab-contact a[href="mailto:team@chronosleb.com"]'),
+    reach.locator('a[href="mailto:team@chronosleb.com"] b'),
   ).toHaveText("team@chronosleb.com");
   await expect(
-    page.locator('.lab-contact a[href="https://wa.me/96171170226"]'),
+    reach.locator('a[href="https://wa.me/96171170226"] b'),
   ).toHaveText("+961 71 170 226");
   // The address, written as on the Google Business Profile, opens the map.
-  await expect(page.locator(`.lab-contact a[href="${MAP}"]`)).toHaveText(
+  await expect(reach.locator(`a[href="${MAP}"] b`)).toHaveText(
     "VFWM+H44, Makdisi, Beirut, Lebanon",
   );
   await page.fill("#name", "Browser QA");
@@ -248,59 +271,75 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   await context.close();
 });
 
-test("the home journey loads, moves between chapters and can be skipped", async ({
+/** "Our story" in the navbar, then wait until the film has scrolled to its end. */
+async function toTheEnd(page) {
+  await page.locator('.bar-nav a[href="#story"]').click();
+  await expect(page.locator(".film .ending-dots")).toHaveClass(/\blive\b/);
+  await expect
+    .poll(async () => {
+      const before = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(150);
+      return (await page.evaluate(() => scrollY)) === before;
+    })
+    .toBe(true);
+}
+
+test("the homepage film plays, ends in the name in dots, and can be skipped", async ({
   page,
 }) => {
   await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveAttribute("data-journey-ready", "true");
-  await expect(journey.locator(".journey-media canvas")).toHaveCount(1);
-  await expect(journey.locator(".journey-chapter")).toHaveCount(5);
-  const chapters = journey.locator(".journey-nav [data-journey-go]");
-  await chapters.nth(2).click();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  // The chapter changes as the film catches up with the scroll.
-  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
-  await journey.getByRole("button", { name: /Skip story/ }).click();
-  await expect(page.locator("#home-content")).toBeFocused();
+  const film = page.locator(".film");
+  await expect(film).toHaveClass(/is-live/);
+  await expect(film).toHaveAttribute("data-film-ready", "true");
+  await expect(film.locator(".chap")).toHaveCount(5);
+  const rail = film.locator(".rail button");
+  await film.getByRole("link", { name: /Scroll: why here/ }).click();
+  await expect(rail.nth(0)).toHaveAttribute("aria-current", "step");
+  await rail.nth(2).click();
+  await expect(rail.nth(2)).toHaveAttribute("aria-current", "step");
+  await expect(film.locator(".chap").nth(2)).toBeVisible();
+  const dots = film.locator(".ending-dots");
+  await expect(dots).not.toHaveClass(/\blive\b/);
+  // Skipping the film goes to the lab.
+  await film.getByRole("link", { name: "Skip the film" }).click();
+  await expect(page).toHaveURL(/#lab$/);
+  await expect
+    .poll(() =>
+      page.locator("#lab").evaluate((el) => el.getBoundingClientRect().top),
+    )
+    .toBeLessThan(120);
+  // "Our story" lands at the end: the name in dots, and "Stay"
+  await toTheEnd(page);
+  await expect(
+    film.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+  await expect(film.locator(".ending-text")).toHaveCSS("opacity", "1");
+  await expect(film.locator(".rail")).toBeHidden();
+  // The dots are drawn: some of the canvas is lit.
+  await expect
+    .poll(() =>
+      dots.evaluate((c) => {
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let lit = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i]) lit++;
+        return lit;
+      }),
+    )
+    .toBeGreaterThan(100);
 });
 
-test("the journey's chapters follow the scroll while its film is still loading", async ({
-  page,
-}) => {
-  // Hold the film's frames back, so it never has one to draw.
-  await page.route(/\.avif(\?|$)/, () => {});
-  await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveClass(/journey-enhanced/);
-  const chapters = journey.locator(".journey-nav [data-journey-go]");
-  await chapters.nth(2).click();
-  await expect(chapters.nth(2)).toHaveAttribute("aria-current", "step");
-  await expect(journey.locator(".journey-chapter").nth(2)).toHaveAttribute(
-    "data-active",
-    "true",
-  );
-  await expect(journey).not.toHaveAttribute("data-journey-ready", "true");
-  await page.unrouteAll({ behavior: "ignoreErrors" });
-});
-
-test("when the journey's film can't load, its story is shown as text", async ({
+test("when the film's frames can't load, the landing and the chapters still show", async ({
   page,
   errors,
 }) => {
-  // Neither the film's frames nor the stills it falls back to.
-  await page.route(
-    /\.avif(\?|$)|\/(wide|tall)-\d-\w+\.[\w-]+\.webp(\?|$)/,
-    (route) => route.abort(),
-  );
+  await page.route(/\.avif(\?|$)/, (route) => route.abort());
   await go(page, "home");
-  const journey = page.locator(".chronos-journey");
-  await expect(journey).toHaveAttribute("data-journey-ready", "fallback");
-  await expect(journey).toHaveClass(/journey-fallback/);
-  await expect(journey.locator(".journey-chapter").nth(4)).toBeVisible();
-  await expect(journey.locator(".journey-loading")).toContainText(
-    "couldn't load",
-  );
+  const film = page.locator(".film");
+  // The landing's still stands in for the film.
+  await expect(film).toHaveAttribute("data-film-ready", "true");
+  await expect(film.locator("h1")).toBeVisible();
+  await film.locator(".rail button").nth(2).dispatchEvent("click");
+  await expect(film.locator(".chap").nth(2)).toBeVisible();
   // The blocked pictures are expected here.
   errors.splice(
     0,
@@ -309,76 +348,345 @@ test("when the journey's film can't load, its story is shown as text", async ({
   );
 });
 
-test("without IntersectionObserver, the journey, the exhibit films and the rover still work @webgl", async ({
+test("the program cards are tabs: one program at a time, by click or arrow keys, and its button picks the topic", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const tabs = page.getByRole("tab");
+  await expect(tabs).toHaveCount(programs.length);
+  await expect(page.getByRole("tabpanel")).toHaveCount(1);
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(`#program-${programs[1].slug}`)).toBeVisible();
+  await expect(page.locator(`#program-${programs[0].slug}`)).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(2)).toBeFocused();
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+  await page
+    .locator(`#program-${programs[2].slug}`)
+    .getByRole("link", { name: "Ask about this program" })
+    .click();
+  await expect(page.locator("#topic")).toHaveValue("Product development");
+  // Each panel leads to the program's own page.
+  await expect(
+    page
+      .locator(`#program-${programs[2].slug}`)
+      .getByRole("link", { name: "The program in full" }),
+  ).toHaveAttribute("href", `/programs/${programs[2].slug}/`);
+});
+
+test("without IntersectionObserver, the homepage film, the exhibit films and the rover still work @webgl", async ({
   page,
 }) => {
   await page.addInitScript(() => delete window.IntersectionObserver);
   await go(page, "home");
-  await expect(page.locator(".chronos-journey")).toHaveAttribute(
-    "data-journey-ready",
+  await expect(page.locator(".film")).toHaveAttribute(
+    "data-film-ready",
     "true",
   );
-  await go(page, "programs");
-  const buttons = page.locator(".pe-navigation [data-program-go]");
-  for (const [i, kind] of [
-    "rover",
-    "network",
-    "glove",
-    "workspace",
-  ].entries()) {
-    // Each exhibit starts when its program is on screen.
-    await buttons.nth(i).click();
-    await expect(page.locator(`.pe-${kind}`), kind).toHaveAttribute(
-      `data-${kind}-ready`,
-      "true",
-    );
-  }
+  await expect(page.locator(".plate.in")).toHaveCount(1);
+  await go(page, "program-02");
+  await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "space");
-  await expect(page.locator('[data-film="circuit"]')).toHaveAttribute(
-    "data-circuit-ready",
-    "true",
-  );
+  await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "program-01");
   await roverReady(page);
-});
-
-test("the glove and the circuit board films load and play as they scroll", async ({
-  page,
-}) => {
-  for (const [name, kind] of [
-    ["projects", "glove"],
-    ["sign-language", "glove"],
-    ["space", "circuit"],
-  ]) {
-    await go(page, name);
-    const film = page.locator(`[data-film="${kind}"]`);
-    await expect(film, name).toHaveAttribute("role", "img");
-    await expect(film, name).toHaveAttribute("aria-label", /\w/);
-    // The still is in the page before any script runs.
-    await expect(film.locator(".lab-film-still"), name).toHaveCount(1);
-    await film.scrollIntoViewIfNeeded();
-    await expect(film, name).toHaveAttribute(`data-${kind}-ready`, "true");
-    await expect(film.locator("canvas"), name).toHaveCount(1);
-  }
 });
 
 test("the mobile menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await go(page, "home");
+  await go(page, "program-01");
   const toggle = page.locator("#menu-toggle");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
-  await page.locator(`#nav a[href="${hrefFor("services")}"]`).click();
-  await expectAt(page, "services");
+  await page.locator(`#nav a[href="${hrefFor("space")}"]`).click();
+  await expectAt(page, "space");
+});
+
+test("the redesigned pages have the homepage's navbar and a way back to their section", async ({
+  page,
+}) => {
+  await go(page, "services");
+  // The navbar leads to the homepage's sections and marks this page's.
+  await expect(page.locator('.bar-nav a[href="/#lab"]')).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  // The trail matches the structured data's (Home, Services).
+  await expect(page.locator(".page-trail li")).toHaveText(["Home", "Services"]);
+  // Back: to the homepage's What we build.
+  const back = page.locator("[data-back]");
+  await expect(back).toHaveAttribute("href", "/#lab");
+  await back.click();
+  await expect(page).toHaveURL(/\/#lab$/);
+  await expect(page.locator("#lab")).toBeAttached();
+  // Each moved page's way back leads to its homepage section.
+  for (const [name, section] of [
+    ["programs", "programs"],
+    ["program-02", "programs"],
+    ["program-03", "programs"],
+    ["program-04", "programs"],
+    ["final-year-projects", "programs"],
+    ["projects", "products"],
+    ["sign-language", "products"],
+    ["about", "people"],
+    ["space", "lab"],
+    ["contact", "contact"],
+  ]) {
+    await go(page, name);
+    await expect(page.locator("[data-back]"), name).toHaveAttribute(
+      "href",
+      `/#${section}`,
+    );
+    await expect(page.locator(".page-trail li").first(), name).toHaveText(
+      "Home",
+    );
+  }
+});
+
+test("the homepage's People section is a print for each person, with their links where given", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const prints = page.locator("#people .print");
+  await expect(prints).toHaveCount(people.length);
+  for (const [i, [name]] of people.entries())
+    await expect(prints.nth(i).locator(".who")).toHaveText(name);
+  // A placeholder until a portrait is in src/assets/people/.
+  await expect(prints.first().locator(".photo")).toBeAttached();
+  // Links only where they exist: personalSites (people.js) for now.
+  for (const [name, site] of Object.entries(personalSites)) {
+    const print = prints.filter({ hasText: name });
+    await expect(
+      print.getByRole("link", { name: `${name} on Website` }),
+    ).toHaveAttribute("href", site.url);
+    for (const profile of site.profiles.filter((u) => /linkedin/.test(u)))
+      await expect(
+        print.getByRole("link", { name: `${name} on LinkedIn` }),
+      ).toHaveAttribute("href", profile);
+  }
+});
+
+test("the redesigned pages' footer links to every page, so each can be found from the others", async ({
+  page,
+}) => {
+  for (const name of [
+    "home",
+    "services",
+    "programs",
+    "program-03",
+    "projects",
+    "about",
+    "space",
+    "contact",
+  ]) {
+    await go(page, name);
+    const footer = page.locator("footer.curtain");
+    for (const target of [
+      "programs",
+      "projects",
+      "space",
+      "services",
+      "final-year-projects",
+      "about",
+      "contact",
+    ])
+      await expect(
+        footer.locator(`a[href="${hrefFor(target)}"]`),
+        `${name} → ${target}`,
+      ).toHaveCount(1);
+    for (const p of programs)
+      await expect(
+        footer.locator(`a[href="${programPage(p.n).path}"]`),
+      ).toHaveCount(1);
+    // 3D printing: its field on Services.
+    await expect(
+      footer.locator(`a[href="${hrefFor("services")}#3d-printing"]`),
+    ).toHaveCount(1);
+  }
+});
+
+test("the homepage's footer is a curtain: the page lifts away at the end to reveal it", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const footer = page.locator("footer.curtain");
+  await expect(footer).toHaveCSS("position", "sticky");
+  // Under the page until the end: the page covers it.
+  const covered = () =>
+    page.evaluate(() => {
+      const foot = document.querySelector("footer.curtain");
+      const hit = document.elementFromPoint(innerWidth / 2, innerHeight - 20);
+      return !foot.contains(hit);
+    });
+  expect(await covered()).toBe(true);
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  await expect.poll(covered).toBe(false);
+  await expect
+    .poll(() =>
+      footer.evaluate((el) => Number(el.style.getPropertyValue("--p"))),
+    )
+    .toBeGreaterThan(0.95);
+  await expect(
+    footer.getByRole("img", { name: "Chronos", exact: true }),
+  ).toBeVisible();
+});
+
+test("the Beirut section's clock shows the time at the lab, and fills as it scrolls by", async ({
+  page,
+}) => {
+  await go(page, "home");
+  const section = page.locator("#time");
+  const shown = await section.locator(".clock-time").textContent();
+  const beirut = (offset) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Beirut",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(Date.now() + offset));
+  expect([beirut(-60_000), beirut(0)]).toContain(shown);
+  await expect(section.locator(".tick.lit")).toHaveCount(0);
+  await section.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => section.locator(".tick.lit").count())
+    .toBeGreaterThan(30);
+});
+
+test("the homepage scrolls smoothly: the wheel glides, # links glide and keep their address, reduced motion turns it off", async ({
+  page,
+  browser,
+}) => {
+  await go(page, "home");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  // One wheel step moves the page, and not in one jump: some frames land
+  // part of the way there. (Lenis eases by time, so a slow machine draws
+  // fewer frames on the way; it still passes through the middle.)
+  await page.mouse.move(700, 450);
+  const { start, seen } = await page.evaluate(async () => {
+    const start = scrollY;
+    const seen = [];
+    const t0 = performance.now();
+    const settled = new Promise((resolve) => {
+      let moved = t0;
+      const watch = (now) => {
+        if (scrollY !== (seen.at(-1) ?? start)) {
+          seen.push(scrollY);
+          moved = now;
+        }
+        if (now - moved > 600 || now - t0 > 5000) resolve();
+        else requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    });
+    window.dispatchEvent(
+      new WheelEvent("wheel", { deltaY: 300, bubbles: true, cancelable: true }),
+    );
+    await settled;
+    return { start, seen };
+  });
+  const end = seen.at(-1) ?? start;
+  expect(end - start).toBeGreaterThan(100);
+  const partway = seen.filter((y) => {
+    const share = (y - start) / (end - start);
+    return share > 0.05 && share < 0.95;
+  });
+  expect(partway.length).toBeGreaterThan(0);
+  // A # link glides there, under the navbar, and the address follows.
+  await page.locator('.bar-nav a[href="#people"]').click();
+  await expect(page).toHaveURL(/#people$/);
+  await expect
+    .poll(() =>
+      page.locator("#people").evaluate((el) => el.getBoundingClientRect().top),
+    )
+    .toBeLessThan(80);
+  const still = await newContext(browser, { reducedMotion: "reduce" });
+  const calm = await still.newPage();
+  await go(calm, "home");
+  await expect(calm.locator("html")).not.toHaveClass(/\blenis\b/);
+  await still.close();
+});
+
+test("06 The lab is a reel: scrolling slides the services past, the rail jumps, and on a phone it's a row to swipe", async ({
+  page,
+  browser,
+}) => {
+  await go(page, "home");
+  const lab = page.locator("#lab");
+  await expect(lab).toHaveClass(/\bpinned\b/);
+  // One panel per service, then the way in.
+  await expect(lab.locator(".reel-panel")).toHaveCount(services.length + 1);
+  await expect(lab.locator(".reel-panel h3").first()).toHaveText(
+    services[0][0],
+  );
+  // Half-way through the section, the track has slid sideways.
+  const shift = () =>
+    lab
+      .locator(".reel-track")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  await page.evaluate(() => {
+    const el = document.getElementById("lab");
+    const top = el.getBoundingClientRect().top + scrollY;
+    window.scrollTo(0, top + (el.offsetHeight - innerHeight) / 2);
+  });
+  await expect.poll(shift).toBeLessThan(-200);
+  // The rail jumps to a service, and its button lights up.
+  const last = lab.locator(".reel-rail button").last();
+  await last.click();
+  await expect(last).toHaveClass(/\bon\b/);
+  // On a phone the reel is a row of its own: nothing pins, and the page
+  // itself doesn't scroll sideways.
+  const phone = await newContext(browser, {
+    viewport: { width: 390, height: 844 },
+  });
+  const small = await phone.newPage();
+  await go(small, "home");
+  const reel = small.locator("#lab");
+  await expect(reel).not.toHaveClass(/\bpinned\b/);
+  const view = reel.locator(".reel-view");
+  expect(await view.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
+    true,
+  );
+  expect(
+    await small.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await phone.close();
+});
+
+test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  const toggle = page.locator("#menu-btn");
+  const menu = page.locator("#sheet-menu");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await menu.getByRole("link", { name: "People" }).click();
+  await expect(page).toHaveURL(/#people$/);
+  await expect(menu).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the light theme: the header switch turns it on, it's kept, and the film and footer stay dark", async ({
+test("the old pages start light too; the header switch turns dark on, it's kept, and the footer stays dark", async ({
   page,
 }) => {
   const root = page.locator("html");
@@ -387,38 +695,70 @@ test("the light theme: the header switch turns it on, it's kept, and the film an
     page
       .locator(selector)
       .evaluate((el) => getComputedStyle(el).backgroundColor);
-  await go(page, "about");
-  await expect(root).not.toHaveAttribute("data-theme", "light");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  const darkFooter = await ground(".footer");
-
-  await toggle.click();
+  await go(page, "program-01");
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveAttribute("aria-label", "Dark mode");
   await expect(page.locator("#theme-color")).toHaveAttribute(
     "content",
     "#e3ecef",
   );
-  expect(await ground(".footer")).toBe(darkFooter);
-
-  // Kept for the next page, applied before it paints.
-  await go(page, "home");
-  await expect(root).toHaveAttribute("data-theme", "light");
-  await expect(page.locator(".chronos-journey h1")).toHaveCSS(
-    "color",
-    "rgb(227, 236, 239)",
-  );
+  const footer = await ground(".footer");
 
   await toggle.click();
   await expect(root).not.toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveAttribute("aria-label", "Light mode");
+  await expect(page.locator("#theme-color")).toHaveAttribute(
+    "content",
+    "#08151e",
+  );
+  expect(await ground(".footer")).toBe(footer);
   expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
     "dark",
   );
 
+  // Kept for the next page, applied before it paints, and shared with the
+  // redesigned homepage.
+  await go(page, "services");
+  await expect(root).not.toHaveAttribute("data-theme", "light");
+  await go(page, "home");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+
   // The address can set it too, for sharing a look.
   await page.goto(`${hrefFor("services")}?theme=light`);
   await expect(root).toHaveAttribute("data-theme", "light");
+});
+
+test("the homepage starts light; its switch turns dark on, it's kept, and the film and footer stay dark", async ({
+  page,
+}) => {
+  const root = page.locator("html");
+  const toggle = page.locator("#mode");
+  const ground = (selector) =>
+    page
+      .locator(selector)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  await go(page, "home");
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const footer = await ground(".footer");
+  const stage = await ground(".film .stage");
+  await toggle.click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-label", "Light mode");
+  expect(await ground(".footer")).toBe(footer);
+  expect(await ground(".film .stage")).toBe(stage);
+  expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
+    "dark",
+  );
+  await go(page, "home");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await toggle.click();
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
+  // The address can set it too.
+  await page.goto("/?theme=dark");
+  await expect(root).toHaveAttribute("data-theme", "dark");
 });
 
 test("content is in place as the page loads, without fading in", async ({
@@ -429,7 +769,7 @@ test("content is in place as the page loads, without fading in", async ({
   });
   const page = await context.newPage();
   await go(page, "about");
-  const persons = page.locator(".lab-person");
+  const persons = page.locator(".person");
   await expect(persons).toHaveCount(people.length);
   // The last person, far below the fold, before any scrolling.
   await expect(persons.last()).toHaveCSS("opacity", "1");
@@ -477,7 +817,8 @@ for (const [width, height] of [
           ]),
         };
       });
-    await go(page, "home");
+    // The other page still on the old layout (until the rover's moves too).
+    await go(page, "coming-soon");
     const expected = await chrome();
     await go(page, "program-01");
     // Once the rover story has set up (without WebGL, as its transcript).
@@ -488,16 +829,13 @@ for (const [width, height] of [
     if (width === 390) {
       await page.locator("#menu-toggle").click();
       await expect(page.locator(".nav-sheet-cta")).toBeVisible();
+      // The menu's ground in the light theme, the first look.
       await expect(page.locator("#nav")).toHaveCSS(
         "background-color",
-        "rgb(8, 21, 30)",
+        "rgb(227, 236, 239)",
       );
       await page.locator(".nav-sheet-cta").click();
       await expectAt(page, "contact");
-      await expect(page.locator("#menu-toggle")).toHaveAttribute(
-        "aria-expanded",
-        "false",
-      );
     }
   });
 }

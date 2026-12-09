@@ -1,0 +1,76 @@
+---
+// The top of one of the redesign's other pages: a link back to the homepage
+// section it belongs to ("← What we build", to the spot the visitor left,
+// src/scripts/redesign/back.js), the trail to it (the same as the structured
+// data's, seo.js), the title and its lead. An optional picture sits beside.
+//
+// Slots: title (the h1's words, with one <em>), the default slot (the lead),
+// visual (a picture beside the words).
+import { sectionOf } from "../../data/redesign.js";
+import { breadcrumbs } from "../../data/seo.js";
+
+// Props: route, the page from src/data/routes.js.
+const { route } = Astro.props;
+const section = sectionOf(route);
+const trail = breadcrumbs(route);
+const last = trail.length - 1;
+const crumbs = trail.map(([name, path], i) => ({
+  name,
+  path,
+  here: i === last,
+}));
+const hasVisual = Astro.slots.has("visual");
+---
+
+<header class="band b-light page-head">
+  <div class:list={["wrap", "page-head-in", { "has-visual": hasVisual }]}>
+    <div class="page-head-text">
+      <a class="page-back" href={`/#${section.id}`} data-back>
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5M11 6l-6 6 6 6"></path>
+        </svg>
+        Back to {section.label}
+      </a>
+      {crumbs.length > 1 && (
+        <nav class="page-trail" aria-label="Breadcrumb">
+          <ol>
+            {crumbs.map((c) => (
+              <li>
+                {c.here ? (
+                  <span aria-current="page">{c.name}</span>
+                ) : (
+                  <a href={c.path}>{c.name}</a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <h1 class="display page-title">
+        <slot name="title" />
+      </h1>
+      <p class="lead page-lead">
+        <slot />
+      </p>
+      <slot name="extra" />
+    </div>
+    {hasVisual && (
+      <div class="page-head-visual">
+        <slot name="visual" />
+      </div>
+    )}
+  </div>
+</header>
+
+<script>
+  import { startBack } from "../../scripts/redesign/back.js";
+  startBack();
+</script>

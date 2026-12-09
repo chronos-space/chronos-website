@@ -1,0 +1,110 @@
+---
+// The redesigned homepage's navbar: the wordmark, the page's sections in the
+// order they come, the light/dark switch and one call to action, "Talk to
+// us". Below 1100px the sections move into a menu. On the other pages
+// (RedesignPage) the same navbar leads back to the homepage's sections.
+import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
+
+// Props: base, "/" on the other pages ("" on the homepage itself); current,
+// the homepage section a page belongs to, marked in the navbar.
+const { base = "", current = "" } = Astro.props;
+
+const LINKS = [
+  ["story", "Our story"],
+  ["lab", "The lab"],
+  ["programs", "Programs"],
+  ["products", "Products"],
+  ["people", "People"],
+];
+---
+
+<header class="bar">
+  <a
+    class="brand"
+    href={base ? "/" : "#film"}
+    aria-label={base ? "Chronos, the homepage" : "Chronos, to the top"}
+  >
+    <img src={wordmark} alt="" width="138" height="37" />
+  </a>
+  <nav class="bar-nav" aria-label="Main">
+    {LINKS.map(([id, text]) => (
+      <a
+        href={`${base}#${id}`}
+        aria-current={base && id === current ? "true" : undefined}
+      >
+        {text}
+      </a>
+    ))}
+  </nav>
+  <div class="bar-end">
+    <button
+      class="round mode"
+      id="mode"
+      type="button"
+      aria-pressed="false"
+      aria-label="Dark mode"
+      data-lock="Theme"
+    >
+      <svg
+        class="moon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+      </svg>
+      <svg
+        class="sun"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+    <a class="pill red" href={`${base}#contact`}>
+      Talk to us
+    </a>
+    <button
+      class="round menu-btn"
+      id="menu-btn"
+      type="button"
+      aria-label="Menu"
+      aria-expanded="false"
+      aria-controls="sheet-menu"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M4 8h16M4 16h16"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+<nav class="sheet-menu" id="sheet-menu" hidden aria-label="Menu">
+  {LINKS.map(([id, text]) => (
+    <a
+      href={`${base}#${id}`}
+      aria-current={base && id === current ? "true" : undefined}
+    >
+      {text}
+    </a>
+  ))}
+  <a href={`${base}#contact`}>Talk to us</a>
+</nav>
+
+<script>
+  import { startChrome } from "../../scripts/redesign/chrome.js";
+  startChrome();
+</script>

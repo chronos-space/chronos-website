@@ -142,6 +142,10 @@ src/components/     Head, Header, Footer, Toast
                     ProgramCards, Person, ContactForm, ...
   rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
   journey/          the homepage journey: a film that scrolling plays
+  redesign/         feature/redesign only: the redesigned homepage (Film, Lab, Programs,
+                    Products, People, Contact) and its Header and Footer, framed by
+                    src/layouts/RedesignLayout.astro; its scripts in src/scripts/redesign/,
+                    styles in src/styles/redesign/, content in src/data/redesign.js
 src/scripts/        browser code the components start: chrome.js, lab-controls.js,
                     films.js (exhibit films), journey.js and
                     journey-film.js (the homepage film), programs-explorer.js and
@@ -152,7 +156,8 @@ src/data/           the facts: programs, people, equipment, services, rover, jou
 src/styles/         fonts.css, tokens.css (colours, type sizes, layout constants) and the
                     global stylesheets, in the order BaseLayout imports them
 src/assets/         logo, fonts, the rover model and the pre-rendered films' frames
-                    (journey/ and exhibits/; hashed file names when built)
+                    (journey/ and exhibits/; hashed file names when built); on
+                    feature/redesign also brand/ (SVG marks) and people/ (portraits)
 public/             files served as they are: favicon and touch icon, _headers, og/ preview image
 tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
 scripts/            test server, link check, budgets, model compression, test runners,
@@ -174,7 +179,8 @@ docs/               architecture, the refactor plan, going live, decisions (docs
   `src/pages/`; the navigation, sitemap and tests pick it up.
 - **Styles:** `src/styles/`. Colours, type sizes and layout constants are
   tokens in `src/styles/tokens.css`; the rules use them, not raw values. The
-  light theme (the header's switch) is a second set of colour values there.
+  light theme is a second set of colour values there; on `feature/redesign`
+  it's the first look on every page, and the header's switch turns dark on.
   Only an owner-approved UI change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official

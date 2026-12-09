@@ -9,8 +9,18 @@ import { ORGANIZATION, pageMeta, structuredData } from "../data/seo.js";
 import { X_HANDLE } from "../data/identity.js";
 
 // Props: route, the page from src/data/routes.js (none for the 404 page).
-const { route } = Astro.props;
+// The redesigned homepage (feature/redesign) also passes: theme, the look a
+// first visit gets (light unless it says "dark"); fonts, the font files to
+// preload; and inPageHashes, its own section names, which stay on the page
+// instead of redirecting to the old pages of the same name.
+const {
+  route,
+  theme: firstTheme = "light",
+  fonts = [spaceGrotesk, dmMono],
+  inPageHashes = [],
+} = Astro.props;
 const meta = pageMeta(route);
+const fontFiles = [...fonts].map(String);
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = route ? new URL(route.path, site).href : undefined;
 // Each page's own preview card (scripts/make-og-cards.mjs); the 404 page
@@ -23,26 +33,32 @@ const jsonLd = JSON.stringify(
   structuredData({ route, site, logo: "/icon-512.png" }),
 ).replace(/</g, "\\u003c");
 
-// Previews (SITE_ENV=preview) and the 404 page must not be indexed.
-const noindex = process.env.SITE_ENV === "preview" || !route;
+// Previews (SITE_ENV=preview), the 404 page and the pages routes.js marks
+// `noindex` must not be indexed.
+const noindex =
+  process.env.SITE_ENV === "preview" || !route || route.noindex === true;
 
 // The redirect runs before anything renders, so it's inline. Its hash is
 // added to the Content-Security-Policy at build time (scripts/postbuild.mjs).
-const hashes = Object.fromEntries([
-  ...ROUTES.map((r) => [r.hash, r.path]),
-  ...Object.entries(OLD_HASHES).map(([hash, name]) => [
-    hash,
-    pageNamed(name).path,
-  ]),
-]);
+const hashes = Object.fromEntries(
+  [
+    ...ROUTES.map((r) => [r.hash, r.path]),
+    ...Object.entries(OLD_HASHES).map(([hash, name]) => [
+      hash,
+      pageNamed(name).path,
+    ]),
+  ].filter(([hash]) => !inPageHashes.includes(hash)),
+);
 const redirect =
   route?.name === "home" &&
   `(function(){var m=${JSON.stringify(hashes)};function go(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}if(!Object.prototype.hasOwnProperty.call(m,h))return;var p=m[h];if(p===location.pathname)history.replaceState(null,"",p);else location.replace(p)}go();addEventListener("hashchange",go)})();`;
 
 // The visitor's light or dark choice (scripts/chrome.js, startTheme), applied
-// before the page paints so it doesn't flash. ?theme=light or ?theme=dark in
-// the address sets it too, for sharing a look.
-const theme = `(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search).get("theme");if(q==="light"||q==="dark")localStorage.setItem("chronos-theme",q);if(localStorage.getItem("chronos-theme")==="light")d.setAttribute("data-theme","light")}catch(e){}})();`;
+// before the page paints so it doesn't flash; a first visit gets light.
+// ?theme=light or ?theme=dark in the address sets it too, for sharing a look.
+// data-theme is always set: the old pages' styles read "light", the
+// redesign's read "dark".
+const theme = `(function(){var d=document.documentElement,t="${firstTheme}";try{var q=new URLSearchParams(location.search).get("theme");if(q==="light"||q==="dark")localStorage.setItem("chronos-theme",q);var s=localStorage.getItem("chronos-theme");if(s==="light"||s==="dark")t=s}catch(e){}d.setAttribute("data-theme",t)})();`;
 ---
 
 {redirect && <script is:inline set:html={redirect} />}
@@ -77,13 +93,14 @@ const theme = `(function(){try{var d=document.documentElement,q=new URLSearchPar
 <meta name="twitter:description" content={meta.description} />
 <meta name="twitter:image" content={ogImage} />
 <script is:inline type="application/ld+json" set:html={jsonLd} />
-<link
-  rel="preload"
-  href={spaceGrotesk}
-  as="font"
-  type="font/woff2"
-  crossorigin
-/>
-<link rel="preload" href={dmMono} as="font" type="font/woff2" crossorigin />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{fontFiles.map((font) => (
+  <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+))}
+{/* The gear on a light tile (the brand kit's logo/icons): /favicon.ico (16,
+32 and 48 px) for search engines and older browsers, the SVG for browsers.
+The page points at /icon.svg, an address Google hasn't seen, so it fetches
+the real gear instead of the first site's generic one it cached from
+/favicon.svg; that file stays, the same gear, for anything still linking it. */}
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

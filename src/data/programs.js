@@ -4,6 +4,10 @@
 // merged the old programs 03 and 04. `n` is the program's number on the site;
 // `slug` is its URL (/programs/<slug>/). Pages, structured data and llms.txt
 // all read this.
+//
+// `status` says where each program stands today, in one or two sentences
+// (the owners, 2026-12-09). Program pages and llms.txt show it: change it the
+// day it stops being true.
 export const programs = [
   {
     n: "01",
@@ -13,7 +17,10 @@ export const programs = [
     duration: "2 months",
     // The duration for structured data (ISO 8601), where it's one figure.
     timeRequired: "P2M",
-    schedule: "4 hours weekly, on weekends",
+    schedule: "Saturdays and Sundays, 3 hours each day",
+    status: "Starts in late December 2026. Sign up with the online form.",
+    // The sign-up form (the owners, 2026-12-09).
+    signup: "https://forms.gle/1hCwYbcWiopLQEg56",
     theme: "Explore your future.",
     summary:
       "Connect different technical skills in one project you design, build, and test.",
@@ -44,6 +51,7 @@ export const programs = [
     aud: "University students & recent graduates",
     duration: "2–3 months per module",
     schedule: "Two days weekly during the academic semester",
+    status: "Starts in early 2027. Ask the team how to join.",
     theme: "Knowledge into practice.",
     summary:
       "Specialized expertise connected to the realities of productive work.",
@@ -72,7 +80,9 @@ export const programs = [
     title: "Product Development",
     aud: "University teams & Chronos-initiated development teams",
     duration: "Project development",
-    schedule: "Scope and availability to be confirmed with the team",
+    schedule: "Agreed per project with the team",
+    status:
+      "Takes university projects now, such as final-year projects. Chronos’s own first project, the Sign Language glove, is a working prototype.",
     theme: "From ideas to production.",
     summary:
       "We develop products and incubate startups: university projects we turn into viable products, and our own ideas that become new startups in Lebanon, for local and export markets.",
@@ -103,7 +113,8 @@ export const programs = [
     title: "Consulting and Engineering Services",
     aud: "Individuals, businesses & institutions",
     duration: "Project-based",
-    schedule: "Scope and availability to be confirmed with the team",
+    schedule: "Agreed per project with the client",
+    status: "Open now. Tell the team what you need.",
     theme: "Expertise put to work.",
     summary:
       "Technical services that connect the lab to real engineering challenges.",

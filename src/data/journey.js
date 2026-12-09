@@ -40,7 +40,7 @@ export const chapters = [
     shot: "society",
     title: ["A SOCIETY THAT", "CAN BUILD", "ITS FUTURE."],
     copy: "Productive enterprises can create new opportunities, compound expertise, and strengthen Lebanon's place in the wider economy.",
-    note: "A future Chronos seeks to help build, not a claim of outcomes already achieved.",
+    note: "What Chronos works toward.",
     alt: "From a rooftop at sunset, three colleagues look over a coastal town of workshops, the Chronos sign lit on a roof and the sea beyond.",
   },
 ];

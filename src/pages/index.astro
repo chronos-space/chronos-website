@@ -1,71 +1,28 @@
 ---
-import { ONE_LINE } from "../data/identity.js";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Cta from "../components/lab/Cta.astro";
-import Label from "../components/lab/Label.astro";
-import Journey from "../components/journey/Journey.astro";
-import LabLink from "../components/lab/LabLink.astro";
-import LabPage from "../components/lab/LabPage.astro";
-import ProgramCards from "../components/lab/ProgramCards.astro";
-import SectionHead from "../components/lab/SectionHead.astro";
+// The homepage, redesigned (feature/redesign): the landing becomes the film,
+// the film ends in the name in dither dots, then the lab, the programs, the
+// products, the people, the time in Beirut and a way to get in touch. Its sections are on the
+// page; the old pages keep their own addresses.
+import Clock from "../components/redesign/Clock.astro";
+import Contact from "../components/redesign/Contact.astro";
+import Film from "../components/redesign/Film.astro";
+import Lab from "../components/redesign/Lab.astro";
+import People from "../components/redesign/People.astro";
+import Products from "../components/redesign/Products.astro";
+import Programs from "../components/redesign/Programs.astro";
+import Ticker from "../components/redesign/Ticker.astro";
+import RedesignLayout from "../layouts/RedesignLayout.astro";
+import { HOME_SECTIONS } from "../data/redesign.js";
 import { route } from "../data/routes.js";
-import Title from "../components/lab/Title.astro";
 ---
 
-<BaseLayout route={route("home")}>
-  <LabPage name="home">
-    <Journey />
-    <div
-      id="home-content"
-      tabindex="-1"
-      aria-label="About Chronos and its programs"
-    >
-      <section class="lab-section lab-editorial">
-        <Label>WHY CHRONOS?</Label>
-        <div class="lab-editorial-grid">
-          <Title as="h2">
-            TALENT IS HERE.
-            <br />
-            BUILD THE
-            <br />
-            <em>STRUCTURES FOR IT.</em>
-          </Title>
-          <div>
-            <p class="lab-lead">
-              Production begins with a society’s ability to organize its
-              resources.
-            </p>
-            <p>
-              Lebanon does not lack human talent or funds. It lacks institutions
-              capable of mobilizing them, accumulating expertise, and investing
-              over the long term.
-            </p>
-            <p>
-              When young people leave, knowledge leaves with them. Chronos is
-              building an infrastructure that gives students and their
-              generation a real opportunity to stay and produce here.
-            </p>
-            <p>{ONE_LINE}</p>
-            <LabLink to="about">Why the lab exists</LabLink>
-          </div>
-        </div>
-      </section>
-      <section class="lab-section lab-tone">
-        <SectionHead
-          label="OUR PROGRAMS"
-          copy="Programs launch gradually as expertise, equipment, people, and financial resources come together. Ask the team about current availability."
-        >
-          FOUR WAYS
-          <br />
-          <em>INTO THE WORK.</em>
-        </SectionHead>
-        <ProgramCards />
-      </section>
-      <Cta>
-        BUILD EXPERTISE.
-        <br />
-        BUILD <em>HERE.</em>
-      </Cta>
-    </div>
-  </LabPage>
-</BaseLayout>
+<RedesignLayout route={route("home")} sections={HOME_SECTIONS}>
+  <Film />
+  <Ticker />
+  <Lab />
+  <Programs />
+  <Products />
+  <People />
+  <Clock />
+  <Contact />
+</RedesignLayout>

@@ -1,0 +1,44 @@
+---
+// The frame of the redesigned homepage (feature/redesign): the shared head,
+// its own navbar and footer, and its own stylesheet. Light is its first look;
+// the navbar's switch turns dark on, and the choice is kept with the rest of
+// the site's ("chronos-theme"). The other pages keep BaseLayout until they're
+// redesigned too.
+import Head from "../components/Head.astro";
+import Footer from "../components/redesign/Footer.astro";
+import Header from "../components/redesign/Header.astro";
+import bricolage from "../assets/fonts/bricolage-grotesque-latin.woff2?url";
+import figtree from "../assets/fonts/figtree-latin.woff2?url";
+import "../styles/redesign/fonts.css";
+import "../styles/redesign/redesign.css";
+
+// Props: route, the page from src/data/routes.js; sections, the names of the
+// page's own sections (their # links stay on the page).
+const { route, sections = [] } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <Head
+      route={route}
+      theme="light"
+      fonts={[bricolage, figtree]}
+      inPageHashes={sections}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#lab">
+      Skip the film
+    </a>
+    <Header sections={sections} />
+    <main id="app" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      // Every page starts at the top, as it always has.
+      history.scrollRestoration = "manual";
+    </script>
+  </body>
+</html>

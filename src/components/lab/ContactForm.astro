@@ -5,13 +5,7 @@
 // disabled until the script takes over, so without JavaScript the browser
 // never submits the fields (method="post" too, so they'd never land in a
 // URL); the email and WhatsApp links beside the form still work.
-const TOPICS = [
-  "General inquiry",
-  "Academic programs",
-  "Product development",
-  "Using the lab / reservation",
-  "Business / technical services",
-];
+import { TOPICS } from "../../data/topics.js";
 ---
 
 <form id="contact-form" class="lab-form" method="post">
