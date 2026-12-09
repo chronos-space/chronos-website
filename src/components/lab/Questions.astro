@@ -32,7 +32,9 @@ const items = questionsFor(name);
           <summary>
             <span class="lab-number">{String(i + 1).padStart(2, "0")}</span>
             <h3>{item.q}</h3>
-            <span class="lab-plus">+</span>
+            <span class="lab-plus" aria-hidden="true">
+              +
+            </span>
           </summary>
           <div>
             <p>{item.a}</p>
