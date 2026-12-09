@@ -63,7 +63,7 @@ import Title from "../components/lab/Title.astro";
         <em>IN CONTEXT.</em>
       </SectionHead>
       <div class="lab-service-list">
-        {services.map(([name, summary], i) => (
+        {services.map(([name, summary, page], i) => (
           <details>
             <summary>
               <span class="lab-number">0{i + 1}</span>
@@ -76,6 +76,7 @@ import Title from "../components/lab/Title.astro";
                 Define the technical need, constraints, and intended use with
                 the team before agreeing a scope.
               </p>
+              {page && <LabLink to={page}>{name} in detail</LabLink>}
               <LabLink to="contact">Start with a brief</LabLink>
             </div>
           </details>

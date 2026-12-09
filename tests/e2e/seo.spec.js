@@ -11,7 +11,7 @@ import { people, personalSites } from "../../src/data/people.js";
 import { findKey } from "../../scripts/indexnow.mjs";
 import { programs } from "../../src/data/programs.js";
 import { questionsFor } from "../../src/data/questions.js";
-import { ROUTES } from "../site.js";
+import { ROUTES, route } from "../site.js";
 import { expect, test } from "./helpers.js";
 
 const head = (page) =>
@@ -208,6 +208,34 @@ test("a page's questions are on the page and in its FAQPage, word for word", asy
       expect(faq.mainEntity[i].acceptedAnswer.text).toContain(item.a);
     }
   }
+});
+
+test("the 3D printing page describes its service, under Services", async ({
+  page,
+}) => {
+  await page.goto(route("3d-printing").path);
+  const h = await head(page);
+  const graph = h.jsonLd[0]["@graph"];
+  const byId = new Map(graph.map((n) => [n["@id"], n]));
+  const webpage = byId.get(`${h.canonical}#webpage`);
+  const service = byId.get(webpage.mainEntity["@id"]);
+  expect(service["@type"]).toBe("Service");
+  expect(service.serviceType).toBe("3D printing");
+  expect(service.areaServed.name).toBe("Lebanon");
+  expect(service.provider["@id"]).toMatch(/#organization$/);
+  for (const material of ["PLA", "PETG", "TPU"])
+    expect(service.keywords).toContain(material);
+  const crumbs = byId.get(webpage.breadcrumb["@id"]);
+  expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
+    "Home",
+    "Services",
+    "3D printing",
+  ]);
+  // Search engines find it from the Services page.
+  await page.goto(route("services").path);
+  await expect(
+    page.locator(`a[href="${route("3d-printing").path}"]`).first(),
+  ).toBeAttached();
 });
 
 test("indexed pages state facts instead of hedging", async ({ page }) => {

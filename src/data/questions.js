@@ -156,6 +156,37 @@ export const BY_PROGRAM = {
 };
 
 /**
+ * The 3D printing page's questions (the owners, 2026-12-09).
+ * @type {Question[]}
+ */
+export const PRINTING = [
+  {
+    q: "Can Chronos print my 3D file?",
+    a: "Yes. Send it as STL, 3MF, STEP or OBJ, on WhatsApp, by email or through the contact page.",
+  },
+  {
+    q: "I don’t have a 3D file. Can the team design the part?",
+    a: "Yes. The team models the part from a sketch, a photo, measurements or an idea, then prints it.",
+  },
+  {
+    q: "Which materials and colours are there?",
+    a: "PLA, PETG and flexible TPU, in up to four colours in one part.",
+  },
+  {
+    q: "How long does a print take?",
+    a: "It depends on the part and how many you need: the time is agreed when the job is scoped.",
+  },
+  {
+    q: "How do I get my parts?",
+    a: "Pick them up at the lab in Makdisi, Beirut, by appointment, or have them delivered anywhere in Lebanon.",
+  },
+  {
+    q: "Do you print parts for student projects?",
+    a: "Yes: parts for university and final-year projects, robotics and competitions.",
+  },
+];
+
+/**
  * The pages that show questions, by route name (routes.js), and which ones.
  * Structured data gives a page's questions only if the page shows them, so
  * both read this. The Pre-University page (the rover story) doesn't show its
@@ -167,6 +198,7 @@ const ON_PAGE = {
   "program-02": BY_PROGRAM["02"],
   "program-03": BY_PROGRAM["03"],
   "program-04": BY_PROGRAM["04"],
+  "3d-printing": PRINTING,
 };
 
 /**

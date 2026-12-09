@@ -24,6 +24,7 @@ import {
 import { people, personalSites } from "./people.js";
 import { programs } from "./programs.js";
 import { answerText, questionsFor } from "./questions.js";
+import { FILES, MATERIALS, SUMMARY } from "./printing.js";
 import { url as pagePath } from "./routes.js";
 
 // The name and description come from identity.js, the one place they are
@@ -67,6 +68,11 @@ const PAGES = {
     title: "Engineering, software and 3D printing services",
     description:
       "Engineering, software and 3D printing for individuals, businesses and institutions, by the lab’s team and students. Revenue is reinvested in the lab.",
+  },
+  "3d-printing": {
+    title: "3D printing and prototyping in Beirut",
+    description:
+      "3D printing in Beirut: prototypes, replacement parts, enclosures and student projects in PLA, PETG and TPU, up to four colours. Send a file or an idea; pick-up or delivery in Lebanon.",
   },
   about: {
     title: "Our story",
@@ -200,6 +206,9 @@ export function structuredData({ route, site, logo }) {
     isPartOf: { "@id": siteId },
     ...(ABOUT_CHRONOS.includes(route.name) && { about: { "@id": orgId } }),
     ...(program && { mainEntity: { "@id": `${pageUrl}#program` } }),
+    ...(route.name === "3d-printing" && {
+      mainEntity: { "@id": `${pageUrl}#service` },
+    }),
     ...(crumbs.length > 1 && {
       breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
     }),
@@ -263,6 +272,31 @@ export function structuredData({ route, site, logo }) {
       });
     }
 
+  // A service with its own page: what the page says it offers, where.
+  if (route.name === "3d-printing")
+    graph.push({
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "3D printing and prototyping",
+      serviceType: "3D printing",
+      description: SUMMARY,
+      url: pageUrl,
+      provider: { "@id": orgId },
+      areaServed: { "@type": "Country", name: COUNTRY },
+      audience: {
+        "@type": "Audience",
+        audienceType: "Individuals, students, businesses and institutions",
+      },
+      // The materials and the files it prints from, as the page lists them.
+      keywords: [
+        ...MATERIALS.map(([m]) => m),
+        ...FILES,
+        "prototyping",
+        "replacement parts",
+        "3D design",
+      ].join(", "),
+    });
+
   // The questions the page shows (questions.js), as a FAQPage that is part
   // of the page. AI tools quote answers like these as they are.
   const questions = questionsFor(route.name);
@@ -303,6 +337,8 @@ function breadcrumbs(route) {
   const program = programs.find((p) => p.n === route.program);
   if (program)
     return [home, ["Programs", "/programs/"], [program.title, route.path]];
+  if (route.name === "3d-printing")
+    return [home, ["Services", "/services/"], ["3D printing", route.path]];
   if (route.name === "sign-language")
     return [
       home,

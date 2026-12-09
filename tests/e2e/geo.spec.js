@@ -1,7 +1,7 @@
 // AI search: llms.txt summarises the site from the same data as the pages.
 import { EMAIL, PHONE } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
-import { BY_PROGRAM, GENERAL } from "../../src/data/questions.js";
+import { BY_PROGRAM, GENERAL, PRINTING } from "../../src/data/questions.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -18,7 +18,14 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
     expect(text).toContain(`${route.path})`);
     expect(text).toContain(p.aud);
   }
-  for (const name of ["about", "projects", "space", "services", "contact"])
+  for (const name of [
+    "about",
+    "projects",
+    "space",
+    "services",
+    "3d-printing",
+    "contact",
+  ])
     expect(text).toContain(`${ROUTES.find((r) => r.name === name).path})`);
   // The only contact details are the public ones (src/data/identity.js).
   expect(text).toContain(EMAIL);
@@ -36,7 +43,12 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   expect(text).toContain(`Sign-up form: ${programs[0].signup}`);
   // Every question and answer (questions.js), under "## Questions".
   const questions = text.slice(text.indexOf("## Questions"));
-  for (const item of [...GENERAL, ...Object.values(BY_PROGRAM).flat()])
+  expect(questions).toContain("### 3D printing");
+  for (const item of [
+    ...GENERAL,
+    ...Object.values(BY_PROGRAM).flat(),
+    ...PRINTING,
+  ])
     expect(questions).toContain(`- ${item.q} ${item.a}`);
   expect(text).toMatch(/^In the lab: 3 Bambu Lab A1 Combo 3D printers, /m);
   expect(text).not.toMatch(
