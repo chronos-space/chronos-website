@@ -382,7 +382,14 @@ export function structuredData({ route, site, logo }) {
   return data;
 }
 
-function breadcrumbs(route) {
+/**
+ * A page's breadcrumb trail, Home first: [[name, path], …]. The structured
+ * data's BreadcrumbList and the visible trail on the redesign's subpages both
+ * read this, so they always match. Empty for the home page and the 404 page.
+ * @param {object} [route] the route (routes.js), or nothing for the 404 page
+ * @returns {[string, string][]}
+ */
+export function breadcrumbs(route) {
   if (!route || route.name === "home") return [];
   const home = ["Home", "/"];
   const program = programs.find((p) => p.n === route.program);

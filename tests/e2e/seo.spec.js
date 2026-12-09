@@ -190,7 +190,8 @@ test("a page's questions are on the page and in its FAQPage, word for word", asy
     await page.goto(route.path);
     const items = questionsFor(route.name);
     const shown = await page
-      .locator("[data-questions] summary h3")
+      // Any markup, as long as each question is an h3 inside [data-questions].
+      .locator("[data-questions] h3")
       .allTextContents();
     expect(shown.map(flat), route.path).toEqual(items.map((item) => item.q));
     const h = await head(page);
