@@ -9,6 +9,7 @@ import {
   PURPOSE,
 } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
+import { programPage } from "../../src/data/routes.js";
 import { people, personalSites } from "../../src/data/people.js";
 import { ROUTES } from "../site.js";
 import {
@@ -479,6 +480,33 @@ test("the homepage's People section is a print for each person, with their links
       await expect(
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
+  }
+});
+
+test("the redesigned pages' footer links to every page, so each can be found from the others", async ({
+  page,
+}) => {
+  for (const name of ["home", "services"]) {
+    await go(page, name);
+    const footer = page.locator("footer.curtain");
+    for (const target of [
+      "programs",
+      "projects",
+      "space",
+      "services",
+      "3d-printing",
+      "final-year-projects",
+      "about",
+      "contact",
+    ])
+      await expect(
+        footer.locator(`a[href="${hrefFor(target)}"]`),
+        `${name} → ${target}`,
+      ).toHaveCount(1);
+    for (const p of programs)
+      await expect(
+        footer.locator(`a[href="${programPage(p.n).path}"]`),
+      ).toHaveCount(1);
   }
 });
 

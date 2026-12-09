@@ -1,6 +1,5 @@
 // 07 Programs: the four cards become tabs, and the panel under them shows the
-// chosen program. Its render's leaders draw in when it's shown. Anything with
-// data-program (the footer's program links) picks a program too.
+// chosen program. Its render's leaders draw in when it's shown.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 let select = () => {};
@@ -73,11 +72,6 @@ export function startPrograms() {
     select(tabs[(to + tabs.length) % tabs.length].dataset.program, {
       focus: true,
     });
-  });
-  // The footer's program links
-  document.addEventListener("click", (e) => {
-    const link = e.target.closest("a[data-program]:not(.card)");
-    if (link) select(link.dataset.program);
   });
 
   select(tabs[0].dataset.program);

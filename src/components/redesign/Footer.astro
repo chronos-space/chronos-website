@@ -3,10 +3,12 @@
 // the screen, and at the end the page lifts away to reveal it, in the brand
 // red, with the CHRONOS wordmark rising into place across its full width
 // (src/scripts/redesign/curtain.js). Above the wordmark: what Chronos is for,
-// the sections and programs, and how to reach it (email, WhatsApp, the
-// address on a map, and the profiles, marked rel="me" like structured data's
-// sameAs). Where the footer is taller than the screen, it's a plain block
-// at the end instead.
+// every page of the site and every program (plain links, so search engines
+// find each page from every other, which the navbar's links to the
+// homepage's sections don't give them), and how to reach it (email,
+// WhatsApp, the address on a map, and the profiles, marked rel="me" like
+// structured data's sameAs). Where the footer is taller than the screen,
+// it's a plain block at the end instead.
 import {
   CITY,
   EMAIL,
@@ -18,19 +20,22 @@ import {
   WHATSAPP,
 } from "../../data/identity.js";
 import { PROGRAMS } from "../../data/redesign.js";
-
-// Props: base, "/" on the other pages, so the links lead to the homepage's
-// sections.
-const { base = "" } = Astro.props;
+import { url } from "../../data/routes.js";
 
 const year = new Date().getFullYear();
-const SECTIONS = [
-  ["story", "Our story"],
-  ["lab", "The lab"],
-  ["products", "Products"],
-  ["people", "People"],
+const PAGES = [
+  ["about", "Our story"],
+  ["space", "The space"],
+  ["projects", "Projects"],
+  ["services", "Services"],
+  ["3d-printing", "3D printing"],
   ["contact", "Contact"],
-].map(([id, text]) => [`${base}#${id}`, text]);
+].map(([name, text]) => [url(name), text]);
+const PROGRAM_LINKS = [
+  [url("programs"), "All programs"],
+  ...PROGRAMS.map((p) => [p.page, p.title]),
+  [url("final-year-projects"), "Final-year projects"],
+];
 ---
 
 <footer class="footer curtain" id="curtain">
@@ -40,7 +45,7 @@ const SECTIONS = [
       <div>
         <h2>Chronos</h2>
         <ul>
-          {SECTIONS.map(([href, text]) => (
+          {PAGES.map(([href, text]) => (
             <li>
               <a href={href}>{text}</a>
             </li>
@@ -50,11 +55,9 @@ const SECTIONS = [
       <div>
         <h2>Programs</h2>
         <ul>
-          {PROGRAMS.map((p) => (
+          {PROGRAM_LINKS.map(([href, text]) => (
             <li>
-              <a href={`${base}#programs`} data-program={p.slug}>
-                {p.title}
-              </a>
+              <a href={href}>{text}</a>
             </li>
           ))}
         </ul>
