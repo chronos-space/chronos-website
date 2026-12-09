@@ -410,13 +410,22 @@ export function slugOf(name) {
  * bio, the initials its placeholder print uses until their portrait arrives,
  * and their links (own site, LinkedIn, GitHub) where there are any.
  */
+/**
+ * Whether a profile URL is on a site (or one of its subdomains), by its host,
+ * not by where the name appears in the URL.
+ * @param {string} site e.g. "linkedin.com"
+ */
+const onSite = (site) => (/** @type {string} */ url) => {
+  const host = URL.canParse(url) ? new URL(url).hostname : "";
+  return host === site || host.endsWith(`.${site}`);
+};
+
 export const TEAM = people.map(([name, role, bio]) => {
   const site = personalSites[name];
   const given = PROFILES[name] ?? {};
   const linkedin =
-    given.linkedin ?? site?.profiles.find((u) => u.includes("linkedin.com"));
-  const github =
-    given.github ?? site?.profiles.find((u) => u.includes("github.com"));
+    given.linkedin ?? site?.profiles.find(onSite("linkedin.com"));
+  const github = given.github ?? site?.profiles.find(onSite("github.com"));
   return {
     name,
     slug: slugOf(name),
