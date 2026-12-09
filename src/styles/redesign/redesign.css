@@ -458,9 +458,15 @@ section:focus {
   overflow: hidden;
 }
 
+/* The poster is only ever the picture behind the copy, so it takes no
+   room in the hero's grid: hiding it (once the film draws) moves nothing. */
+.poster,
 .poster img {
   position: absolute;
   inset: 0;
+}
+
+.poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -680,18 +686,24 @@ section:focus {
 
 .film.is-live .hero {
   position: absolute;
-  z-index: 4;
   inset: 0;
   min-height: 0;
   pointer-events: none;
 }
 
 .film.is-live .hero-copy {
+  z-index: 4;
   pointer-events: auto;
 }
 
+/* Until the film draws its first frame, the poster is the picture behind
+   it; then the canvas takes over (data-film-ready, film.js). */
+.film.is-live .poster img {
+  z-index: 1;
+}
+
 .film.is-live .hero::after,
-.film.is-live .poster {
+.film.is-live[data-film-ready] .poster {
   display: none;
 }
 
