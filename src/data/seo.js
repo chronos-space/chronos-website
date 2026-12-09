@@ -31,6 +31,7 @@ import {
   SUMMARY as FINAL_YEAR_SUMMARY,
 } from "./final-year.js";
 import { url as pagePath } from "./routes.js";
+import { PROJECTS } from "./projects.js";
 
 // The name and description come from identity.js, the one place they are
 // written (the owners' wording, 2026-12-07).
@@ -259,6 +260,7 @@ export function structuredData({ route, site, logo }) {
   const pageUrl = url(route.path);
   const program = programs.find((p) => p.n === route.program);
   const crumbs = breadcrumbs(route);
+  const project = PROJECTS.find((p) => p.route === route.name);
   const { title, description } = pageMeta(route);
   graph.push({
     "@type": PAGE_TYPES[route.name] ?? "WebPage",
@@ -272,6 +274,19 @@ export function structuredData({ route, site, logo }) {
     ...(program && { mainEntity: { "@id": `${pageUrl}#program` } }),
     ...(SERVICE_PAGES[route.name] && {
       mainEntity: { "@id": `${pageUrl}#service` },
+    }),
+    ...(project && { mainEntity: { "@id": `${pageUrl}#project` } }),
+    // The Projects page lists the projects that have their own page.
+    ...(route.name === "projects" && {
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: PROJECTS.map((p, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: p.name,
+          url: url(pagePath(p.route)),
+        })),
+      },
     }),
     ...(crumbs.length > 1 && {
       breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
@@ -346,6 +361,23 @@ export function structuredData({ route, site, logo }) {
       url: pageUrl,
       provider: { "@id": orgId },
       areaServed: { "@type": "Country", name: COUNTRY },
+    });
+
+  // A project with its own page (projects.js): what it is, who started it,
+  // where it stands. Only what the page says.
+  if (project)
+    graph.push({
+      "@type": "CreativeWork",
+      "@id": `${pageUrl}#project`,
+      name: project.name,
+      description: project.summary,
+      url: pageUrl,
+      creator: { "@id": orgId },
+      dateCreated: project.started,
+      creativeWorkStatus: project.status,
+      about: { "@type": "Language", name: project.about },
+      locationCreated: { "@type": "Place", name: `${CITY}, ${COUNTRY}` },
+      keywords: project.keywords.join(", "),
     });
 
   // The questions the page shows (questions.js), as a FAQPage that is part
