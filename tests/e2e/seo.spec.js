@@ -284,7 +284,9 @@ test("the Services page describes its engineering services and their offers", as
   expect(offers).toEqual(OFFERS.map(([name]) => name));
   // Each offer is on the page too.
   for (const name of offers)
-    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
   const crumbs = byId.get(webpage.breadcrumb["@id"]);
   expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
     "Home",
