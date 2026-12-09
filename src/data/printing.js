@@ -1,4 +1,5 @@
-// 3D printing at the lab: what /services/3d-printing/ says, from the owners'
+// 3D printing at the lab: what the Services page's 3D printing field says
+// (/services/#3d-printing), from the owners'
 // answers (2026-12-09, SEO-GEO roadmap item 10). No prices and no size limit:
 // the owners keep them to the conversation. Change a fact here and the page,
 // its structured data and llms.txt follow.

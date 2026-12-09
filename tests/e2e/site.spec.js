@@ -440,18 +440,14 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
 test("the redesigned pages have the homepage's navbar and a way back to their section", async ({
   page,
 }) => {
-  await go(page, "3d-printing");
+  await go(page, "services");
   // The navbar leads to the homepage's sections and marks this page's.
   await expect(page.locator('.bar-nav a[href="/#lab"]')).toHaveAttribute(
     "aria-current",
     "true",
   );
-  // The trail matches the structured data's (Home, Services, 3D printing).
-  await expect(page.locator(".page-trail li")).toHaveText([
-    "Home",
-    "Services",
-    "3D printing",
-  ]);
+  // The trail matches the structured data's (Home, Services).
+  await expect(page.locator(".page-trail li")).toHaveText(["Home", "Services"]);
   // Back: to the homepage's What we build.
   const back = page.locator("[data-back]");
   await expect(back).toHaveAttribute("href", "/#lab");
@@ -494,7 +490,6 @@ test("the redesigned pages' footer links to every page, so each can be found fro
       "projects",
       "space",
       "services",
-      "3d-printing",
       "final-year-projects",
       "about",
       "contact",
@@ -507,6 +502,10 @@ test("the redesigned pages' footer links to every page, so each can be found fro
       await expect(
         footer.locator(`a[href="${programPage(p.n).path}"]`),
       ).toHaveCount(1);
+    // 3D printing: its field on Services.
+    await expect(
+      footer.locator(`a[href="${hrefFor("services")}#3d-printing"]`),
+    ).toHaveCount(1);
   }
 });
 

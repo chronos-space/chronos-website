@@ -71,19 +71,14 @@ const PAGES = {
       "The lab in Makdisi, Beirut: workbenches, three Bambu Lab 3D printers, seven soldering stations, educational rovers and electronics tools. Visits by appointment.",
   },
   services: {
-    title: "Engineering services for businesses in Lebanon",
+    title: "Engineering services and 3D printing in Lebanon",
     description:
-      "Electronics and embedded design, machines and automation, software, and prototyping for factories, startups, farms and institutions. From Beirut, across Lebanon and abroad; NDA on request.",
+      "Electronics and embedded design, machines and automation, software, prototyping and 3D printing in Beirut, for factories, startups, farms and institutions, in Lebanon and abroad.",
   },
   "final-year-projects": {
     title: "Final-year project help in Lebanon",
     description:
       "Bring your final-year project to Chronos in Beirut, now: mentorship, the lab and its equipment, fabrication, business models and connections to investors. Any university in Lebanon.",
-  },
-  "3d-printing": {
-    title: "3D printing and prototyping in Beirut",
-    description:
-      "3D printing in Beirut: prototypes, replacement parts, enclosures and student projects in PLA, PETG and TPU, up to four colours. Send a file or an idea; pick-up or delivery in Lebanon.",
   },
   about: {
     title: "Our story",
@@ -144,7 +139,7 @@ const ABOUT_CHRONOS = ["home", "about", "contact"];
 
 /**
  * The services that have their own page, by route name: what each page says
- * it offers (src/data/printing.js, src/data/final-year.js). Structured data
+ * it offers (src/data/engineering.js and printing.js, src/data/final-year.js). Structured data
  * gives each one as the page's main entity, provided by Chronos in Lebanon.
  */
 const SERVICE_PAGES = {
@@ -161,28 +156,30 @@ const SERVICE_PAGES = {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Engineering services",
-      itemListElement: OFFERS.map(([name, what]) => ({
-        "@type": "Offer",
-        itemOffered: { "@type": "Service", name, description: `${what}.` },
-      })),
+      itemListElement: [
+        ...OFFERS.map(([name, what]) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name, description: `${what}.` },
+        })),
+        // 3D printing, all of it in its own field on the page (printing.js).
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "3D printing",
+            serviceType: "3D printing",
+            description: PRINTING_SUMMARY,
+            keywords: [
+              ...MATERIALS.map(([m]) => m),
+              ...FILES,
+              "prototyping",
+              "replacement parts",
+              "3D design",
+            ].join(", "),
+          },
+        },
+      ],
     },
-  },
-  "3d-printing": {
-    name: "3D printing and prototyping",
-    serviceType: "3D printing",
-    description: PRINTING_SUMMARY,
-    audience: {
-      "@type": "Audience",
-      audienceType: "Individuals, students, businesses and institutions",
-    },
-    // The materials and the files it prints from, as the page lists them.
-    keywords: [
-      ...MATERIALS.map(([m]) => m),
-      ...FILES,
-      "prototyping",
-      "replacement parts",
-      "3D design",
-    ].join(", "),
   },
   "final-year-projects": {
     name: "Final-year project support and incubation",
@@ -427,8 +424,6 @@ export function breadcrumbs(route) {
   const program = programs.find((p) => p.n === route.program);
   if (program)
     return [home, ["Programs", "/programs/"], [program.title, route.path]];
-  if (route.name === "3d-printing")
-    return [home, ["Services", "/services/"], ["3D printing", route.path]];
   if (route.name === "final-year-projects") {
     const pd = programs.find((p) => p.n === "03");
     return [

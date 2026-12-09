@@ -34,11 +34,6 @@ export const ROUTES = [
   }),
   page("space", "/space/"),
   page("services", "/services/"),
-  // A service on its own page, because people search for it.
-  page("3d-printing", "/services/3d-printing/", {
-    hash: "services/3d-printing",
-    nav: "services",
-  }),
   page("about", "/about/"),
   page("contact", "/contact/"),
   // What isn't ready yet. It belongs to no navigation item, and it stays out

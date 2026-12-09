@@ -213,34 +213,6 @@ test("a page's questions are on the page and in its FAQPage, word for word", asy
   }
 });
 
-test("the 3D printing page describes its service, under Services", async ({
-  page,
-}) => {
-  await page.goto(route("3d-printing").path);
-  const h = await head(page);
-  const graph = h.jsonLd[0]["@graph"];
-  const byId = new Map(graph.map((n) => [n["@id"], n]));
-  const webpage = byId.get(`${h.canonical}#webpage`);
-  const service = byId.get(webpage.mainEntity["@id"]);
-  expect(service["@type"]).toBe("Service");
-  expect(service.serviceType).toBe("3D printing");
-  expect(service.areaServed.name).toBe("Lebanon");
-  expect(service.provider["@id"]).toMatch(/#organization$/);
-  for (const material of ["PLA", "PETG", "TPU"])
-    expect(service.keywords).toContain(material);
-  const crumbs = byId.get(webpage.breadcrumb["@id"]);
-  expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
-    "Home",
-    "Services",
-    "3D printing",
-  ]);
-  // Search engines find it from the Services page.
-  await page.goto(route("services").path);
-  await expect(
-    page.locator(`a[href="${route("3d-printing").path}"]`).first(),
-  ).toBeAttached();
-});
-
 test("the final-year projects page describes its service, under Product Development", async ({
   page,
 }) => {
@@ -283,9 +255,15 @@ test("the Services page describes its engineering services and their offers", as
   const offers = service.hasOfferCatalog.itemListElement.map(
     (o) => o.itemOffered.name,
   );
-  expect(offers).toEqual(OFFERS.map(([name]) => name));
-  // Each offer is on the page too.
-  for (const name of offers)
+  expect(offers).toEqual([...OFFERS.map(([name]) => name), "3D printing"]);
+  // 3D printing is a field of the page, with its own address and its facts.
+  // (An id starting with a digit needs the attribute form in CSS.)
+  const printing = page.locator('[id="3d-printing"]');
+  await expect(printing).toBeAttached();
+  for (const fact of ["PLA", "PETG", "TPU", "STL"])
+    await expect(printing).toContainText(fact);
+  // Each of the four offers is a heading on the page too.
+  for (const [name] of OFFERS)
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
