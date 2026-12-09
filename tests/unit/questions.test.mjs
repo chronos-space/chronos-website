@@ -9,6 +9,7 @@ import {
   FINAL_YEAR,
   GENERAL,
   PRINTING,
+  SERVICES,
   answerText,
   questionsFor,
 } from "../../src/data/questions.js";
@@ -19,6 +20,7 @@ const ALL = [
   ...Object.values(BY_PROGRAM).flat(),
   ...PRINTING,
   ...FINAL_YEAR,
+  ...SERVICES,
 ];
 
 test("every question asks, and every answer is a short plain fact", () => {

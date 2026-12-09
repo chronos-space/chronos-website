@@ -6,6 +6,7 @@ import {
   FINAL_YEAR,
   GENERAL,
   PRINTING,
+  SERVICES,
 } from "../../src/data/questions.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
@@ -51,11 +52,13 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   const questions = text.slice(text.indexOf("## Questions"));
   expect(questions).toContain("### 3D printing");
   expect(questions).toContain("### Final-year projects");
+  expect(questions).toContain("### Engineering services");
   for (const item of [
     ...GENERAL,
     ...Object.values(BY_PROGRAM).flat(),
     ...PRINTING,
     ...FINAL_YEAR,
+    ...SERVICES,
   ])
     expect(questions).toContain(`- ${item.q} ${item.a}`);
   expect(text).toMatch(/^In the lab: 3 Bambu Lab A1 Combo 3D printers, /m);

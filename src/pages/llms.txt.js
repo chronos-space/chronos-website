@@ -22,6 +22,7 @@ import {
   FINAL_YEAR,
   GENERAL,
   PRINTING,
+  SERVICES,
   answerText,
 } from "../data/questions.js";
 
@@ -71,6 +72,7 @@ export function GET({ site }) {
     ...[
       ["About Chronos", GENERAL],
       ...programs.map((p) => [p.title, BY_PROGRAM[p.n] ?? []]),
+      ["Engineering services", SERVICES],
       ["Final-year projects", FINAL_YEAR],
       ["3D printing", PRINTING],
     ].flatMap(([heading, items]) => [
