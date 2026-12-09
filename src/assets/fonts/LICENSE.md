@@ -22,13 +22,13 @@ and widths the redesign uses, with fontTools (`subset`, then
 `varLib.instancer`). Their rules are in
 [`src/styles/redesign/fonts.css`](../../styles/redesign/fonts.css).
 
-| File                            | Font                                                                | Copyright                                                                                                                | Source                                                                  |
-| ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `archivo-latin.woff2`           | Archivo, variable: weight 500–900, width 100–125%; Latin subset     | Copyright 2020 The Archivo Project Authors ([Omnibus-Type/Archivo](https://github.com/Omnibus-Type/Archivo))             | `@fontsource-variable/archivo`, `archivo-latin-wdth-normal.woff2`       |
-| `figtree-latin.woff2`           | Figtree, variable: weight 400–800; Latin subset                     | Copyright 2022 The Figtree Project Authors ([erikdkennedy/figtree](https://github.com/erikdkennedy/figtree))             | `@fontsource-variable/figtree`, `figtree-latin-wght-normal.woff2`       |
-| `newsreader-italic-latin.woff2` | Newsreader Italic, variable: weight 400–500; basic Latin and quotes | Copyright 2020 The Newsreader Project Authors ([productiontype/Newsreader](http://github.com/productiontype/Newsreader)) | `@fontsource-variable/newsreader`, `newsreader-latin-wght-italic.woff2` |
+| File                              | Font                                                                            | Copyright                                                                                                                    | Source                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `bricolage-grotesque-latin.woff2` | Bricolage Grotesque, variable: weight 600–800, optical size 12–96; Latin subset | Copyright 2022 The Bricolage Grotesque Project Authors ([ateliertriay/bricolage](https://github.com/ateliertriay/bricolage)) | `@fontsource-variable/bricolage-grotesque`, `bricolage-grotesque-latin-opsz-normal.woff2` |
+| `figtree-latin.woff2`             | Figtree, variable: weight 400–800; Latin subset                                 | Copyright 2022 The Figtree Project Authors ([erikdkennedy/figtree](https://github.com/erikdkennedy/figtree))                 | `@fontsource-variable/figtree`, `figtree-latin-wght-normal.woff2`                         |
+| `newsreader-italic-latin.woff2`   | Newsreader Italic, variable: weight 400–500; basic Latin and quotes             | Copyright 2020 The Newsreader Project Authors ([productiontype/Newsreader](http://github.com/productiontype/Newsreader))     | `@fontsource-variable/newsreader`, `newsreader-latin-wght-italic.woff2`                   |
 
-Their licence texts: [`OFL-Archivo.txt`](OFL-Archivo.txt),
+Their licence texts: [`OFL-BricolageGrotesque.txt`](OFL-BricolageGrotesque.txt),
 [`OFL-Figtree.txt`](OFL-Figtree.txt) and
 [`OFL-Newsreader.txt`](OFL-Newsreader.txt) (from the same packages).
 

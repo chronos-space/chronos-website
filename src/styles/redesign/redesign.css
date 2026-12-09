@@ -23,7 +23,7 @@
   --blue: #3c82a2;
   --nav: 72px;
   --pad: clamp(20px, 4vw, 56px);
-  --display: archivo, system-ui, sans-serif;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
   --text: figtree, system-ui, sans-serif;
   --serif: newsreader, georgia, serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -202,9 +202,8 @@ section:focus {
   font-family: var(--display);
   font-size: clamp(2.3rem, 5vw, 4.8rem);
   font-weight: 800;
-  font-stretch: 125%;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -212,7 +211,6 @@ section:focus {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-stretch: normal;
   letter-spacing: -0.01em;
   color: var(--accent);
 }
@@ -418,7 +416,6 @@ section:focus {
   font-family: var(--display);
   font-size: 1.4rem;
   font-weight: 750;
-  font-stretch: 112%;
   text-decoration: none;
 }
 
@@ -494,8 +491,7 @@ section:focus {
   color: #fff;
   font-family: var(--display);
   font-size: clamp(2.6rem, 6.4vw, 6.6rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
 }
@@ -579,8 +575,7 @@ section:focus {
   color: #fff;
   font-family: var(--display);
   font-size: clamp(2rem, 4.2vw, 4rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   line-height: 0.98;
   letter-spacing: -0.035em;
 }
@@ -625,8 +620,7 @@ section:focus {
   color: #fff;
   font-family: var(--display);
   font-size: clamp(2rem, 4vw, 3.4rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -1074,7 +1068,6 @@ section:focus {
   font-family: var(--display);
   font-size: 1.25rem;
   font-weight: 800;
-  font-stretch: 112%;
   line-height: 1.12;
   letter-spacing: -0.015em;
 }
@@ -1130,8 +1123,7 @@ section:focus {
   margin: 6px 0 0;
   font-family: var(--display);
   font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -1204,8 +1196,7 @@ section:focus {
   fill: var(--ink);
   font-family: var(--display);
   font-size: 60px;
-  font-weight: 850;
-  font-stretch: 100%;
+  font-weight: 800;
   letter-spacing: -1px;
 }
 
@@ -1250,7 +1241,6 @@ section:focus {
   font-family: var(--display);
   font-size: 1.1rem;
   font-weight: 750;
-  font-stretch: 112%;
   line-height: 1.2;
 }
 
@@ -1285,8 +1275,7 @@ section:focus {
   margin: 0;
   font-family: var(--display);
   font-size: clamp(1.3rem, 2vw, 1.8rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   letter-spacing: -0.03em;
 }
 
@@ -1362,8 +1351,7 @@ section:focus {
   margin: 8px 0 0;
   font-family: var(--display);
   font-size: clamp(1.8rem, 3vw, 2.6rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -1483,8 +1471,7 @@ section:focus {
   color: rgb(227 236 239 / 22%);
   font-family: var(--display);
   font-size: clamp(2.2rem, 4vw, 3.4rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   filter: none;
 }
 
@@ -1500,14 +1487,12 @@ section:focus {
   font-family: var(--text);
   font-size: 11px;
   font-weight: 700;
-  font-stretch: normal;
 }
 
 .print .who {
   font-family: var(--display);
   font-size: 1.25rem;
   font-weight: 800;
-  font-stretch: 112%;
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -1555,8 +1540,7 @@ section:focus {
   display: block;
   font-family: var(--display);
   font-size: clamp(4.5rem, 11vw, 9.5rem);
-  font-weight: 850;
-  font-stretch: 125%;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 0.92;
   letter-spacing: -0.04em;
@@ -1676,7 +1660,6 @@ section:focus {
   font-family: var(--display);
   font-size: clamp(1.25rem, 2.2vw, 1.8rem);
   font-weight: 750;
-  font-stretch: 112%;
   letter-spacing: -0.01em;
 }
 
@@ -1824,7 +1807,6 @@ section:focus {
   font-family: var(--display);
   font-size: clamp(1.4rem, 2.6vw, 2.2rem);
   font-weight: 800;
-  font-stretch: 112%;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
