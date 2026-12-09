@@ -258,6 +258,14 @@
   grid-column: 1 / -1;
 }
 
+/* On a short screen the story's last caption has no room for the start
+   date: it stays in the program's details below. */
+@media (max-height: 700px) {
+  .story-caption .story-fact-wide {
+    display: none;
+  }
+}
+
 .story-cta {
   display: inline-flex;
   align-items: center;
