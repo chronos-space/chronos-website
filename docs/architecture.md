@@ -149,7 +149,9 @@ an object that turns as its panel crosses the screen, drawn from the
 exhibit films' frames (3D printing is the Chronos gear being printed, in
 CSS). On a large screen the section holds still while scrolling slides the
 panels sideways; on a phone, with reduced motion or without JavaScript it's
-a row to swipe or scroll. The glove in Products is an exhibit film
+a row to swipe or scroll. A service with a page of its own (a route name
+as `services.js`' third field) links to it from its panel. The glove in
+Products is an exhibit film
 (`src/components/lab/Film.astro`).
 
 Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the

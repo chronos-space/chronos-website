@@ -967,6 +967,11 @@ section:focus {
   width: 100%;
 }
 
+/* Pinned, the heading shares the screen with the panels: a size smaller. */
+.reel.pinned .reel-head .display {
+  font-size: clamp(2.1rem, 3.8vw, 3.8rem);
+}
+
 .reel-view {
   margin-top: 28px;
   overflow-x: auto;
@@ -1002,8 +1007,8 @@ section:focus {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
   gap: 32px;
   align-items: center;
-  height: min(58vh, 540px);
-  min-height: 380px;
+  height: min(54vh, 540px);
+  min-height: 360px;
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: 28px;
@@ -1052,6 +1057,11 @@ section:focus {
   color: var(--ink-2);
   font-size: 13px;
   font-weight: 700;
+}
+
+.reel-more {
+  display: inline-block;
+  margin-top: 16px;
 }
 
 /* The object's ground: a cutting mat, a faint engineering grid. */
@@ -1348,6 +1358,19 @@ section:focus {
 
   .reel-rail button b {
     font-size: 12px;
+  }
+}
+
+/* A short screen (a 1366 × 650 laptop): shorter panels, so the label clears
+   the navbar and the rail stays on screen. */
+@media (max-height: 700px) {
+  .reel-panel {
+    height: 50vh;
+    min-height: 300px;
+  }
+
+  .reel.pinned .reel-pin {
+    padding-top: calc(var(--nav) + 12px);
   }
 }
 

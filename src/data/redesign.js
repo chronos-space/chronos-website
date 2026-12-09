@@ -8,7 +8,7 @@ import { services } from "./services.js";
 import { chapters } from "./journey.js";
 import { people, personalSites } from "./people.js";
 import { enterpriseProcess, programs } from "./programs.js";
-import { programPage } from "./routes.js";
+import { programPage, url } from "./routes.js";
 
 /**
  * The homepage's own sections. Their # links stay on the page; the old
@@ -254,7 +254,7 @@ const SERVICE_EXTRA = {
 const equipmentNames = new Set(equipment.map(([, item]) => item));
 
 /** The six services, as the reel's panels show them. */
-export const LAB = services.map(([name, note], i) => {
+export const LAB = services.map(([name, note, page], i) => {
   const extra = SERVICE_EXTRA[name];
   if (!extra) throw new Error(`No render for the service "${name}"`);
   for (const item of extra.kit)
@@ -268,6 +268,8 @@ export const LAB = services.map(([name, note], i) => {
     name,
     note,
     ...extra,
+    // A service with a page of its own (services.js) links to it.
+    href: page ? url(page) : null,
     stat: counted ? [counted[1], counted[2]] : null,
   };
 });

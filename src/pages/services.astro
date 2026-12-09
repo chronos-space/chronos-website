@@ -68,7 +68,9 @@ import Title from "../components/lab/Title.astro";
             <summary>
               <span class="lab-number">0{i + 1}</span>
               <h3>{name}</h3>
-              <span class="lab-plus">+</span>
+              <span class="lab-plus" aria-hidden="true">
+                +
+              </span>
             </summary>
             <div>
               <p>{summary}</p>
