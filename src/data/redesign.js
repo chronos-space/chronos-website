@@ -4,6 +4,7 @@
 // each program, the three labelled parts of each render and the lines of the
 // ticker.
 import { equipment } from "./equipment.js";
+import { services } from "./services.js";
 import { chapters } from "./journey.js";
 import { people, personalSites } from "./people.js";
 import { enterpriseProcess, programs } from "./programs.js";
@@ -208,8 +209,67 @@ export const PATH = [
   { word: "Found", note: enterpriseProcess[4], still: "wide-4-society" },
 ];
 
-/** The lab's equipment, grouped as equipment.js lists it. */
-export const KIT = equipment.map(([group, item]) => ({ group, item }));
+/**
+ * 06 The lab, as a reel: each service (services.js), the render that stands
+ * for it ("print" is the Chronos gear being printed, drawn in CSS), the
+ * equipment it uses (equipment.js, by name) and its rail label. A count at
+ * the start of an item ("7 soldering stations") becomes the panel's big
+ * number.
+ * @type {Record<string, { exhibit: string, short: string, kit: string[] }>}
+ */
+const SERVICE_EXTRA = {
+  "Software development": {
+    exhibit: "workspace",
+    short: "Software",
+    kit: ["Design & programming"],
+  },
+  "Mechanical design": {
+    exhibit: "rover",
+    short: "Mechanical",
+    kit: ["Hand tools & mechanical assembly"],
+  },
+  "Electronics & robotics": {
+    exhibit: "circuit",
+    short: "Electronics",
+    kit: [
+      "7 soldering stations",
+      "Electronics tools & components",
+      "Educational rovers",
+    ],
+  },
+  "3D printing": {
+    exhibit: "print",
+    short: "3D printing",
+    kit: ["3 Bambu Lab A1 Combo 3D printers"],
+  },
+  "Custom engineering": { exhibit: "network", short: "Custom", kit: [] },
+  "Product development support": {
+    exhibit: "glove",
+    short: "Products",
+    kit: [],
+  },
+};
+
+const equipmentNames = new Set(equipment.map(([, item]) => item));
+
+/** The six services, as the reel's panels show them. */
+export const LAB = services.map(([name, note], i) => {
+  const extra = SERVICE_EXTRA[name];
+  if (!extra) throw new Error(`No render for the service "${name}"`);
+  for (const item of extra.kit)
+    if (!equipmentNames.has(item))
+      throw new Error(`"${item}" isn't in equipment.js`);
+  const counted = extra.kit
+    .map((item) => item.match(/^(\d+)\s+(.+)$/))
+    .find(Boolean);
+  return {
+    n: String(i + 1).padStart(2, "0"),
+    name,
+    note,
+    ...extra,
+    stat: counted ? [counted[1], counted[2]] : null,
+  };
+});
 
 /**
  * Each person's public profiles on the People section, once they agree to be

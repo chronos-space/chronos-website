@@ -1,68 +1,104 @@
 ---
-// 06 The lab: what it is, its equipment and the circuit board, turning.
-import Film from "../lab/Film.astro";
-import { KIT } from "../../data/redesign.js";
+// 06 The lab: what Chronos builds, as a reel. On a large screen the section
+// holds still while scrolling slides the services past, one panel each, and
+// each panel's object turns as it crosses (src/scripts/redesign/lab.js), as
+// the film above does. On a phone, with reduced motion or without
+// JavaScript it's a row to swipe or scroll. The objects are the exhibit
+// films' renders; 3D printing is the Chronos gear being printed, in CSS.
+// The services, their equipment and their counts come from src/data
+// (redesign.js builds LAB from services.js and equipment.js).
+import { LAB } from "../../data/redesign.js";
 import Slate from "./Slate.astro";
-
-// The equipment's icons, by item (equipment.js).
-const ICONS = {
-  "3 Bambu Lab A1 Combo 3D printers":
-    "M5 4h14v4H5zM8 8v3h8V8M12 11v3M9 17h6l1 3H8z",
-  "Hand tools & mechanical assembly":
-    "M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z",
-  "7 soldering stations":
-    "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
-  "Electronics tools & components":
-    "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h.01M11 14h.01M15 14h.01",
-  "Educational rovers": "M4 20h8M8 20v-6l5-5M13 9l4-2 2 2-2 4-4-2",
-  "Design & programming": "m8 8-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12",
-};
-const icons = new Map(Object.entries(ICONS));
-const kit = KIT.map((k) => ({ ...k, icon: icons.get(k.item) }));
+import { still } from "./stills.js";
 ---
 
-<section class="band b-light" id="lab" aria-labelledby="lab-h" tabindex="-1">
-  <div class="wrap sect">
-    <div>
+<section class="reel b-light" id="lab" aria-labelledby="lab-h" tabindex="-1">
+  <div class="reel-pin">
+    <div class="wrap reel-head">
       <Slate n="06" label="The lab" />
       <h2 class="display" id="lab-h">
-        A place to make things in <em>Lebanon</em>.
+        What we build <em>here</em>.
       </h2>
-      <p class="lead">
-        Chronos brings <span class="hl">workbenches, tools and engineers</span>
-        together: for hands-on programs, university projects that become
-        products, and engineering work for businesses. What the services earn
-        goes back into the lab.
-      </p>
-      <ul class="kit">
-        {kit.map(({ group, item, icon }) => (
-          <li>
-            <span class="ic" aria-hidden="true">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d={icon} />
-              </svg>
-            </span>
-            <span>
-              <b>{item}</b>
-              <span>{group}</span>
-            </span>
+    </div>
+    <div class="reel-view" role="region" aria-label="Services" tabindex="0">
+      <ol class="reel-track">
+        {LAB.map((s) => (
+          <li class="reel-panel">
+            <div class="reel-copy">
+              <span class="reel-n" aria-hidden="true">
+                {s.n}
+              </span>
+              <h3>{s.name}</h3>
+              <p>{s.note}</p>
+              {s.kit.length > 0 && (
+                <ul class="reel-kit">
+                  {s.kit.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div class="reel-vis">
+              {s.exhibit === "print" ? (
+                <div class="reel-print" aria-hidden="true">
+                  <div class="reel-print-box">
+                    <span class="reel-print-part" />
+                    <span class="reel-print-head" />
+                  </div>
+                  <span class="reel-print-bed" />
+                </div>
+              ) : (
+                <div
+                  class:list={["reel-obj", { ink: s.exhibit === "network" }]}
+                >
+                  <img
+                    src={still(s.exhibit)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <canvas data-spin={s.exhibit} aria-hidden="true" />
+                </div>
+              )}
+              {s.stat && (
+                <p class="reel-stat">
+                  <b>{s.stat[0]}</b>
+                  <span>{s.stat[1]}</span>
+                </p>
+              )}
+            </div>
           </li>
         ))}
-      </ul>
+        <li class="reel-panel reel-end">
+          <p class="reel-end-big">Got something to build?</p>
+          <a
+            class="pill red"
+            href="#contact"
+            data-topic="Business / technical services"
+          >
+            Bring us a project
+          </a>
+          <p class="reel-fine">
+            Visits by appointment. What the services earn goes back into the
+            lab.
+          </p>
+        </li>
+      </ol>
     </div>
-    <Film
-      kind="circuit"
-      class="pic"
-      label="A circuit board, a render, turning as it crosses the screen."
-    />
+    <div class="wrap reel-foot">
+      <div class="reel-rail">
+        <i aria-hidden="true"></i>
+        {LAB.map((s, i) => (
+          <button type="button" data-i={i}>
+            <b>{s.n}</b> {s.short}
+          </button>
+        ))}
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  import { startLab } from "../../scripts/redesign/lab.js";
+  startLab();
+</script>
