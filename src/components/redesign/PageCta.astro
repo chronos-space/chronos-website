@@ -1,0 +1,33 @@
+---
+// The end of one of the redesign's other pages: a dark band with the way in,
+// the homepage's contact form ("/#contact"), and the lab's email and WhatsApp.
+//
+// Slots: the default slot (the heading's words, with one <em>), copy (a
+// sentence under it).
+import { EMAIL, PHONE, WHATSAPP } from "../../data/identity.js";
+---
+
+<section class="band b-deep page-cta" aria-labelledby="page-cta-h">
+  <div class="dither" aria-hidden="true"></div>
+  <div class="wrap page-cta-in">
+    <div>
+      <h2 class="display" id="page-cta-h">
+        <slot />
+      </h2>
+      <p class="lead">
+        <slot name="copy" />
+      </p>
+    </div>
+    <div class="page-cta-acts">
+      <a class="pill red" href="/#contact">
+        Talk to us
+      </a>
+      <a class="page-cta-line" href={`mailto:${EMAIL}`}>
+        {EMAIL}
+      </a>
+      <a class="page-cta-line" href={WHATSAPP}>
+        WhatsApp {PHONE}
+      </a>
+    </div>
+  </div>
+</section>

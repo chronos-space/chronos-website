@@ -48,7 +48,8 @@ it, the homepage is the redesign: `src/pages/index.astro` with
 `src/layouts/RedesignLayout.astro`, `src/components/redesign/`,
 `src/scripts/redesign/`, `src/styles/redesign/` and `src/data/redesign.js`
 (built from the same content as the rest of the site). The other pages still
-use `BaseLayout` and the old design until they're redesigned. Keep work for
+use `BaseLayout` and the old design until they're redesigned; redesigned
+pages use `src/layouts/RedesignPage.astro` (see `docs/architecture.md`). Keep work for
 the live site on `development` as before, and merge `development` into the
 redesign branch now and then so it doesn't drift.
 

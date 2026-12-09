@@ -22,6 +22,12 @@ export function scrollToY(y) {
   else scrollTo({ top: y, behavior: reduced.matches ? "auto" : "smooth" });
 }
 
+/** Go straight to a position, with no glide (coming back to the homepage). */
+export function jumpToY(y) {
+  if (lenis) lenis.scrollTo(y, { immediate: true });
+  else scrollTo({ top: y, behavior: "instant" });
+}
+
 /** Scroll an element to just under the navbar, as a # link does. */
 export function scrollToElement(el) {
   scrollToY(el.getBoundingClientRect().top + scrollY - barHeight());

@@ -1,14 +1,16 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Cta from "../components/lab/Cta.astro";
-import Label from "../components/lab/Label.astro";
-import LabLink from "../components/lab/LabLink.astro";
-import LabPage from "../components/lab/LabPage.astro";
-import Masthead from "../components/lab/Masthead.astro";
-import Questions from "../components/lab/Questions.astro";
-import SectionHead from "../components/lab/SectionHead.astro";
-import { route } from "../data/routes.js";
-import { services } from "../data/services.js";
+// Services: the page for businesses (SEO-GEO roadmap item 10). What the lab
+// does for them, who it's for and on what terms (src/data/engineering.js),
+// then the fields of work (services.js) as an index, each with its own
+// address (/services/#<field>) where the homepage's reel leads, and the
+// questions. In the redesign's look (RedesignPage): its way back leads to
+// the homepage's What we build.
+import FieldIndex from "../components/redesign/FieldIndex.astro";
+import PageCta from "../components/redesign/PageCta.astro";
+import PageHead from "../components/redesign/PageHead.astro";
+import QA from "../components/redesign/QA.astro";
+import Slate from "../components/redesign/Slate.astro";
+import RedesignPage from "../layouts/RedesignPage.astro";
 import {
   CLIENTS,
   CONFIDENTIAL,
@@ -16,131 +18,118 @@ import {
   TERMS,
   WHERE,
 } from "../data/engineering.js";
-import Title from "../components/lab/Title.astro";
+import { route } from "../data/routes.js";
+
+const page = route("services");
+const facts = [
+  ["Status", "Open now"],
+  ["For", CLIENTS.join(", ")],
+  ["Where", WHERE],
+  ["Confidentiality", CONFIDENTIAL],
+  ["Each job", TERMS],
+];
+const AUDIENCES = [
+  {
+    label: "Individuals & teams",
+    title: ["Develop your", "idea"],
+    copy: "Discuss engineering assistance, prototyping guidance, software-related work, and technical consultation.",
+    link: "Discuss your needs",
+  },
+  {
+    label: "Businesses & institutions",
+    title: ["Strengthen your", "capacity"],
+    copy: "Software, mechanical design, electronic and robotic systems, custom engineering, and product development support.",
+    link: "Discuss a technical brief",
+  },
+];
 ---
 
-<BaseLayout route={route("services")}>
-  <LabPage name="services">
-    <Masthead index="ENGINEERING / SERVICES">
-      <Fragment slot="title">
-        EXPERTISE.
-        <br />
-        <em>PUT TO WORK.</em>
-      </Fragment>
-      Electronics and embedded systems, machines and automation, software, and
-      product design and prototyping, for factories, startups, farms and
-      institutions. The lab’s engineers work from Beirut, for clients across
-      Lebanon and abroad. What the services earn goes back into the lab.
-    </Masthead>
-    <section class="lab-section lab-tone lab-detail-grid">
-      <aside>
-        <Label>IN SHORT</Label>
-        <Title as="h2">Engineering services</Title>
-        <dl class="lab-facts">
-          <div>
-            <dt>STATUS</dt>
-            <dd>Open now</dd>
-          </div>
-          <div>
-            <dt>FOR</dt>
-            <dd>{CLIENTS.join(", ")}</dd>
-          </div>
-          <div>
-            <dt>WHERE</dt>
-            <dd>{WHERE}</dd>
-          </div>
-          <div>
-            <dt>CONFIDENTIALITY</dt>
-            <dd>{CONFIDENTIAL}</dd>
-          </div>
-          <div>
-            <dt>EACH JOB</dt>
-            <dd>{TERMS}</dd>
-          </div>
-        </dl>
-      </aside>
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      Expertise. Put to <em>work</em>.
+    </Fragment>
+    Electronics and embedded systems, machines and automation, software, and
+    product design and prototyping, for factories, startups, farms and
+    institutions. The lab’s engineers work from Beirut, for clients across
+    Lebanon and abroad. What the services earn goes back into the lab.
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href="/#contact">
+        Describe the job
+      </a>
+      <a class="more" href="#fields">
+        The fields of work
+      </a>
+    </div>
+  </PageHead>
+
+  <section class="band b-alt" aria-labelledby="short-h">
+    <div class="wrap page-cols">
       <div>
-        <Label>WHAT BUSINESSES HIRE US FOR</Label>
-        <div class="lab-origins">
+        <Slate label="In short" />
+        <h2 id="short-h">Engineering services</h2>
+        <dl class="facts">
+          {facts.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div class="page-prose">
+        <h3>What businesses hire us for</h3>
+        <div class="offers">
           {OFFERS.map(([name, what]) => (
             <article>
-              <h3>{name}</h3>
+              <h4>{name}</h4>
               <p>{what}.</p>
             </article>
           ))}
         </div>
-        <LabLink to="contact" primary>
-          Describe the job
-        </LabLink>
       </div>
-    </section>
-    <section class="lab-section">
-      <div class="lab-service-audiences">
+    </div>
+  </section>
+
+  <section class="band b-light" aria-label="Who it's for">
+    <div class="wrap audiences">
+      {AUDIENCES.map((a) => (
         <article>
-          <Label>INDIVIDUALS & TEAMS</Label>
-          <Title as="h2">
-            DEVELOP
-            <br />
-            YOUR <em>IDEA.</em>
-          </Title>
-          <p>
-            Discuss engineering assistance, prototyping guidance,
-            software-related work, and technical consultation.
-          </p>
-          <LabLink to="contact">Discuss your needs</LabLink>
+          <Slate label={a.label} />
+          <h2 class="display">
+            {a.title[0]} <em>{a.title[1]}</em>.
+          </h2>
+          <p class="lead">{a.copy}</p>
+          <a class="more" href="/#contact">
+            {a.link}
+          </a>
         </article>
-        <article>
-          <Label>BUSINESSES & INSTITUTIONS</Label>
-          <Title as="h2">
-            STRENGTHEN
-            <br />
-            YOUR <em>CAPACITY.</em>
-          </Title>
-          <p>
-            Software, mechanical design, electronic and robotic systems, custom
-            engineering, and product development support.
-          </p>
-          <LabLink to="contact">Discuss a technical brief</LabLink>
-        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="band b-alt" id="fields" aria-labelledby="fields-h">
+    <div class="wrap">
+      <Slate label="Fields of work" />
+      <div class="head-row">
+        <h2 class="display" id="fields-h">
+          Engineering, in <em>context</em>.
+        </h2>
+        <p class="lead">
+          Done by the lab’s team. Each job’s scope and timing are agreed before
+          work starts.
+        </p>
       </div>
-    </section>
-    <section class="lab-section lab-tone">
-      <SectionHead
-        label="FIELDS OF WORK"
-        copy="Done by the lab’s team. Each job’s scope and timing are agreed before work starts."
-      >
-        ENGINEERING,
-        <br />
-        <em>IN CONTEXT.</em>
-      </SectionHead>
-      <div class="lab-service-list">
-        {services.map(([name, summary, page], i) => (
-          <details>
-            <summary>
-              <span class="lab-number">0{i + 1}</span>
-              <h3>{name}</h3>
-              <span class="lab-plus" aria-hidden="true">
-                +
-              </span>
-            </summary>
-            <div>
-              <p>{summary}</p>
-              <p>
-                Define the technical need, constraints, and intended use with
-                the team before agreeing a scope.
-              </p>
-              {page && <LabLink to={page}>{name} in detail</LabLink>}
-              <LabLink to="contact">Start with a brief</LabLink>
-            </div>
-          </details>
-        ))}
-      </div>
-    </section>
-    <Questions name="services" />
-    <Cta copy="Tell us what you need to develop, test, or improve.">
-      A REAL CHALLENGE.
-      <br />
-      <em>A SHARED BRIEF.</em>
-    </Cta>
-  </LabPage>
-</BaseLayout>
+      <FieldIndex extra="Define the technical need, constraints, and intended use with the team before agreeing a scope." />
+    </div>
+  </section>
+
+  <QA name="services" />
+
+  <PageCta>
+    A real challenge. A shared <em>brief</em>.
+    <Fragment slot="copy">
+      Tell us what you need to develop, test, or improve.
+    </Fragment>
+  </PageCta>
+</RedesignPage>

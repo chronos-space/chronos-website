@@ -114,12 +114,24 @@ test("the space lists its areas of work", async ({ page }) => {
   }
 });
 
-test("service details open", async ({ page }) => {
+test("the fields of work open one at a time, and each has its own address", async ({
+  page,
+}) => {
   await go(page, "services");
-  await page.locator(".lab-service-list summary").first().click();
-  await expect(
-    page.locator(".lab-service-list details").first(),
-  ).toHaveAttribute("open", "");
+  const rows = page.locator("[data-fields] .fi-row");
+  await expect(rows).toHaveCount(services.length);
+  await expect(rows.first()).toHaveClass(/\bon\b/);
+  await rows.nth(2).locator(".fi-head").click();
+  await expect(rows.nth(2)).toHaveClass(/\bon\b/);
+  await expect(rows.nth(2).locator(".fi-head")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(rows.first()).not.toHaveClass(/\bon\b/);
+  // The homepage's reel leads to a field by its address; it opens there.
+  const id = await rows.nth(4).getAttribute("id");
+  await page.goto(`${hrefFor("services")}#${id}`);
+  await expect(page.locator(`[id="${id}"]`)).toHaveClass(/\bon\b/);
 });
 
 test("the team", async ({ page }) => {
@@ -419,9 +431,32 @@ test("the mobile menu opens, closes with Escape, and closes on navigation", asyn
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
-  await page.locator(`#nav a[href="${hrefFor("services")}"]`).click();
-  await expectAt(page, "services");
+  await page.locator(`#nav a[href="${hrefFor("projects")}"]`).click();
+  await expectAt(page, "projects");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the redesigned pages have the homepage's navbar and a way back to their section", async ({
+  page,
+}) => {
+  await go(page, "3d-printing");
+  // The navbar leads to the homepage's sections and marks this page's.
+  await expect(page.locator('.bar-nav a[href="/#lab"]')).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  // The trail matches the structured data's (Home, Services, 3D printing).
+  await expect(page.locator(".page-trail li")).toHaveText([
+    "Home",
+    "Services",
+    "3D printing",
+  ]);
+  // Back: to the homepage's What we build.
+  const back = page.locator("[data-back]");
+  await expect(back).toHaveAttribute("href", "/#lab");
+  await back.click();
+  await expect(page).toHaveURL(/\/#lab$/);
+  await expect(page.locator("#lab")).toBeAttached();
 });
 
 test("the homepage's People section is a print for each person, with their links where given", async ({

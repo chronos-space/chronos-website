@@ -1,0 +1,40 @@
+---
+// The frame of the redesign's other pages (feature/redesign): the shared
+// head, the homepage's own navbar and footer (their links lead back to its
+// sections) and the same stylesheet, so every page looks like the homepage.
+// Each page starts with PageHead (its back link, trail and title). Light is
+// the first look, as everywhere.
+import Head from "../components/Head.astro";
+import Footer from "../components/redesign/Footer.astro";
+import Header from "../components/redesign/Header.astro";
+import bricolage from "../assets/fonts/bricolage-grotesque-latin.woff2?url";
+import figtree from "../assets/fonts/figtree-latin.woff2?url";
+import { sectionOf } from "../data/redesign.js";
+import "../styles/redesign/fonts.css";
+import "../styles/redesign/redesign.css";
+
+// Props: route, the page from src/data/routes.js.
+const { route } = Astro.props;
+const section = sectionOf(route);
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <Head route={route} theme="light" fonts={[bricolage, figtree]} />
+  </head>
+  <body class="sub">
+    <a class="skip-link" href="#app">
+      Skip to content
+    </a>
+    <Header base="/" current={section.id} />
+    <main id="app" tabindex="-1">
+      <slot />
+    </main>
+    <Footer base="/" />
+    <script>
+      // Every page starts at the top, as it always has.
+      history.scrollRestoration = "manual";
+    </script>
+  </body>
+</html>

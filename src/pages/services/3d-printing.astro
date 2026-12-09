@@ -2,16 +2,13 @@
 // 3D printing and prototyping: one of the services, on its own page because
 // people search for it ("3D printing Beirut"). Answer first: what, in which
 // materials, from which files, how to get the parts. The facts are in
-// src/data/printing.js; the questions in questions.js.
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import Cta from "../../components/lab/Cta.astro";
-import Label from "../../components/lab/Label.astro";
-import LabLink from "../../components/lab/LabLink.astro";
-import LabPage from "../../components/lab/LabPage.astro";
-import Masthead from "../../components/lab/Masthead.astro";
-import Questions from "../../components/lab/Questions.astro";
-import SectionHead from "../../components/lab/SectionHead.astro";
-import Title from "../../components/lab/Title.astro";
+// src/data/printing.js; the questions in questions.js. In the redesign's
+// look (RedesignPage): its way back leads to the homepage's What we build.
+import PageCta from "../../components/redesign/PageCta.astro";
+import PageHead from "../../components/redesign/PageHead.astro";
+import QA from "../../components/redesign/QA.astro";
+import Slate from "../../components/redesign/Slate.astro";
+import RedesignPage from "../../layouts/RedesignPage.astro";
 import {
   COLOURS,
   DELIVERY,
@@ -23,103 +20,120 @@ import {
   TIME,
   USES,
 } from "../../data/printing.js";
-import { route } from "../../data/routes.js";
+import { route, url } from "../../data/routes.js";
+
+const page = route("3d-printing");
+const facts = [
+  ["Materials", MATERIALS.map(([m]) => m).join(", ")],
+  ["Colours", COLOURS],
+  ["Files", FILES.join(", ")],
+  ["Printers", PRINTERS],
+  ["Your parts", DELIVERY],
+  ["Time", TIME],
+];
+const materials = MATERIALS.map(
+  ([m, use]) => `${m}: ${use.toLowerCase()}.`,
+).join(" ");
+const steps = STEPS.map(([step, what], i) => ({
+  step,
+  what,
+  n: String(i + 1).padStart(2, "0"),
+}));
+// "3 Bambu Lab A1 Combo 3D printers": the count, as the reel shows it.
+const counted = PRINTERS.match(/^(\d+)\s+(.+)$/);
 ---
 
-<BaseLayout route={route("3d-printing")}>
-  <LabPage name="program-detail">
-    <Masthead index="SERVICES / 3D PRINTING">
-      <Fragment slot="title">
-        3D PRINTING
-        <br />
-        <em>IN BEIRUT.</em>
-      </Fragment>
-      Prototypes, replacement parts, enclosures and models, printed at the
-      Chronos lab in Makdisi, Beirut, in PLA, PETG or flexible TPU, in up to
-      four colours. Send a 3D file, or a sketch or an idea and the team designs
-      the part.
-      <LabLink slot="extra" to="services">
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      3D printing in <em>Beirut</em>.
+    </Fragment>
+    Prototypes, replacement parts, enclosures and models, printed at the Chronos
+    lab in Makdisi, Beirut, in PLA, PETG or flexible TPU, in up to four colours.
+    Send a 3D file, or a sketch or an idea and the team designs the part.
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href="/#contact">
+        Send your file or idea
+      </a>
+      <a class="more" href={url("services")}>
         All services
-      </LabLink>
-    </Masthead>
-    <section class="lab-section lab-detail-grid">
-      <aside>
-        <Label>IN SHORT</Label>
-        <Title as="h2">3D printing and prototyping</Title>
-        <dl class="lab-facts">
-          <div>
-            <dt>MATERIALS</dt>
-            <dd>{MATERIALS.map(([m]) => m).join(", ")}</dd>
-          </div>
-          <div>
-            <dt>COLOURS</dt>
-            <dd>{COLOURS}</dd>
-          </div>
-          <div>
-            <dt>FILES</dt>
-            <dd>{FILES.join(", ")}</dd>
-          </div>
-          <div>
-            <dt>PRINTERS</dt>
-            <dd>{PRINTERS}</dd>
-          </div>
-          <div>
-            <dt>YOUR PARTS</dt>
-            <dd>{DELIVERY}</dd>
-          </div>
-          <div>
-            <dt>TIME</dt>
-            <dd>{TIME}</dd>
-          </div>
-        </dl>
-      </aside>
+      </a>
+    </div>
+    <div slot="visual" class="reel-vis page-print">
+      <div class="reel-print" aria-hidden="true">
+        <div class="reel-print-box">
+          <span class="reel-print-part"></span>
+          <span class="reel-print-head"></span>
+        </div>
+        <span class="reel-print-bed"></span>
+      </div>
+      {counted && (
+        <p class="reel-stat">
+          <b>{counted[1]}</b>
+          <span>{counted[2]}</span>
+        </p>
+      )}
+    </div>
+  </PageHead>
+
+  <section class="band b-alt" aria-labelledby="short-h">
+    <div class="wrap page-cols">
       <div>
-        <p class="lab-lead">
+        <Slate label="In short" />
+        <h2 id="short-h">3D printing and prototyping</h2>
+        <dl class="facts">
+          {facts.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div class="page-prose">
+        <p class="lead">
           For individuals, students, businesses and institutions: a first
           prototype, parts for a university or final-year project, a replacement
           for a broken or hard-to-find part, an enclosure for electronics, or a
           model. {DESIGN}.
         </p>
-        <Label>WHAT WE PRINT</Label>
-        <ul class="lab-subjects">
+        <h3>What we print</h3>
+        <ul class="chips">
           {USES.map(([name]) => (
             <li>{name}</li>
           ))}
         </ul>
-        <div class="lab-objective">
-          <Label>MATERIALS</Label>
-          <p>
-            {MATERIALS.map(([m, use]) => `${m}: ${use.toLowerCase()}.`).join(
-              " ",
-            )}
-          </p>
-        </div>
-        <LabLink to="contact" primary>
-          Send your file or idea
-        </LabLink>
+        <h3>Materials</h3>
+        <p>{materials}</p>
       </div>
-    </section>
-    <section class="lab-section lab-tone">
-      <SectionHead label="HOW IT WORKS">
-        FROM FILE
-        <br />
-        <em>TO PART.</em>
-      </SectionHead>
-      <ol class="lab-process" aria-label="How a 3D printing job goes">
-        {STEPS.map(([step, what], i) => (
+    </div>
+  </section>
+
+  <section class="band b-light" aria-labelledby="how-h">
+    <div class="wrap">
+      <Slate label="How it works" />
+      <h2 class="display" id="how-h">
+        From file to <em>part</em>.
+      </h2>
+      <ol class="page-steps" aria-label="How a 3D printing job goes">
+        {steps.map((s) => (
           <li>
-            <span>0{i + 1}</span>
-            <strong>{step}</strong>
-            <small>{what}</small>
+            <b aria-hidden="true">{s.n}</b>
+            <strong>{s.step}</strong>
+            <span>{s.what}</span>
           </li>
         ))}
       </ol>
-    </section>
-    <Questions name="3d-printing" />
-    <Cta copy="Send your file, sketch or idea on WhatsApp, by email or here: the team replies with what it needs to scope the job.">
-      SEND A FILE.
-      <br />
-      GET A <em>PART.</em>
-    </Cta>
-  </LabPage>
-</BaseLayout>
+    </div>
+  </section>
+
+  <QA name="3d-printing" tone />
+
+  <PageCta>
+    Send a file. Get a <em>part</em>.
+    <Fragment slot="copy">
+      Send your file, sketch or idea on WhatsApp, by email or here: the team
+      replies with what it needs to scope the job.
+    </Fragment>
+  </PageCta>
+</RedesignPage>

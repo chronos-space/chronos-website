@@ -19,14 +19,18 @@ import {
 } from "../../data/identity.js";
 import { PROGRAMS } from "../../data/redesign.js";
 
+// Props: base, "/" on the other pages, so the links lead to the homepage's
+// sections.
+const { base = "" } = Astro.props;
+
 const year = new Date().getFullYear();
 const SECTIONS = [
-  ["#story", "Our story"],
-  ["#lab", "The lab"],
-  ["#products", "Products"],
-  ["#people", "People"],
-  ["#contact", "Contact"],
-];
+  ["story", "Our story"],
+  ["lab", "The lab"],
+  ["products", "Products"],
+  ["people", "People"],
+  ["contact", "Contact"],
+].map(([id, text]) => [`${base}#${id}`, text]);
 ---
 
 <footer class="footer curtain" id="curtain">
@@ -48,7 +52,7 @@ const SECTIONS = [
         <ul>
           {PROGRAMS.map((p) => (
             <li>
-              <a href="#programs" data-program={p.slug}>
+              <a href={`${base}#programs`} data-program={p.slug}>
                 {p.title}
               </a>
             </li>
