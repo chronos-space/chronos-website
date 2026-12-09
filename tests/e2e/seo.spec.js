@@ -257,7 +257,8 @@ test("the Services page describes its engineering services and their offers", as
   );
   expect(offers).toEqual([...OFFERS.map(([name]) => name), "3D printing"]);
   // 3D printing is a field of the page, with its own address and its facts.
-  const printing = page.locator("#3d-printing");
+  // (An id starting with a digit needs the attribute form in CSS.)
+  const printing = page.locator('[id="3d-printing"]');
   await expect(printing).toBeAttached();
   for (const fact of ["PLA", "PETG", "TPU", "STL"])
     await expect(printing).toContainText(fact);
