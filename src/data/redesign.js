@@ -48,7 +48,11 @@ export const FILM = chapters.map((c, i) => ({
   alt: c.alt,
 }));
 
-/** The render that stands for each program, and the topic its button picks. */
+/**
+ * The render that stands for each program, the topic its button picks, and
+ * a page of its own to link to besides the program's (`also`: a route name
+ * and its words).
+ */
 const PROGRAM_EXTRA = {
   "pre-university": {
     exhibit: "rover",
@@ -56,7 +60,11 @@ const PROGRAM_EXTRA = {
     team: "No more than three",
   },
   "applied-skills": { exhibit: "network", topic: "Academic programs" },
-  "product-development": { exhibit: "glove", topic: "Product development" },
+  "product-development": {
+    exhibit: "glove",
+    topic: "Product development",
+    also: ["final-year-projects", "Final-year projects"],
+  },
   consulting: { exhibit: "workspace", topic: "Business / technical services" },
 };
 
@@ -69,6 +77,7 @@ export const PROGRAMS = programs.map((p) => {
     title: p.title,
     audience: p.aud,
     summary: p.summary,
+    also: extra.also ? { href: url(extra.also[0]), text: extra.also[1] } : null,
     signup: p.signup ?? null,
     subjects: p.subjects,
     exhibit: extra.exhibit,

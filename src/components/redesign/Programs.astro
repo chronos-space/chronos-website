@@ -78,6 +78,11 @@ import { still } from "./stills.js";
               <a class="more" href={p.page}>
                 The program in full
               </a>
+              {p.also && (
+                <a class="more" href={p.also.href}>
+                  {p.also.text}
+                </a>
+              )}
             </div>
           </div>
         </div>
