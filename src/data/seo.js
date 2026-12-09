@@ -43,7 +43,7 @@ const PAGES = {
   programs: {
     title: "Programs",
     description:
-      "Four connected programs: pre-university and applied-skills training, product development and startup incubation, and engineering services. They launch gradually.",
+      "Four connected programs at Chronos in Beirut: pre-university and applied-skills training, product development and startup incubation, and engineering services.",
   },
   projects: {
     title: "Projects and product development",
@@ -53,12 +53,12 @@ const PAGES = {
   "sign-language": {
     title: "Sign Language Project",
     description:
-      "A project in development at Chronos. Its technical brief, team and stage will be published as the work is documented.",
+      "A glove that translates Lebanese Sign Language, started by the Chronos team in mid-2026 and now a working prototype.",
   },
   space: {
     title: "The space",
     description:
-      "Shared tools, workspace, and technical knowledge support hands-on training and product development.",
+      "The lab in Makdisi, Beirut: workbenches, three Bambu Lab 3D printers, seven soldering stations, educational rovers and electronics tools. Visits by appointment.",
   },
   services: {
     title: "Engineering, software and 3D printing services",

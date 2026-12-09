@@ -33,8 +33,10 @@ const jsonLd = JSON.stringify(
   structuredData({ route, site, logo: "/icon-512.png" }),
 ).replace(/</g, "\\u003c");
 
-// Previews (SITE_ENV=preview) and the 404 page must not be indexed.
-const noindex = process.env.SITE_ENV === "preview" || !route;
+// Previews (SITE_ENV=preview), the 404 page and the pages routes.js marks
+// `noindex` must not be indexed.
+const noindex =
+  process.env.SITE_ENV === "preview" || !route || route.noindex === true;
 
 // The redirect runs before anything renders, so it's inline. Its hash is
 // added to the Content-Security-Policy at build time (scripts/postbuild.mjs).

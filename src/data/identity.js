@@ -68,6 +68,12 @@ export const MAP =
   "https://www.google.com/maps/search/?api=1&query=VFWM%2BH44%2C%20Makdisi%2C%20Beirut";
 
 /**
+ * How to visit the lab (the owners, 2026-12-09): The space and llms.txt say
+ * it. No opening hours yet.
+ */
+export const VISITS = "Visits to the lab are by appointment";
+
+/**
  * Chronos's own profiles, one URL each, written exactly like this everywhere:
  * the footer links them and structured data lists them (`sameAs`), which is
  * how search engines tie the site and the profiles to one organisation.
