@@ -16,9 +16,15 @@ import { still } from "./stills.js";
   <div class="reel-pin">
     <div class="wrap reel-head">
       <Slate n="06" label="The lab" />
-      <h2 class="display" id="lab-h">
-        What we build <em>here</em>.
-      </h2>
+      <div class="head-row">
+        <h2 class="display" id="lab-h">
+          What we build <em>here</em>.
+        </h2>
+        <p class="lead">
+          Engineering work for businesses and projects across Lebanon, done at
+          our lab in Beirut.
+        </p>
+      </div>
     </div>
     <div class="reel-view" role="region" aria-label="Services" tabindex="0">
       <ol class="reel-track">
@@ -36,6 +42,11 @@ import { still } from "./stills.js";
                     <li>{item}</li>
                   ))}
                 </ul>
+              )}
+              {s.href && (
+                <a class="more reel-more" href={s.href}>
+                  More on {s.name}
+                </a>
               )}
             </div>
             <div class="reel-vis">

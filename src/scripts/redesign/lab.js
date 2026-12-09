@@ -11,7 +11,7 @@
 import { scrollToY } from "./scroll.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const wide = matchMedia("(min-width: 901px) and (min-height: 560px)");
+const wide = matchMedia("(min-width: 901px) and (min-height: 640px)");
 const clamp = (v) => Math.min(1, Math.max(0, v));
 // The share of the pinned scroll the track rests at each end, so the first
 // panel settles and the last (the call to action) stays in view a moment.
