@@ -1,8 +1,13 @@
 ---
 // The redesigned homepage's navbar: the wordmark, the page's sections in the
 // order they come, the light/dark switch and one call to action, "Talk to
-// us". Below 1100px the sections move into a menu.
+// us". Below 1100px the sections move into a menu. On the other pages
+// (RedesignPage) the same navbar leads back to the homepage's sections.
 import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
+
+// Props: base, "/" on the other pages ("" on the homepage itself); current,
+// the homepage section a page belongs to, marked in the navbar.
+const { base = "", current = "" } = Astro.props;
 
 const LINKS = [
   ["story", "Our story"],
@@ -14,12 +19,21 @@ const LINKS = [
 ---
 
 <header class="bar">
-  <a class="brand" href="#film" aria-label="Chronos, to the top">
+  <a
+    class="brand"
+    href={base ? "/" : "#film"}
+    aria-label={base ? "Chronos, the homepage" : "Chronos, to the top"}
+  >
     <img src={wordmark} alt="" width="138" height="37" />
   </a>
   <nav class="bar-nav" aria-label="Main">
     {LINKS.map(([id, text]) => (
-      <a href={`#${id}`}>{text}</a>
+      <a
+        href={`${base}#${id}`}
+        aria-current={base && id === current ? "true" : undefined}
+      >
+        {text}
+      </a>
     ))}
   </nav>
   <div class="bar-end">
@@ -55,7 +69,7 @@ const LINKS = [
         <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
       </svg>
     </button>
-    <a class="pill red" href="#contact">
+    <a class="pill red" href={`${base}#contact`}>
       Talk to us
     </a>
     <button
@@ -80,9 +94,14 @@ const LINKS = [
 </header>
 <nav class="sheet-menu" id="sheet-menu" hidden aria-label="Menu">
   {LINKS.map(([id, text]) => (
-    <a href={`#${id}`}>{text}</a>
+    <a
+      href={`${base}#${id}`}
+      aria-current={base && id === current ? "true" : undefined}
+    >
+      {text}
+    </a>
   ))}
-  <a href="#contact">Talk to us</a>
+  <a href={`${base}#contact`}>Talk to us</a>
 </nav>
 
 <script>

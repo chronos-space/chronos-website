@@ -2,7 +2,7 @@
 // scrolling (scroll.js), the light/dark switch, the menu on small screens, the current section in the navbar, the
 // section labels' rules drawing in, the lock-on cursor, and buttons that pick
 // the contact form's topic on the way to it.
-import { startSmoothScroll } from "./scroll.js";
+import { jumpToY, startSmoothScroll } from "./scroll.js";
 
 const THEME_KEY = "chronos-theme";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -48,7 +48,12 @@ function startMenu() {
 
 /** Marks the navbar link of the section on screen (aria-current). */
 function startSpy() {
-  const links = [...document.querySelectorAll(".bar-nav a")];
+  // Only on the homepage: elsewhere the navbar's links lead back to it, and
+  // the page marks its own section.
+  const links = [...document.querySelectorAll(".bar-nav a")].filter(
+    (a) => a.pathname === location.pathname,
+  );
+  if (!links.length) return;
   const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
   const spy = () => {
     const line = innerHeight * 0.35;
@@ -142,8 +147,35 @@ function startLock() {
   document.addEventListener("pointerleave", () => lock.classList.remove("on"));
 }
 
+/**
+ * Coming back to the homepage from another page (the browser's back, or a
+ * page's back link), the visitor lands where they were, not at the top
+ * (every page starts at the top otherwise: scrollRestoration is manual).
+ */
+function startReturn() {
+  if (location.pathname !== "/") return;
+  const KEY = "chronos-home-y";
+  addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem(KEY, String(Math.round(scrollY)));
+    } catch {
+      // Storage can be off; the page then starts at the top.
+    }
+  });
+  const nav = performance.getEntriesByType("navigation")[0];
+  if (nav?.type !== "back_forward") return;
+  let y = 0;
+  try {
+    y = Number(sessionStorage.getItem(KEY)) || 0;
+  } catch {
+    return;
+  }
+  if (y > 0) requestAnimationFrame(() => jumpToY(y));
+}
+
 export function startChrome() {
   startSmoothScroll();
+  startReturn();
   startTheme();
   startMenu();
   startSpy();

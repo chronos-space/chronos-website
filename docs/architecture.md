@@ -165,10 +165,27 @@ it starts; until the visitor first scrolls, touches, moves the mouse or
 presses a key, the landing is a still frame and only its frames and the
 first chapter's are fetched.
 
-The other pages keep `BaseLayout` and the old design for now. `Head` takes
-`theme`, `fonts` and `inPageHashes` so a page can pick its first look, preload
-its own fonts and keep `/#programs` and `/#contact` on the homepage instead
-of redirecting them to the old pages.
+The other pages move into the redesign one at a time, as Rami pictured it:
+the homepage is the one long page, and what's clickable in a section opens
+that section's full page, with a way back to the same spot. So far Services
+and 3D printing have moved. A moved page uses `src/layouts/RedesignPage.astro`:
+the homepage's own navbar and footer (their links lead back to its sections,
+and the navbar marks the page's section) and the same stylesheet. It starts
+with `PageHead.astro`: "Back to <section>" (`src/scripts/redesign/back.js`
+goes back in history when the visitor came from the homepage, and
+`chrome.js` then puts them where they were; otherwise it's a link to
+`/#<section>`), the trail (`breadcrumbs()` in `seo.js`, the same as the
+structured data's), the title and its lead. `QA.astro` shows a page's
+questions (each an `h3` inside `[data-questions]`, as `seo.spec.js` checks)
+and `PageCta.astro` ends it. Which homepage section a page belongs to is
+`sectionOf()` in `redesign.js`, by its route's navigation item. On Services,
+the fields of work are an index (`FieldIndex.astro`, `fields.js`): a row per
+service with its own address (`/services/#<field>`), where the homepage's
+reel leads, and the same turning objects. The pages not yet moved keep
+`BaseLayout` and the old design. `Head` takes `theme`, `fonts` and
+`inPageHashes` so a page can pick its first look, preload its own fonts and
+keep `/#programs` and `/#contact` on the homepage instead of redirecting them
+to the old pages.
 
 ### The homepage journey
 

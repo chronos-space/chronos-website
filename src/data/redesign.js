@@ -277,8 +277,12 @@ export const LAB = services.map(([name, note, page], i) => {
     name,
     note,
     ...extra,
-    // A service with a page of its own (services.js) links to it.
-    href: page ? url(page) : null,
+    // Its place on the Services page (/services/#electronics-robotics), and
+    // where its panel leads: its own page if it has one (services.js), else
+    // that place.
+    id: slugOf(name),
+    href: page ? url(page) : `${url("services")}#${slugOf(name)}`,
+    own: Boolean(page),
     stat: counted ? [counted[1], counted[2]] : null,
   };
 });
@@ -292,12 +296,13 @@ export const LAB = services.map(([name, note, page], i) => {
 const PROFILES = {};
 
 /** "Mohammad El Hajj Hassan" → "mohammad-el-hajj-hassan", a portrait's file name. */
-export const slugOf = (name) =>
-  name
+export function slugOf(name) {
+  return name
     .toLowerCase()
     .normalize("NFD")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
 
 /**
  * The team, as the People section shows it: name, the first sentence of their
@@ -339,3 +344,20 @@ export const TICKER = [
   "In the lab now: Sign Language Project",
   "Made in Lebanon",
 ];
+
+/**
+ * The homepage section each of the other pages belongs to, by its route's
+ * navigation item (routes.js): where its back link and the navbar lead.
+ */
+const SECTION_BY_NAV = {
+  programs: { id: "programs", label: "Programs" },
+  projects: { id: "products", label: "Products" },
+  services: { id: "lab", label: "What we build" },
+  space: { id: "lab", label: "What we build" },
+  about: { id: "people", label: "People" },
+  contact: { id: "contact", label: "Contact" },
+};
+
+/** A page's homepage section: { id, label }; the top of the homepage if none. */
+export const sectionOf = (route) =>
+  SECTION_BY_NAV[route?.nav] ?? { id: "film", label: "Home" };
