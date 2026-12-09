@@ -70,7 +70,6 @@ export function GET({ site }) {
       "projects",
       "space",
       "services",
-      "3d-printing",
       "final-year-projects",
       "contact",
     ].map(page),

@@ -24,13 +24,14 @@ import { url } from "../../data/routes.js";
 
 const year = new Date().getFullYear();
 const PAGES = [
-  ["about", "Our story"],
-  ["space", "The space"],
-  ["projects", "Projects"],
-  ["services", "Services"],
-  ["3d-printing", "3D printing"],
-  ["contact", "Contact"],
-].map(([name, text]) => [url(name), text]);
+  [url("about"), "Our story"],
+  [url("space"), "The space"],
+  [url("projects"), "Projects"],
+  [url("services"), "Services"],
+  // 3D printing is a field of Services, with its own address there.
+  [`${url("services")}#3d-printing`, "3D printing"],
+  [url("contact"), "Contact"],
+];
 const PROGRAM_LINKS = [
   [url("programs"), "All programs"],
   ...PROGRAMS.map((p) => [p.page, p.title]),

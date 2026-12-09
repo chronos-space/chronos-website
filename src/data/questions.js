@@ -157,7 +157,7 @@ export const BY_PROGRAM = {
 };
 
 /**
- * The 3D printing page's questions (the owners, 2026-12-09).
+ * The 3D printing questions, shown on Services (the owners, 2026-12-09).
  * @type {Question[]}
  */
 export const PRINTING = [
@@ -261,9 +261,10 @@ const ON_PAGE = {
   "program-02": BY_PROGRAM["02"],
   "program-03": BY_PROGRAM["03"],
   "program-04": BY_PROGRAM["04"],
-  "3d-printing": PRINTING,
   "final-year-projects": FINAL_YEAR,
-  services: SERVICES,
+  // One Services page (the owners, 2026-12-09): its questions, then 3D
+  // printing's.
+  services: [...SERVICES, ...PRINTING],
 };
 
 /**

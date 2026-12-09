@@ -29,7 +29,6 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
     "projects",
     "space",
     "services",
-    "3d-printing",
     "final-year-projects",
     "contact",
   ])
