@@ -24,7 +24,11 @@ import {
 import { people, personalSites } from "./people.js";
 import { programs } from "./programs.js";
 import { answerText, questionsFor } from "./questions.js";
-import { FILES, MATERIALS, SUMMARY } from "./printing.js";
+import { FILES, MATERIALS, SUMMARY as PRINTING_SUMMARY } from "./printing.js";
+import {
+  FIELDS as PROJECT_FIELDS,
+  SUMMARY as FINAL_YEAR_SUMMARY,
+} from "./final-year.js";
 import { url as pagePath } from "./routes.js";
 
 // The name and description come from identity.js, the one place they are
@@ -68,6 +72,11 @@ const PAGES = {
     title: "Engineering, software and 3D printing services",
     description:
       "Engineering, software and 3D printing for individuals, businesses and institutions, by the lab’s team and students. Revenue is reinvested in the lab.",
+  },
+  "final-year-projects": {
+    title: "Final-year project help in Lebanon",
+    description:
+      "Bring your final-year project to Chronos in Beirut, now: mentorship, the lab and its equipment, fabrication, business models and connections to investors. Any university in Lebanon.",
   },
   "3d-printing": {
     title: "3D printing and prototyping in Beirut",
@@ -130,6 +139,41 @@ const PAGE_TYPES = {
 
 /** Pages that are about Chronos itself. */
 const ABOUT_CHRONOS = ["home", "about", "contact"];
+
+/**
+ * The services that have their own page, by route name: what each page says
+ * it offers (src/data/printing.js, src/data/final-year.js). Structured data
+ * gives each one as the page's main entity, provided by Chronos in Lebanon.
+ */
+const SERVICE_PAGES = {
+  "3d-printing": {
+    name: "3D printing and prototyping",
+    serviceType: "3D printing",
+    description: PRINTING_SUMMARY,
+    audience: {
+      "@type": "Audience",
+      audienceType: "Individuals, students, businesses and institutions",
+    },
+    // The materials and the files it prints from, as the page lists them.
+    keywords: [
+      ...MATERIALS.map(([m]) => m),
+      ...FILES,
+      "prototyping",
+      "replacement parts",
+      "3D design",
+    ].join(", "),
+  },
+  "final-year-projects": {
+    name: "Final-year project support and incubation",
+    serviceType: "Project incubation",
+    description: FINAL_YEAR_SUMMARY,
+    audience: {
+      "@type": "EducationalAudience",
+      educationalRole: "University students in Lebanon",
+    },
+    keywords: ["final-year project", ...PROJECT_FIELDS].join(", "),
+  },
+};
 
 /**
  * The JSON-LD objects for a page: the organisation and the website on every
@@ -206,7 +250,7 @@ export function structuredData({ route, site, logo }) {
     isPartOf: { "@id": siteId },
     ...(ABOUT_CHRONOS.includes(route.name) && { about: { "@id": orgId } }),
     ...(program && { mainEntity: { "@id": `${pageUrl}#program` } }),
-    ...(route.name === "3d-printing" && {
+    ...(SERVICE_PAGES[route.name] && {
       mainEntity: { "@id": `${pageUrl}#service` },
     }),
     ...(crumbs.length > 1 && {
@@ -273,28 +317,15 @@ export function structuredData({ route, site, logo }) {
     }
 
   // A service with its own page: what the page says it offers, where.
-  if (route.name === "3d-printing")
+  const service = SERVICE_PAGES[route.name];
+  if (service)
     graph.push({
       "@type": "Service",
       "@id": `${pageUrl}#service`,
-      name: "3D printing and prototyping",
-      serviceType: "3D printing",
-      description: SUMMARY,
+      ...service,
       url: pageUrl,
       provider: { "@id": orgId },
       areaServed: { "@type": "Country", name: COUNTRY },
-      audience: {
-        "@type": "Audience",
-        audienceType: "Individuals, students, businesses and institutions",
-      },
-      // The materials and the files it prints from, as the page lists them.
-      keywords: [
-        ...MATERIALS.map(([m]) => m),
-        ...FILES,
-        "prototyping",
-        "replacement parts",
-        "3D design",
-      ].join(", "),
     });
 
   // The questions the page shows (questions.js), as a FAQPage that is part
@@ -339,6 +370,15 @@ function breadcrumbs(route) {
     return [home, ["Programs", "/programs/"], [program.title, route.path]];
   if (route.name === "3d-printing")
     return [home, ["Services", "/services/"], ["3D printing", route.path]];
+  if (route.name === "final-year-projects") {
+    const pd = programs.find((p) => p.n === "03");
+    return [
+      home,
+      ["Programs", "/programs/"],
+      [pd.title, `/programs/${pd.slug}/`],
+      ["Final-year projects", route.path],
+    ];
+  }
   if (route.name === "sign-language")
     return [
       home,

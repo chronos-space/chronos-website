@@ -1,7 +1,12 @@
 // AI search: llms.txt summarises the site from the same data as the pages.
 import { EMAIL, PHONE } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
-import { BY_PROGRAM, GENERAL, PRINTING } from "../../src/data/questions.js";
+import {
+  BY_PROGRAM,
+  FINAL_YEAR,
+  GENERAL,
+  PRINTING,
+} from "../../src/data/questions.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -24,6 +29,7 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
     "space",
     "services",
     "3d-printing",
+    "final-year-projects",
     "contact",
   ])
     expect(text).toContain(`${ROUTES.find((r) => r.name === name).path})`);
@@ -44,10 +50,12 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   // Every question and answer (questions.js), under "## Questions".
   const questions = text.slice(text.indexOf("## Questions"));
   expect(questions).toContain("### 3D printing");
+  expect(questions).toContain("### Final-year projects");
   for (const item of [
     ...GENERAL,
     ...Object.values(BY_PROGRAM).flat(),
     ...PRINTING,
+    ...FINAL_YEAR,
   ])
     expect(questions).toContain(`- ${item.q} ${item.a}`);
   expect(text).toMatch(/^In the lab: 3 Bambu Lab A1 Combo 3D printers, /m);

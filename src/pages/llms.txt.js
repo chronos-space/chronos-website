@@ -19,6 +19,7 @@ import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
 import {
   BY_PROGRAM,
+  FINAL_YEAR,
   GENERAL,
   PRINTING,
   answerText,
@@ -55,15 +56,22 @@ export function GET({ site }) {
     "",
     "## About Chronos",
     "",
-    ...["about", "projects", "space", "services", "3d-printing", "contact"].map(
-      page,
-    ),
+    ...[
+      "about",
+      "projects",
+      "space",
+      "services",
+      "3d-printing",
+      "final-year-projects",
+      "contact",
+    ].map(page),
     "",
     "## Questions",
     "",
     ...[
       ["About Chronos", GENERAL],
       ...programs.map((p) => [p.title, BY_PROGRAM[p.n] ?? []]),
+      ["Final-year projects", FINAL_YEAR],
       ["3D printing", PRINTING],
     ].flatMap(([heading, items]) => [
       `### ${heading}`,
