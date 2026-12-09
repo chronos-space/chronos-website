@@ -35,11 +35,14 @@ export function sentenceCase(lines) {
     );
 }
 
-/** The film's five chapters, in the words the live site uses. */
+/**
+ * The film's five chapters, in the words the live site uses. A title ends
+ * without a full stop; a question keeps its mark.
+ */
 export const FILM = chapters.map((c, i) => ({
   n: `0${i + 1}`,
   name: c.name,
-  title: sentenceCase(c.title),
+  title: sentenceCase(c.title).replace(/\.$/, ""),
   copy: c.copy,
   alt: c.alt,
 }));

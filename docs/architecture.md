@@ -126,7 +126,7 @@ The film plays the same frames as the journey below
 `src/scripts/redesign/film.js`: the landing, the five chapters, then an
 ending in which the last shot breaks down into dither dots of itself (4 × 4
 ordered dither on a 2D canvas) and the dots flow into a giant CHRONOS
-wordmark over "Stay."; the name keeps flowing while it's on screen and the
+wordmark over "Stay"; the name keeps flowing while it's on screen and the
 pointer stirs the dots near it. "Our story" in the navbar lands there. With
 reduced motion, data saver or no JavaScript the film is a page (the landing
 over a still, the chapters with their stills, the name in still CSS dots).
