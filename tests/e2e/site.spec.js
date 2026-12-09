@@ -285,7 +285,7 @@ test("the homepage film plays, ends in the name in dots, and can be skipped", as
       page.locator("#lab").evaluate((el) => el.getBoundingClientRect().top),
     )
     .toBeLessThan(120);
-  // "Our story" lands at the end: the name in dots, and "Stay."
+  // "Our story" lands at the end: the name in dots, and "Stay"
   await toTheEnd(page);
   await expect(
     film.getByRole("img", { name: "Chronos", exact: true }),
