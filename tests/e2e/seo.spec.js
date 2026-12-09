@@ -122,6 +122,16 @@ test("structured data describes the organisation, the site, each page, its progr
     expect(org.telephone).toBe("+96171170226");
     expect(org.contactPoint.email).toBe("team@chronosleb.com");
     expect(org.openingHoursSpecification).toBeUndefined();
+    // The lab as a local business: same name, address and phone as the
+    // organisation (and the Business Profile), its map position, no hours.
+    const lab = byId.get(org.location["@id"]);
+    expect(lab["@type"]).toBe("LocalBusiness");
+    expect(lab.name).toBe(org.name);
+    expect(lab.address).toEqual(org.address);
+    expect(lab.telephone).toBe(org.telephone);
+    expect(lab.parentOrganization["@id"]).toBe(org["@id"]);
+    expect(lab.geo).toMatchObject({ latitude: 33.89639, longitude: 35.48283 });
+    expect(lab.openingHoursSpecification).toBeUndefined();
     expect(org.foundingDate).toBe("2026-12");
     expect(org.foundingLocation.name).toBe("Beirut, Lebanon");
     expect(org.founder).toBeUndefined();
