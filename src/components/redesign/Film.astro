@@ -19,6 +19,16 @@ import { chapterStill } from "./stills.js";
   id="film"
   aria-label="Build it here, and why: a film in five chapters"
 >
+  <script is:inline>
+    // Before the first paint: the film will play (film.js), so the section
+    // takes its playing layout now instead of jumping into it a frame later.
+    // With reduced motion or Data Saver it stays a page, as film.js decides.
+    if (
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !(navigator.connection && navigator.connection.saveData)
+    )
+      document.currentScript.parentElement.classList.add("is-live");
+  </script>
   <div class="story-mark" id="story"></div>
   <div class="stage">
     <canvas class="film-canvas" aria-hidden="true"></canvas>
