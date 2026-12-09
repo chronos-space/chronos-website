@@ -3,7 +3,19 @@
 // few things that are new to the redesign are here: which render stands for
 // each program, the three labelled parts of each render and the lines of the
 // ticker.
+import { CONFIDENTIAL, TERMS, WHERE } from "./engineering.js";
 import { equipment } from "./equipment.js";
+import {
+  COLOURS,
+  DELIVERY,
+  DESIGN,
+  FILES,
+  MATERIALS,
+  PRINTERS,
+  STEPS,
+  TIME,
+  USES,
+} from "./printing.js";
 import { services } from "./services.js";
 import { chapters } from "./journey.js";
 import { people, personalSites } from "./people.js";
@@ -294,6 +306,80 @@ export const LAB = services.map(([name, note], i) => {
 const PROFILES = {};
 
 /** "Mohammad El Hajj Hassan" → "mohammad-el-hajj-hassan", a portrait's file name. */
+/**
+ * @typedef {{ label: string, chips?: string[], rows?: string[][],
+ *   kit?: string[] }} Group
+ * @typedef {{ title: string[], lead: string, groups: Group[],
+ *   facts: string[][], steps: string[][], cta: string }} Details
+ */
+
+/**
+ * A service's details on the Services page (ServiceTiles.astro), all in one
+ * layout: a title, what it is, lists (Group), facts, steps and a way to
+ * start. 3D printing has its own (printing.js); the others show the terms
+ * every engineering job shares (engineering.js) until they have theirs.
+ * @type {Record<string, Details>}
+ */
+const SERVICE_DETAILS = {
+  "3d-printing": {
+    title: ["3D printing in", "Beirut"],
+    lead: `Prototypes, replacement parts, enclosures and models, for individuals, students, businesses and institutions: a first prototype, parts for a university or final-year project, a replacement for a broken or hard-to-find part, an enclosure for electronics, or a model. ${DESIGN}.`,
+    groups: [
+      { label: "What we print", chips: USES.map(([name]) => name) },
+      {
+        label: "Materials",
+        rows: MATERIALS.map(([m, use]) => [m, `${use}.`]),
+      },
+    ],
+    facts: [
+      ["Materials", MATERIALS.map(([m]) => m).join(", ")],
+      ["Colours", COLOURS],
+      ["Files", FILES.join(", ")],
+      ["Printers", PRINTERS],
+      ["Your parts", DELIVERY],
+      ["Time", TIME],
+    ],
+    steps: STEPS,
+    cta: "Send a file",
+  },
+};
+
+/** What every engineering job shares, for a service without its own facts. */
+const SHARED_TERMS = [
+  ["Each job", TERMS],
+  ["Where", WHERE],
+  ["Confidentiality", CONFIDENTIAL],
+];
+
+/**
+ * The six services with their details, for the Services page's tiles.
+ * @type {(typeof LAB[number] & Omit<Details, "steps"> & { steps: { step: string,
+ *   what: string, n: string }[] })[]}
+ */
+export const SERVICES_IN_FULL = LAB.map((s) => {
+  /** @type {Details} */
+  const details = SERVICE_DETAILS[s.id] ?? {
+    title: [s.name],
+    lead: s.note,
+    groups: [],
+    facts: SHARED_TERMS,
+    steps: [],
+    cta: "Start with a brief",
+  };
+  return {
+    ...s,
+    ...details,
+    groups: s.kit.length
+      ? [...details.groups, { label: "In the lab", kit: s.kit }]
+      : details.groups,
+    steps: details.steps.map(([step, what], i) => ({
+      step,
+      what,
+      n: String(i + 1).padStart(2, "0"),
+    })),
+  };
+});
+
 export function slugOf(name) {
   return name
     .toLowerCase()

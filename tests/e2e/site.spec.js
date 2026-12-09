@@ -115,34 +115,37 @@ test("the space lists its areas of work", async ({ page }) => {
   }
 });
 
-test("the services are all on show, each at its own address", async ({
+test("each service's tile opens its details under its row, at the service's address", async ({
   page,
 }) => {
   await go(page, "services");
-  // Named beside the title, each leading to its card (3D printing's to its
-  // details), and shown in full below, with nothing to open.
-  const names = page.locator(".svc-toc a");
-  await expect(names).toHaveCount(services.length);
-  const cards = page.locator("[data-cards] .svc");
-  await expect(cards).toHaveCount(services.length);
+  // Named beside the title, and as tiles that each lead to their details.
+  await expect(page.locator(".svc-toc a")).toHaveCount(services.length);
+  const tiles = page.locator("[data-tiles] [data-tile]");
+  await expect(tiles).toHaveCount(services.length);
   for (const [i, [name, note]] of services.entries()) {
-    await expect(names.nth(i)).toContainText(name);
-    await expect(cards.nth(i).locator("h3")).toHaveText(name);
-    await expect(cards.nth(i).locator("p").first()).toBeVisible();
-    await expect(cards.nth(i)).toContainText(note);
-    const id = (await names.nth(i).getAttribute("href")).slice(1);
-    await expect(page.locator(`[id="${id}"]`), name).toBeAttached();
+    await expect(tiles.nth(i)).toContainText(name);
+    await expect(tiles.nth(i)).toContainText(note);
   }
-  // The homepage's reel leads to a service by its address.
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
+  // Pressing a tile opens its details, and only its; again closes them.
+  const tile = tiles.nth(2);
+  const id = await tile.getAttribute("data-tile");
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(`[id="${id}"]`)).toBeVisible();
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(1);
+  await expect(page).toHaveURL(new RegExp(`#${id}$`));
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
+  // The homepage's reel leads to a service by its address; it opens there.
   await page.goto(`${hrefFor("services")}#3d-printing`);
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          document.getElementById("3d-printing").getBoundingClientRect().top,
-      ),
-    )
-    .toBeLessThan(200);
+  const printing = page.locator('[id="3d-printing"]');
+  await expect(printing).toBeVisible();
+  await expect(printing).toContainText("PLA");
+  await printing.getByRole("button", { name: /^Close/ }).click();
+  await expect(printing).toBeHidden();
 });
 
 test("the team", async ({ page }) => {

@@ -1,15 +1,14 @@
 ---
 // Services: the page for businesses (SEO-GEO roadmap item 10). The six
-// services first, all on show as cards (services.js), each with its own
-// address (/services/#<service>) where the homepage's reel leads; then 3D
-// printing in full; then on what terms and for whom (src/data/engineering.js)
-// and the questions. In the redesign's look (RedesignPage): its way back
+// services first: named beside the title, then as tiles that each open the
+// service's details under their row (ServiceTiles.astro), at the service's
+// address (/services/#<service>) where the homepage's reel leads; then on
+// what terms and for whom (src/data/engineering.js) and the questions. In the redesign's look (RedesignPage): its way back
 // leads to the homepage's What we build.
 import PageCta from "../components/redesign/PageCta.astro";
 import PageHead from "../components/redesign/PageHead.astro";
-import PrintingBand from "../components/redesign/PrintingBand.astro";
 import QA from "../components/redesign/QA.astro";
-import ServiceCards from "../components/redesign/ServiceCards.astro";
+import ServiceTiles from "../components/redesign/ServiceTiles.astro";
 import Slate from "../components/redesign/Slate.astro";
 import RedesignPage from "../layouts/RedesignPage.astro";
 import {
@@ -101,11 +100,9 @@ const AUDIENCES = [
           with the team before agreeing a scope.
         </p>
       </div>
-      <ServiceCards />
+      <ServiceTiles />
     </div>
   </section>
-
-  <PrintingBand />
 
   <section class="band b-alt" aria-labelledby="short-h">
     <div class="wrap page-cols">
