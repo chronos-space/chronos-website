@@ -4327,6 +4327,91 @@ ol.page-toc {
   }
 }
 
+/* The site's own scrollbar, where there's a mouse (scrollbar.js): the
+   browser's is hidden only once the script has put this one in place. A red
+   pill with a light outline, floating on the right under the navbar; it
+   fades in while the page scrolls or the pointer nears the edge, and widens
+   under the pointer. */
+.custom-sb {
+  scrollbar-width: none;
+}
+
+.custom-sb::-webkit-scrollbar {
+  display: none;
+}
+
+.sb {
+  position: fixed;
+  z-index: 80;
+  top: calc(var(--nav) + 8px);
+  right: 3px;
+  bottom: 8px;
+  width: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease);
+}
+
+.sb.on,
+.sb.drag {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sb.none,
+.menu-open .sb {
+  display: none;
+}
+
+/* The track: a hairline, under the pointer only. */
+.sb::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 5px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.sb:hover::before,
+.sb.drag::before {
+  opacity: 1;
+}
+
+.sb-thumb {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--red);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 80%);
+  cursor: grab;
+  transition:
+    width 0.2s var(--ease),
+    right 0.2s var(--ease);
+}
+
+.sb:hover .sb-thumb,
+.sb.drag .sb-thumb {
+  right: 2px;
+  width: 8px;
+}
+
+.sb.drag .sb-thumb {
+  cursor: grabbing;
+}
+
+.sb-dragging,
+.sb-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
 /* The programs' pager: phones only (below). */
 .prog-pager {
   display: none;
