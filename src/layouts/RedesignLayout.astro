@@ -45,5 +45,10 @@ const { route, sections = [] } = Astro.props;
       // Every page starts at the top, as it always has.
       history.scrollRestoration = "manual";
     </script>
+    <script>
+      // On phones, long text folds (phone.js).
+      import { startPhoneText } from "../scripts/redesign/phone.js";
+      startPhoneText();
+    </script>
   </body>
 </html>

@@ -4,7 +4,9 @@
 // it sits on the path from school to industry, which fills to its stage when
 // shown), its facts, a few words on what it gives, and its buttons. The
 // panels share one place, so it keeps the size of the largest whichever card
-// is chosen. Without JavaScript the panels follow the cards. No lab objects
+// is chosen. Without JavaScript the panels follow the cards. On a phone the
+// cards and tabs give way to one row of the four complete programs to
+// swipe, with a pager above (programs.js). No lab objects
 // here: they stand for the services.
 import { PROGRAM_STAGES, PROGRAMS } from "../../data/redesign.js";
 import ProgramPoster from "./ProgramPoster.astro";
@@ -42,6 +44,14 @@ import Slate from "./Slate.astro";
         </a>
       ))}
     </div>
+    <nav class="prog-pager" aria-label="The programs">
+      {PROGRAMS.map((p) => (
+        <a href={`#program-${p.slug}`} data-go={p.slug}>
+          <b>{p.n}</b>
+          <span>{p.verb}</span>
+        </a>
+      ))}
+    </nav>
     <div class="panels">
       {PROGRAMS.map((p) => (
         <div class="program paper" id={`program-${p.slug}`} data-panel={p.slug}>

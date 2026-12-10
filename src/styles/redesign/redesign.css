@@ -4155,3 +4155,269 @@ ol.page-toc {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------------
+   Touch screens and phones. The same site, arranged for a thumb and a small
+   screen; nothing below applies to a desktop with a mouse. Tested in
+   Chromium's phone emulation (Chrome on Android) with WebKit's known
+   behaviour in mind (Safari and Chrome on iOS): the toolbar that shows and
+   hides (dvh), nested scrollers, inputs that zoom under 16 px, and hover
+   that sticks after a tap.
+   ------------------------------------------------------------------------ */
+
+/* The reel's row scrolls sideways only: a vertical swipe over a panel
+   scrolls the page, instead of nudging the row up by its overflow. */
+@media (max-width: 900px), (hover: none) {
+  .reel-view {
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+  }
+}
+
+/* A tap shouldn't leave a card lifted or a list item shifted. */
+@media (hover: none) {
+  .svc-tile:hover,
+  .card:hover,
+  .mini:hover {
+    transform: none;
+  }
+
+  .page-toc a:hover {
+    padding-left: 4px;
+    color: var(--ink);
+  }
+}
+
+/* The programs' pager: phones only (below). */
+.prog-pager {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* The film: about half the scrolling, and the whole screen, edge to edge,
+     as tall as the browser leaves it (dvh follows its toolbar). */
+  .film.is-live {
+    height: 380vh;
+  }
+
+  .film.is-live .stage {
+    height: calc(100svh - var(--nav));
+  }
+
+  :root:not([data-theme="dark"]) .film.is-live .stage {
+    clip-path: none;
+  }
+
+  :root:not([data-theme="dark"]) .film:not(.is-live) {
+    margin: 0;
+    border-radius: 0;
+  }
+
+  /* Programs: no tabs over a panel. The four programs are one row to swipe,
+     each complete (poster, facts, a few words, buttons), with a pager above
+     that follows the swipe (programs.js). */
+  #programs .cards {
+    display: none;
+  }
+
+  .prog-pager {
+    display: flex;
+    gap: 6px;
+    margin: 24px 0 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .prog-pager a {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: baseline;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 14%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .prog-pager b {
+    font-family: var(--display);
+    font-weight: 800;
+  }
+
+  .prog-pager a[aria-current="true"] {
+    background: #fff;
+    color: var(--red);
+  }
+
+  /* Only the current program says its word, so the four fit. */
+  .prog-pager a:not([aria-current="true"]) span {
+    display: none;
+  }
+
+  .panels,
+  .panels.is-tabs {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    margin: 14px calc(-1 * var(--pad)) 0;
+    padding: 0 var(--pad) 6px;
+    overflow: auto hidden;
+    scroll-padding: 0 var(--pad);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .panels > .program,
+  .panels.is-tabs > .program {
+    flex: 0 0 88%;
+    align-content: start;
+    scroll-snap-align: start;
+  }
+
+  .panels.is-tabs > .program[hidden] {
+    visibility: visible;
+  }
+
+  /* An index page's list beside its title repeats what follows right under
+     it on a phone (Services' tiles, Programs' cards): the page starts
+     there instead. */
+  .page-head-visual:has(.toc-skip) {
+    display: none;
+  }
+
+  /* Steps: the number beside the words, not above them. */
+  .page-steps {
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .page-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 14px;
+    align-items: baseline;
+    padding: 16px 18px;
+  }
+
+  .page-steps b {
+    grid-row: span 2;
+    font-size: 2.2rem;
+  }
+
+  .page-steps strong {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  /* iOS zooms into a field whose text is under 16 px. */
+  .cform input,
+  .cform select,
+  .cform textarea {
+    font-size: 16px;
+  }
+
+  /* Long text, folded (phone.js): three lines, or a section's first
+     paragraph, and a button for the rest. */
+  .fold {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .fold-more {
+    display: block;
+    margin: 6px 0 0;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-family: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-decoration: underline;
+    text-transform: uppercase;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .b-red .fold-more,
+  .b-deep .fold-more {
+    color: #fff;
+  }
+
+  .folded > p:not(.lead, :first-of-type) {
+    display: none;
+  }
+
+  .chips-folded .fold-chip {
+    display: none;
+  }
+
+  .chips li.fold-chips,
+  .reel-kit li.fold-chips {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .fold-chips .fold-more {
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--ink);
+    font-size: 12px;
+    letter-spacing: 0;
+    text-decoration: none;
+    text-transform: none;
+  }
+
+  /* People: a row of prints to swipe, not five rows of tall ones. */
+  .prints {
+    display: flex;
+    gap: 14px;
+    margin: 0 calc(-1 * var(--pad));
+    padding: 0 var(--pad) 8px;
+    overflow: auto hidden;
+    scroll-padding: 0 var(--pad);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .print {
+    flex: 0 0 44%;
+    scroll-snap-align: start;
+  }
+
+  /* The space's equipment: compact cards, the count beside the name. */
+  .equip li {
+    min-height: 0;
+    padding: 16px 18px;
+  }
+
+  .equip-count {
+    top: 12px;
+    font-size: 2.2rem;
+  }
+
+  .equip h3 {
+    max-width: 80%;
+    margin-top: 8px;
+    font-size: 1.15rem;
+  }
+}
+
+@supports (height: 100dvh) {
+  @media (max-width: 760px) {
+    .film.is-live .stage {
+      height: calc(100dvh - var(--nav));
+    }
+  }
+}
