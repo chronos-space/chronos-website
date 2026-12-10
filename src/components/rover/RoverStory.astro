@@ -1,14 +1,13 @@
 ---
 // The Pre-University Program's story: a scroll-driven story in which the
 // Chronos rover comes apart and goes back together (its page,
-// pre-university.astro, follows it with the program's details). src/three/rover-experience.js brings it to life; without WebGL or
+// pre-university.astro, follows it with the program's details). Its styles
+// (tokens.css, rover-experience.css, redesign/rover.css) come with the
+// redesign's layouts, so every page keeps one stylesheet. src/three/rover-experience.js brings it to life; without WebGL or
 // with reduced motion, the transcript tells the same story.
 import RoverChapter from "./RoverChapter.astro";
 import { ANNOTATIONS, PART_COPY } from "../../data/rover.js";
 import { CHAPTERS } from "../../three/rover-story-math.js";
-import "../../styles/tokens.css";
-import "../../styles/rover-experience.css";
-import "../../styles/redesign/rover.css";
 ---
 
 <div class="page rover-program-page theme-dark">
