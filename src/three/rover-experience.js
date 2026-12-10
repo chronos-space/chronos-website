@@ -102,7 +102,8 @@ export class ChronosRoverExperience {
   measure() {
     if (!this.alive || !this.renderer) return;
     const header =
-      document.querySelector(".header")?.getBoundingClientRect().height || 72;
+      document.querySelector(".bar, .header")?.getBoundingClientRect().height ||
+      72;
     const resized =
         this.viewport &&
         (this.viewport.w !== innerWidth || this.viewport.h !== innerHeight),

@@ -59,8 +59,11 @@ test("an unknown address shows the 404 page", async ({ page, errors }) => {
   expect(response.status()).toBe(404);
   // The browser logs the 404 itself; that one is expected.
   errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("404")));
-  await expect(page.locator("h1")).toHaveText(/NOT\s*FOUND/);
-  await expect(page.locator(".footer")).toBeVisible();
+  await expect(page.locator("h1")).toHaveText(/not\s*found/i);
+  // In the redesign's frame: its navbar, a way home, and its footer.
+  await expect(page.locator(".bar")).toBeVisible();
+  await expect(page.locator('.page-head-acts a[href="/"]')).toBeVisible();
+  await expect(page.locator("footer.curtain")).toBeAttached();
 });
 
 test("every page is readable without JavaScript", async ({ browser }) => {

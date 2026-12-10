@@ -77,18 +77,37 @@ test("the programs page names the four, and leads to each program's page and bac
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
+test("the programs have posters, not the lab's objects, each marking its stage", async ({
+  page,
+}) => {
+  const stages = ["School", "University", "Startup", "Industry"];
+  for (const [name, stage] of [
+    ["program-01", "School"],
+    ["program-02", "University"],
+    ["program-03", "Startup"],
+    ["program-04", "Industry"],
+  ]) {
+    await go(page, name);
+    await expect(page.locator("[data-exhibit]"), name).toHaveCount(0);
+    const poster = page.locator(".page-head .prog-poster");
+    await expect(poster.locator(".stage-path li"), name).toHaveText(stages);
+    await expect(poster.locator('li[aria-current="step"]'), name).toHaveText(
+      stage,
+    );
+    // The path fills to it once on screen.
+    await expect(poster, name).toHaveClass(/\bin\b/);
+  }
+  await go(page, "programs");
+  await expect(page.locator("[data-exhibit], .reel-obj")).toHaveCount(0);
+  await expect(page.locator(".prog-card .prog-poster")).toHaveCount(
+    programs.length,
+  );
+});
+
 test("the moved pages' objects load their frames and turn", async ({
   page,
 }) => {
-  for (const name of [
-    "program-02",
-    "program-03",
-    "program-04",
-    "final-year-projects",
-    "projects",
-    "sign-language",
-    "space",
-  ]) {
+  for (const name of ["projects", "sign-language", "space"]) {
     await go(page, name);
     const exhibit = page.locator("[data-exhibit]");
     await expect(exhibit, name).toHaveAttribute("aria-label", /\w/);
@@ -385,28 +404,11 @@ test("without IntersectionObserver, the homepage film, the exhibit films and the
     "data-film-ready",
     "true",
   );
-  await expect(page.locator(".plate.in")).toHaveCount(1);
-  await go(page, "program-02");
-  await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
+  await expect(page.locator(".prog-poster.in")).toHaveCount(1);
   await go(page, "space");
   await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "program-01");
   await roverReady(page);
-});
-
-test("the mobile menu opens, closes with Escape, and closes on navigation", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await go(page, "program-01");
-  const toggle = page.locator("#menu-toggle");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Escape");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await toggle.click();
-  await page.locator(`#nav a[href="${hrefFor("space")}"]`).click();
-  await expectAt(page, "space");
 });
 
 test("the redesigned pages have the homepage's navbar and a way back to their section", async ({
@@ -438,6 +440,7 @@ test("the redesigned pages have the homepage's navbar and a way back to their se
     ["about", "people"],
     ["space", "lab"],
     ["contact", "contact"],
+    ["program-01", "programs"],
   ]) {
     await go(page, name);
     await expect(page.locator("[data-back]"), name).toHaveAttribute(
@@ -485,6 +488,7 @@ test("the redesigned pages' footer links to every page, so each can be found fro
     "about",
     "space",
     "contact",
+    "program-01",
   ]) {
     await go(page, name);
     const footer = page.locator("footer.curtain");
@@ -686,49 +690,6 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the old pages start light too; the header switch turns dark on, it's kept, and the footer stays dark", async ({
-  page,
-}) => {
-  const root = page.locator("html");
-  const toggle = page.locator("#theme-toggle");
-  const ground = (selector) =>
-    page
-      .locator(selector)
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-  await go(page, "program-01");
-  await expect(root).toHaveAttribute("data-theme", "light");
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#theme-color")).toHaveAttribute(
-    "content",
-    "#e3ecef",
-  );
-  const footer = await ground(".footer");
-
-  await toggle.click();
-  await expect(root).not.toHaveAttribute("data-theme", "light");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await expect(toggle).toHaveAttribute("aria-label", "Light mode");
-  await expect(page.locator("#theme-color")).toHaveAttribute(
-    "content",
-    "#08151e",
-  );
-  expect(await ground(".footer")).toBe(footer);
-  expect(await page.evaluate(() => localStorage.getItem("chronos-theme"))).toBe(
-    "dark",
-  );
-
-  // Kept for the next page, applied before it paints, and shared with the
-  // redesigned homepage.
-  await go(page, "services");
-  await expect(root).not.toHaveAttribute("data-theme", "light");
-  await go(page, "home");
-  await expect(root).toHaveAttribute("data-theme", "dark");
-
-  // The address can set it too, for sharing a look.
-  await page.goto(`${hrefFor("services")}?theme=light`);
-  await expect(root).toHaveAttribute("data-theme", "light");
-});
-
 test("the homepage starts light; its switch turns dark on, it's kept, and the film and footer stay dark", async ({
   page,
 }) => {
@@ -776,66 +737,3 @@ test("content is in place as the page loads, without fading in", async ({
   await expect(persons.last()).toHaveCSS("transform", "none");
   await context.close();
 });
-
-for (const [width, height] of [
-  [1440, 1000],
-  [390, 844],
-]) {
-  test(`the header and footer are the same on the rover page (${width}px)`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height });
-    const chrome = () =>
-      page.evaluate(() => {
-        const style = (selector) => {
-          const s = getComputedStyle(document.querySelector(selector));
-          return [
-            s.background,
-            s.color,
-            s.border,
-            s.padding,
-            s.font,
-            s.borderRadius,
-          ];
-        };
-        return {
-          styles: [
-            ".header",
-            "#nav",
-            ".nav-cta",
-            ".footer",
-            ".footer p",
-            ".footer-links",
-            ".footer-bottom",
-          ].map(style),
-          logo: document
-            .querySelector(".header .brand-logo")
-            .getAttribute("src"),
-          links: [...document.querySelectorAll("#nav a")].map((a) => [
-            a.textContent,
-            a.getAttribute("href"),
-          ]),
-        };
-      });
-    // The other page still on the old layout (until the rover's moves too).
-    await go(page, "coming-soon");
-    const expected = await chrome();
-    await go(page, "program-01");
-    // Once the rover story has set up (without WebGL, as its transcript).
-    await page.locator(".rover-narrative:not(.rover-is-loading)").waitFor();
-    expect(await chrome()).toEqual(expected);
-    await expect(page.locator(".nav-header-cta")).toHaveCount(1);
-    await expect(page.locator("body.lab-site")).toHaveCount(0);
-    if (width === 390) {
-      await page.locator("#menu-toggle").click();
-      await expect(page.locator(".nav-sheet-cta")).toBeVisible();
-      // The menu's ground in the light theme, the first look.
-      await expect(page.locator("#nav")).toHaveCSS(
-        "background-color",
-        "rgb(227, 236, 239)",
-      );
-      await page.locator(".nav-sheet-cta").click();
-      await expectAt(page, "contact");
-    }
-  });
-}

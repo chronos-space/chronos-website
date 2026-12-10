@@ -3,12 +3,13 @@
 // Chronos-initiated enterprises), how an enterprise comes about, and the
 // production considerations they share. The other programs use
 // [slug].astro. In the redesign's look (RedesignPage).
-import Exhibit from "../../components/redesign/Exhibit.astro";
 import PageCta from "../../components/redesign/PageCta.astro";
 import PageHead from "../../components/redesign/PageHead.astro";
+import ProgramPoster from "../../components/redesign/ProgramPoster.astro";
 import QA from "../../components/redesign/QA.astro";
 import Slate from "../../components/redesign/Slate.astro";
 import RedesignPage from "../../layouts/RedesignPage.astro";
+import { PROGRAMS } from "../../data/redesign.js";
 import {
   enterpriseProcess,
   productionConsiderations,
@@ -20,6 +21,8 @@ import { programPage, url } from "../../data/routes.js";
 const p = programs.find((program) => program.n === "03");
 if (!p) throw new Error("Program 03 is missing from src/data/programs.js");
 const page = programPage(p.n);
+const look = PROGRAMS.find((x) => x.n === p.n);
+if (!look) throw new Error("Program 03 is missing from PROGRAMS");
 const [university, enterprise] = productStreams;
 const steps = enterpriseProcess.map((step, i) => ({
   step,
@@ -41,7 +44,13 @@ const steps = enterpriseProcess.map((step, i) => ({
         All programs
       </a>
     </div>
-    <Exhibit slot="visual" kind="glove" eager />
+    <ProgramPoster
+      slot="visual"
+      n={look.n}
+      label={`Program ${look.n} · ${look.verb}`}
+      line={look.line}
+      stage={look.stage}
+    />
   </PageHead>
 
   <section

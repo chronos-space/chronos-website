@@ -4,12 +4,11 @@
 // (product-development.astro). In the redesign's look (RedesignPage): its
 // object turning beside the title, the facts beside what it covers, the
 // other programs, then its questions.
-import Exhibit from "../../components/redesign/Exhibit.astro";
 import PageCta from "../../components/redesign/PageCta.astro";
 import PageHead from "../../components/redesign/PageHead.astro";
+import ProgramPoster from "../../components/redesign/ProgramPoster.astro";
 import QA from "../../components/redesign/QA.astro";
 import Slate from "../../components/redesign/Slate.astro";
-import { still } from "../../components/redesign/stills.js";
 import RedesignPage from "../../layouts/RedesignPage.astro";
 import { PROGRAMS } from "../../data/redesign.js";
 import { programs } from "../../data/programs.js";
@@ -46,7 +45,13 @@ const others = PROGRAMS.filter((x) => x.n !== p.n);
         All programs
       </a>
     </div>
-    <Exhibit slot="visual" kind={look.exhibit} eager />
+    <ProgramPoster
+      slot="visual"
+      n={look.n}
+      label={`Program ${look.n} · ${look.verb}`}
+      line={look.line}
+      stage={look.stage}
+    />
   </PageHead>
 
   <section class="band b-alt" aria-labelledby="program-h">
@@ -99,16 +104,12 @@ const others = PROGRAMS.filter((x) => x.n !== p.n);
         {others.map((o) => (
           <li>
             <a class="mini" href={o.page}>
-              <span class="mini-vis reel-vis">
-                <span
-                  class:list={["reel-obj", { ink: o.exhibit === "network" }]}
-                >
-                  <img
-                    src={still(o.exhibit)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
+              <span class="mini-vis mini-mark" aria-hidden="true">
+                <b>{o.n}</b>
+                <span class="card-path">
+                  {[0, 1, 2, 3].map((i) => (
+                    <i class:list={{ on: i <= o.stage, here: i === o.stage }} />
+                  ))}
                 </span>
               </span>
               <span class="mini-text">

@@ -1,46 +1,41 @@
 ---
-// Programs: the four programs, each as a card with its object, what it is
-// and who it's for, leading to its own page. In the redesign's look
-// (RedesignPage): its way back leads to the homepage's Programs.
+// Programs: the programs, named beside the title, then each as a card with
+// its poster (where it sits on the path from school to industry), what it
+// is and who it's for, leading to its own page. No lab objects: they stand
+// for the services. In the redesign's look (RedesignPage): its way back
+// leads to the homepage's Programs.
 import PageCta from "../../components/redesign/PageCta.astro";
 import PageHead from "../../components/redesign/PageHead.astro";
-import { still } from "../../components/redesign/stills.js";
+import ProgramPoster from "../../components/redesign/ProgramPoster.astro";
 import RedesignPage from "../../layouts/RedesignPage.astro";
 import { PROGRAMS } from "../../data/redesign.js";
 import { programs } from "../../data/programs.js";
 import { route } from "../../data/routes.js";
 
 const page = route("programs");
-
-/** "EXPLORE YOUR" → "Explore your". */
-const sentence = (text = "") => text.charAt(0) + text.slice(1).toLowerCase();
-const cards = programs.map((p, i) => {
-  const [lead, last] = p.exhibition.headline;
-  return {
-    ...PROGRAMS[i],
-    verb: sentence(p.exhibition.verb),
-    headline: [sentence(lead), last.toLowerCase().replace(/\.$/, "")],
-    text: p.exhibition.text,
-    meta: p.exhibition.meta,
-    status: p.status,
-  };
-});
+const cards = programs.map((p, i) => ({
+  ...PROGRAMS[i],
+  text: p.exhibition.text,
+  meta: p.exhibition.meta,
+  status: p.status,
+}));
 ---
 
 <RedesignPage route={page}>
   <PageHead route={page}>
     <Fragment slot="title">
-      Four programs. One <em>direction</em>.
+      A program for every <em>stage</em>.
     </Fragment>
-    Four ways into the lab in Beirut: for students in grades 11 and 12, for
-    university students and recent graduates, for university teams with a
-    product in mind, and for businesses and institutions.
+    Programs at the lab in Beirut, from school to industry: for students in
+    grades 11 and 12, for university students and recent graduates, for
+    university teams with a product in mind, and for businesses and
+    institutions.
     <div slot="extra" class="acts page-head-acts">
       <a class="pill red" href="/#contact">
         Ask about the programs
       </a>
     </div>
-    <nav slot="visual" class="page-toc" aria-label="The four programs">
+    <nav slot="visual" class="page-toc" aria-label="The programs">
       <ol>
         {cards.map((c) => (
           <li>
@@ -65,32 +60,20 @@ const cards = programs.map((p, i) => {
     </nav>
   </PageHead>
 
-  <section class="band b-alt prog-band" aria-label="The four programs">
+  <section class="band b-alt prog-band" aria-label="The programs">
     <div class="wrap">
       <ol class="prog-grid">
         {cards.map((c) => (
           <li class="prog-card" id={c.slug} aria-labelledby={`prog-${c.slug}`}>
-            <a
-              class="prog-vis reel-vis"
-              href={c.page}
-              tabindex="-1"
-              aria-hidden="true"
-            >
-              <span class:list={["reel-obj", { ink: c.exhibit === "network" }]}>
-                <img
-                  src={still(c.exhibit)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-            </a>
+            <ProgramPoster
+              n={c.n}
+              label={`Program ${c.n} · ${c.verb}`}
+              stage={c.stage}
+            />
             <div class="prog-body">
-              <span class="prog-label">
-                Program {c.n} · {c.verb}
-              </span>
               <h2 class="prog-headline">
-                {c.headline[0]} <em>{c.headline[1]}</em>.
+                {`${c.line[0]} `}
+                <em>{c.line[1]}</em>.
               </h2>
               <h3 id={`prog-${c.slug}`}>{c.title}</h3>
               <p>{c.text}</p>
@@ -117,7 +100,7 @@ const cards = programs.map((p, i) => {
   </section>
 
   <PageCta>
-    Four ways <em>in</em>.
+    Find your <em>program</em>.
     <Fragment slot="copy">Ask the team about dates and how to join.</Fragment>
   </PageCta>
 </RedesignPage>

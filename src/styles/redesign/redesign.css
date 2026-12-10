@@ -1449,17 +1449,52 @@ section:focus {
   background: var(--card);
 }
 
-.card .img img {
-  position: absolute;
-  inset: 7%;
-  width: 86%;
-  height: 86%;
-  object-fit: contain;
+/* A card's mark: its number, its verb, and its place on the path from
+   school to industry, filled up to its stage. */
+.card .card-mark {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px 16px;
 }
 
-.card .img img.ink,
-.plate image.ink {
-  filter: var(--ink-filter);
+.card-mark b {
+  font-family: var(--display);
+  font-size: clamp(3rem, 5vw, 4.6rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent);
+}
+
+.card-verb {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-style: italic;
+}
+
+.card-path {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.card-path i {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+
+.card-path i.on {
+  background: var(--accent);
+}
+
+.card-path i.here {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 3px var(--accent);
 }
 
 .card .body {
@@ -1553,84 +1588,269 @@ section:focus {
   margin-top: 26px;
 }
 
-/* A labelled render (H's specimen) */
-.plate {
+/* A program's poster: its number, its line, and the path from school to
+   industry with its stage marked; the path fills to it when shown
+   (programs.js adds .in). */
+.prog-poster {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
   overflow: hidden;
-  padding: clamp(8px, 1.6vw, 22px);
-  border-radius: 28px;
+  min-height: clamp(300px, 34vw, 440px);
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: 24px;
   background: var(--card);
 }
 
-.plate::before {
+.prog-poster-n {
+  position: absolute;
+  top: -0.16em;
+  right: -0.02em;
+  font-family: var(--display);
+  font-size: clamp(9rem, 19vw, 16rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--line-2);
+  pointer-events: none;
+}
+
+.prog-poster-label {
+  position: relative;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.prog-poster .prog-poster-line {
+  position: relative;
+  max-width: 10ch;
+  margin: auto 0 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.prog-poster .prog-poster-line em {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+
+/* The path: four stops on a line, the line red up to the program's. */
+.stage-path {
+  --at: 0;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-path::before,
+.stage-path::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  opacity: 0.6;
-  mask: radial-gradient(70% 70% at 50% 50%, #000, transparent);
+  top: 7px;
+  left: 7px;
+  height: 2px;
 }
 
-.plate svg {
+.stage-path::before {
+  right: calc(25% - 7px);
+  background: var(--line-2);
+}
+
+.stage-path::after {
+  width: 0;
+  background: var(--accent);
+  transition: width 0.9s var(--ease) 0.15s;
+}
+
+.at-1 .stage-path {
+  --at: 1;
+}
+
+.at-2 .stage-path {
+  --at: 2;
+}
+
+.at-3 .stage-path {
+  --at: 3;
+}
+
+.prog-poster.in .stage-path::after {
+  width: calc(var(--at) * 25%);
+}
+
+.stage-path li {
   position: relative;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+  padding-top: 26px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.plate .leader {
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 2;
-  stroke-dasharray: 700;
-  stroke-dashoffset: 700;
-  transition: stroke-dashoffset 1s var(--ease);
+.stage-path i {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--card);
+  transition:
+    background 0.3s,
+    border-color 0.3s;
 }
 
-.plate.in .leader {
-  stroke-dashoffset: 0;
-}
-
-.plate .anchor {
-  fill: var(--red);
-}
-
-.plate .anchor-ring {
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 2;
-  opacity: 0.5;
-}
-
-.callout .cs {
-  fill: var(--ink);
-  font-family: var(--display);
-  font-size: 60px;
+.stage-path li.here {
+  color: var(--ink);
   font-weight: 800;
-  letter-spacing: -1px;
 }
 
-.callout .cn {
-  fill: var(--muted);
+.prog-poster.in .stage-path li.here i {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--tint);
+  transition-delay: 0.9s;
+}
+
+/* In a page's head the poster fills the visual; on a card, the compact
+   form (no line) sits above the card's words. */
+.page-head-visual .prog-poster {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.prog-poster.compact {
+  min-height: 0;
+  aspect-ratio: 16 / 7;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.prog-poster.compact .prog-poster-n {
+  font-size: clamp(6rem, 11vw, 9rem);
+}
+
+/* The other programs' mark: number and path, where their objects were. */
+.mini-mark {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 14px 16px;
+  background: var(--tint);
+}
+
+.mini-mark b {
+  font-family: var(--display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--accent);
+}
+
+/* Coming soon: the photo fills the head's visual; each part to come is a
+   card with its status. */
+.page-head-visual .soon-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.soon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soon-grid li {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  scroll-margin-top: calc(var(--nav) + 16px);
+}
+
+.soon-grid li:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.soon-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.soon-grid h3 {
+  margin: 12px 0 6px;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.soon-grid bdi {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
   font-family: var(--text);
-  font-size: 32px;
+  font-size: 1rem;
   font-weight: 600;
 }
 
-.callout .cl {
-  opacity: 0;
-  transition: opacity 0.6s;
+.soon-grid p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
 }
 
-.plate.in .callout .cl {
-  opacity: 1;
+@media (max-width: 1100px) {
+  .soon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.callout:hover .cs {
-  fill: var(--accent);
+@media (max-width: 640px) {
+  .soon-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A few words on what a program gives, where its subjects were. */
+.program .program-about {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 15px;
 }
 
 /* Facts and chips */
@@ -3789,14 +4009,6 @@ ol.page-toc {
     aspect-ratio: 16 / 9;
   }
 
-  .callout .cs {
-    font-size: 66px;
-  }
-
-  .callout .cn {
-    display: none;
-  }
-
   .steps,
   .cform .two {
     grid-template-columns: 1fr;
@@ -3850,8 +4062,8 @@ ol.page-toc {
   .tick,
   .dial-mark,
   .print .photo,
-  .plate .leader,
-  .plate .callout .cl,
+  .stage-path::after,
+  .stage-path i,
   .card {
     transition: none;
   }
