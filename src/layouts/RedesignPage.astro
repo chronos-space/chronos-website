@@ -42,9 +42,9 @@ const section = sectionOf(route);
       history.scrollRestoration = "manual";
     </script>
     <script>
-      // On phones, long text folds (phone.js).
-      import { startPhoneText } from "../scripts/redesign/phone.js";
-      startPhoneText();
+      // On phones, long text folds (phone.js), loaded only there.
+      if (matchMedia("(max-width: 760px)").matches)
+        import("../scripts/redesign/phone.js").then((m) => m.startPhoneText());
     </script>
   </body>
 </html>

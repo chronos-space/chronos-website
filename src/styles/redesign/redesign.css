@@ -4351,6 +4351,10 @@ ol.page-toc {
     color: #fff;
   }
 
+  .b-red .paper .fold-more {
+    color: var(--accent);
+  }
+
   .folded > p:not(.lead, :first-of-type) {
     display: none;
   }
