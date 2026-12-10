@@ -385,7 +385,7 @@ test("without IntersectionObserver, the homepage film, the exhibit films and the
     "data-film-ready",
     "true",
   );
-  await expect(page.locator(".plate.in")).toHaveCount(1);
+  await expect(page.locator(".prog-poster.in")).toHaveCount(1);
   await go(page, "program-02");
   await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "space");

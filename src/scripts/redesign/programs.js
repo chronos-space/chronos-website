@@ -1,5 +1,5 @@
-// 07 Programs: the four cards become tabs, and the panel under them shows the
-// chosen program. Its render's leaders draw in when it's shown.
+// 07 Programs: the cards become tabs, and the panel under them shows the
+// chosen program. Its poster's path fills to the program's stage when shown.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 let select = () => {};
@@ -28,14 +28,11 @@ export function startPrograms() {
   });
 
   const draw = (panel) => {
-    const plate = panel.querySelector(".plate");
-    plate.classList.remove("in");
-    if (reduced.matches) return plate.classList.add("in");
-    plate.querySelectorAll(".leader").forEach((l, i) => {
-      l.style.transitionDelay = `${i * 0.35}s`;
-    });
+    const poster = panel.querySelector(".prog-poster");
+    poster.classList.remove("in");
+    if (reduced.matches) return poster.classList.add("in");
     requestAnimationFrame(() =>
-      requestAnimationFrame(() => plate.classList.add("in")),
+      requestAnimationFrame(() => poster.classList.add("in")),
     );
   };
 
