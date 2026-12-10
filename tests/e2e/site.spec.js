@@ -795,3 +795,32 @@ test("on a phone, long text folds and opens; on a desktop it doesn't fold", asyn
   await go(page, "services");
   await expect(page.locator(".fold-more")).toHaveCount(0);
 });
+
+test("with a mouse, the site's own scrollbar replaces the browser's, follows the page and drags it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await go(page, "services");
+  await expect(page.locator("html")).toHaveClass(/\bcustom-sb\b/);
+  await expect(page.locator("html")).toHaveCSS("scrollbar-width", "none");
+  const thumb = page.locator(".sb-thumb");
+  await expect(thumb).toBeAttached();
+  // It follows the page down.
+  const top = (await thumb.boundingBox()).y;
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  await expect
+    .poll(async () => (await thumb.boundingBox()).y)
+    .toBeGreaterThan(top + 300);
+  // Near the edge it shows, and dragging it moves the page.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.mouse.move(1430, 400);
+  await expect(page.locator(".sb.on")).toHaveCount(1);
+  const box = await thumb.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 208, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+});

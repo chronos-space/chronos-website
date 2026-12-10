@@ -1,5 +1,6 @@
 // The redesigned homepage's navbar and page-wide behaviours: smooth
-// scrolling (scroll.js), the light/dark switch, the menu on small screens, the current section in the navbar, the
+// scrolling (scroll.js) and its own scrollbar (scrollbar.js), the light/dark
+// switch, the menu on small screens, the current section in the navbar, the
 // section labels' rules drawing in, the lock-on cursor, and buttons that pick
 // the contact form's topic on the way to it.
 import { jumpToY, startSmoothScroll } from "./scroll.js";
@@ -209,6 +210,10 @@ export function startChrome() {
   startSpy();
   startSlates();
   startLock();
+  // The site's own scrollbar, only where there's a mouse, loaded after the
+  // page is up (it isn't needed for the first paint).
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches)
+    import("./scrollbar.js").then((m) => m.startScrollbar());
 }
 
 /** Any [data-topic] link picks that topic in the contact form. */
