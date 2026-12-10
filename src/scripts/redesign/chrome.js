@@ -9,13 +9,19 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 function startTheme() {
   const root = document.documentElement;
-  const button = document.getElementById("mode");
+  // The navbar's switch, and the menu's (on a phone the navbar has none).
+  const buttons = [...document.querySelectorAll("#mode, [data-mode]")];
   const show = () => {
     const dark = root.dataset.theme === "dark";
-    button.setAttribute("aria-pressed", String(dark));
-    button.setAttribute("aria-label", dark ? "Light mode" : "Dark mode");
+    const label = dark ? "Light mode" : "Dark mode";
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(dark));
+      const text = button.querySelector("span");
+      if (text) text.textContent = label;
+      else button.setAttribute("aria-label", label);
+    }
   };
-  button.addEventListener("click", () => {
+  const flip = () => {
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     try {
       localStorage.setItem(THEME_KEY, root.dataset.theme);
@@ -23,23 +29,45 @@ function startTheme() {
       // Storage can be off; the switch still works for this visit.
     }
     show();
-  });
+  };
+  buttons.forEach((button) => button.addEventListener("click", flip));
   show();
 }
 
+// The menu on smaller screens: it slides in under the navbar with its links
+// one after another, the burger turns into a cross, and the page under it
+// stays put; closing plays it back. With reduced motion it simply shows.
 function startMenu() {
   const button = document.getElementById("menu-btn");
   const sheet = document.getElementById("sheet-menu");
+  const root = document.documentElement;
+  let timer = 0;
+  const isOpen = () => button.getAttribute("aria-expanded") === "true";
   const set = (open) => {
-    sheet.hidden = !open;
+    clearTimeout(timer);
     button.setAttribute("aria-expanded", String(open));
+    button.setAttribute("aria-label", open ? "Close the menu" : "Menu");
+    root.classList.toggle("menu-open", open);
+    if (open) {
+      sheet.hidden = false;
+      // Shown first, then opened, so the transition runs.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => sheet.classList.add("open")),
+      );
+    } else {
+      sheet.classList.remove("open");
+      timer = setTimeout(
+        () => (sheet.hidden = true),
+        reduced.matches ? 0 : 320,
+      );
+    }
   };
-  button.addEventListener("click", () => set(sheet.hidden));
+  button.addEventListener("click", () => set(!isOpen()));
   sheet.addEventListener("click", (e) => {
     if (e.target.closest("a")) set(false);
   });
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !sheet.hidden) {
+    if (e.key === "Escape" && isOpen()) {
       set(false);
       button.focus();
     }

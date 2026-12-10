@@ -61,24 +61,52 @@ export const FILM = chapters.map((c, i) => ({
 }));
 
 /**
- * The render that stands for each program, the topic its button picks, and
- * a page of its own to link to besides the program's (`also`: a route name
- * and its words).
+ * The stages the programs serve, in order, from school to industry: the
+ * homepage's program posters mark where each one sits.
+ */
+export const PROGRAM_STAGES = ["School", "University", "Startup", "Industry"];
+
+/**
+ * The render that stands for each program (on its pages), the topic its
+ * button picks, a page of its own to link to besides the program's (`also`:
+ * a route name and its words), its stage (PROGRAM_STAGES), and which of its
+ * texts (programs.js) says in a few words what it gives: its goal, or the
+ * first sentence of its detail.
+ * @type {Record<string, { exhibit: string, topic: string, stage: number,
+ *   about: "goal" | "detail", team?: string, also?: string[] }>}
  */
 const PROGRAM_EXTRA = {
   "pre-university": {
     exhibit: "rover",
     topic: "Academic programs",
     team: "No more than three",
+    stage: 0,
+    about: "goal",
   },
-  "applied-skills": { exhibit: "network", topic: "Academic programs" },
+  "applied-skills": {
+    exhibit: "network",
+    topic: "Academic programs",
+    stage: 1,
+    about: "goal",
+  },
   "product-development": {
     exhibit: "glove",
     topic: "Product development",
     also: ["final-year-projects", "Final-year projects"],
+    stage: 2,
+    about: "goal",
   },
-  consulting: { exhibit: "workspace", topic: "Business / technical services" },
+  consulting: {
+    exhibit: "workspace",
+    topic: "Business / technical services",
+    stage: 3,
+    about: "detail",
+  },
 };
+
+/** "EXPLORE YOUR" → "Explore your". */
+const capitalize = (/** @type {string} */ text) =>
+  text.charAt(0) + text.slice(1).toLowerCase();
 
 /**
  * What each exhibit shows, for a screen reader, where it stands on its own
@@ -97,10 +125,16 @@ export const EXHIBIT_LABELS = {
     "A controller board on brass standoffs: a processor under a finned heatsink, capacitors, connectors and status lights.",
 };
 
-/** The four programs, as the cards and their labelled renders show them. */
+/** The programs, as the homepage's cards and posters show them. */
 export const PROGRAMS = programs.map((p) => {
   const extra = PROGRAM_EXTRA[p.slug];
+  const [lead, last] = p.exhibition.headline;
   return {
+    // The poster: its verb, its line ("Explore your", "future"), its stage.
+    verb: capitalize(p.exhibition.verb),
+    line: [capitalize(lead), last.toLowerCase().replace(/\.$/, "")],
+    stage: extra.stage,
+    about: extra.about === "goal" ? p.goal : `${p.detail.split(". ")[0]}.`,
     n: p.n,
     slug: p.slug,
     title: p.title,
@@ -121,132 +155,34 @@ export const PROGRAMS = programs.map((p) => {
 });
 
 /**
- * @typedef {object} Part
- * @property {string} word
- * @property {string} note
- * @property {number} ax
- * @property {number} ay
- * @property {"l" | "r"} side
- * @property {number} ly
+ * From idea to company (the homepage's 08 Products): the five steps by which
+ * a Chronos-initiated project moves toward a company (enterpriseProcess in
+ * programs.js), a word for each, and a few words on it, from the enterprise
+ * stream's own list (productStreams). The Sign Language glove is at step 03
+ * (Product Development says the same), so the path is filled up to it.
  */
-
-/**
- * Three parts of each render, named. Coordinates are in the render's own
- * pixels (1200 × 840): the anchor (ax, ay) on the object, the label's top
- * (ly) and its side of the picture.
- */
-/** @type {Record<string, Part[]>} */
-export const PARTS = {
-  rover: [
-    {
-      word: "Sense",
-      note: "Electronics & sensing",
-      ax: 894,
-      ay: 329,
-      side: "r",
-      ly: 130,
-    },
-    {
-      word: "Decide",
-      note: "Programming",
-      ax: 480,
-      ay: 352,
-      side: "l",
-      ly: 130,
-    },
-    {
-      word: "Act",
-      note: "Electrical systems & robotics",
-      ax: 390,
-      ay: 600,
-      side: "l",
-      ly: 690,
-    },
-  ],
-  network: [
-    {
-      word: "Mechanical",
-      note: "Mechanical engineering",
-      ax: 320,
-      ay: 215,
-      side: "l",
-      ly: 120,
-    },
-    {
-      word: "Electrical",
-      note: "Electrical engineering",
-      ax: 850,
-      ay: 420,
-      side: "r",
-      ly: 250,
-    },
-    { word: "Code", note: "Programming", ax: 620, ay: 540, side: "l", ly: 690 },
-  ],
-  glove: [
-    {
-      word: "Electronics",
-      note: "Along the fingers",
-      ax: 690,
-      ay: 250,
-      side: "r",
-      ly: 130,
-    },
-    {
-      word: "Design",
-      note: "The product itself",
-      ax: 470,
-      ay: 520,
-      side: "l",
-      ly: 400,
-    },
-    {
-      word: "Software",
-      note: "The wrist module",
-      ax: 620,
-      ay: 760,
-      side: "r",
-      ly: 640,
-    },
-  ],
-  workspace: [
-    {
-      word: "Software",
-      note: "Software development",
-      ax: 630,
-      ay: 250,
-      side: "r",
-      ly: 130,
-    },
-    {
-      word: "Robotics",
-      note: "Electronics & robotics",
-      ax: 350,
-      ay: 660,
-      side: "l",
-      ly: 540,
-    },
-    {
-      word: "Mechanics",
-      note: "Mechanical design",
-      ax: 640,
-      ay: 690,
-      side: "r",
-      ly: 640,
-    },
-  ],
-};
-
-/** From idea to company: the enterprise process, with a picture per step. */
 export const PATH = [
   {
-    word: "Research",
-    note: `${enterpriseProcess[0]}, ${enterpriseProcess[1].toLowerCase()}`,
-    still: "circuit",
+    word: "Identify",
+    text: "Identifying product opportunities, and assessing their technical and economic feasibility.",
   },
-  { word: "Prototype", note: enterpriseProcess[2], still: "glove" },
-  { word: "Assess", note: enterpriseProcess[3], still: "wide-3-production" },
-  { word: "Found", note: enterpriseProcess[4], still: "wide-4-society" },
-];
+  {
+    word: "Research",
+    text: "Building a multidisciplinary team for the research and engineering.",
+  },
+  { word: "Prototype", text: "Designing and prototyping the product." },
+  {
+    word: "Assess",
+    text: "Studying production processes and costs, and identifying potential markets.",
+  },
+  {
+    word: "Found",
+    text: "Preparing the product for manufacturing, and supporting a new company that makes it.",
+  },
+].map((s, i) => ({ ...s, step: enterpriseProcess[i], n: `0${i + 1}` }));
+
+/** Where the glove, Chronos's first project, stands on PATH (0-based). */
+export const PATH_AT = 2;
 
 /**
  * 06 The lab, as a reel: each service (services.js), the render that stands

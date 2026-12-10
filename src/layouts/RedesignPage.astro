@@ -12,6 +12,11 @@ import figtree from "../assets/fonts/figtree-latin.woff2?url";
 import { sectionOf } from "../data/redesign.js";
 import "../styles/redesign/fonts.css";
 import "../styles/redesign/redesign.css";
+// The rover story's own styles (the Pre-University page), here so every page
+// shares one stylesheet (the CSS budget: one per page).
+import "../styles/tokens.css";
+import "../styles/rover-experience.css";
+import "../styles/redesign/rover.css";
 
 // Props: route, the page from src/data/routes.js.
 const { route } = Astro.props;
@@ -35,6 +40,11 @@ const section = sectionOf(route);
     <script>
       // Every page starts at the top, as it always has.
       history.scrollRestoration = "manual";
+    </script>
+    <script>
+      // On phones, long text folds (phone.js), loaded only there.
+      if (matchMedia("(max-width: 760px)").matches)
+        import("../scripts/redesign/phone.js").then((m) => m.startPhoneText());
     </script>
   </body>
 </html>

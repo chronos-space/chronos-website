@@ -41,17 +41,15 @@ The essentials:
 pre-rendered films that scrolling plays (the homepage journey and the Programs
 exhibits), real three.js exhibits and a scroll-controlled 3D rover.
 
-**The redesign track:** the branch `feature/redesign` is a separate line of
-work for the redesigned website. It isn't merged into `development` or `main`
-until the owners decide; its draft pull request gives it a preview link. On
-it, the homepage is the redesign: `src/pages/index.astro` with
-`src/layouts/RedesignLayout.astro`, `src/components/redesign/`,
+**The redesign:** the site is the redesigned website (released as v3.0.0;
+the `feature/redesign` branch was merged and deleted). The homepage is
+`src/pages/index.astro` with `src/layouts/RedesignLayout.astro`; every other
+page, the rover page, Coming soon and the 404 included, uses
+`src/layouts/RedesignPage.astro`. Their parts are `src/components/redesign/`,
 `src/scripts/redesign/`, `src/styles/redesign/` and `src/data/redesign.js`
-(built from the same content as the rest of the site). The other pages still
-use `BaseLayout` and the old design until they're redesigned; redesigned
-pages use `src/layouts/RedesignPage.astro` (see `docs/architecture.md`). Keep work for
-the live site on `development` as before, and merge `development` into the
-redesign branch now and then so it doesn't drift.
+(built from the same content as the rest of the site); see
+`docs/architecture.md`. `BaseLayout` and `src/components/lab/` are no longer
+used by any page, and are to be removed. Branch new work off `development`.
 
 **Stack:** Astro 7 (static output), plain JavaScript, three.js 0.187.0 from
 npm (and, on `feature/redesign` only, Lenis 1.3.30 for the homepage's smooth

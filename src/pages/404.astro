@@ -1,23 +1,53 @@
 ---
 // Shown for any address that isn't a page (Cloudflare: not_found_handling).
-import BaseLayout from "../layouts/BaseLayout.astro";
-import LabLink from "../components/lab/LabLink.astro";
-import LabPage from "../components/lab/LabPage.astro";
-import Masthead from "../components/lab/Masthead.astro";
+// In the redesign's look (RedesignPage, without a route): the way home, and
+// the main pages named beside it.
+import PageHead from "../components/redesign/PageHead.astro";
+import RedesignPage from "../layouts/RedesignPage.astro";
+import { url } from "../data/routes.js";
+
+const PAGES = [
+  ["programs", "Programs"],
+  ["services", "Services"],
+  ["projects", "Projects"],
+  ["about", "Our story"],
+  ["contact", "Contact"],
+].map(([name, text]) => [url(name), text]);
 ---
 
-<BaseLayout>
-  <LabPage name="not-found">
-    <Masthead index="404">
-      <Fragment slot="title">
-        PAGE NOT
-        <br />
-        <em>FOUND.</em>
-      </Fragment>
-      The page you asked for doesn’t exist, or it has moved.
-      <LabLink slot="extra" to="home" primary>
+<RedesignPage>
+  <PageHead>
+    <Fragment slot="title">
+      Page not <em>found</em>.
+    </Fragment>
+    The page you asked for doesn’t exist, or it has moved.
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href="/">
         Back to the home page
-      </LabLink>
-    </Masthead>
-  </LabPage>
-</BaseLayout>
+      </a>
+    </div>
+    <nav slot="visual" class="page-toc" aria-label="The main pages">
+      <ol>
+        {PAGES.map(([href, text], i) => (
+          <li>
+            <a href={href}>
+              <span class="svc-n">0{i + 1}</span>
+              <span class="page-toc-name">{text}</span>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </PageHead>
+</RedesignPage>

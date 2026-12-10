@@ -1,14 +1,13 @@
 ---
-// The Pre-University Program's page: a scroll-driven story in which the
-// Chronos rover comes apart and goes back together, followed by the program's
-// details. src/three/rover-experience.js brings it to life; without WebGL or
+// The Pre-University Program's story: a scroll-driven story in which the
+// Chronos rover comes apart and goes back together (its page,
+// pre-university.astro, follows it with the program's details). Its styles
+// (tokens.css, rover-experience.css, redesign/rover.css) come with the
+// redesign's layouts, so every page keeps one stylesheet. src/three/rover-experience.js brings it to life; without WebGL or
 // with reduced motion, the transcript tells the same story.
 import RoverChapter from "./RoverChapter.astro";
-import RoverFacts from "./RoverFacts.astro";
-import RoverSignup from "./RoverSignup.astro";
 import { ANNOTATIONS, PART_COPY } from "../../data/rover.js";
 import { CHAPTERS } from "../../three/rover-story-math.js";
-import Title from "../lab/Title.astro";
 ---
 
 <div class="page rover-program-page theme-dark">
@@ -112,79 +111,6 @@ import Title from "../lab/Title.astro";
           <RoverChapter index={i + 1} />
         </section>
       ))}
-    </div>
-  </section>
-  <section class="story-after story-outcomes">
-    <div class="story-section-label">
-      THE PRE-UNIVERSITY PROGRAM / WHAT YOU TAKE WITH YOU
-    </div>
-    <div class="story-after-grid">
-      <Title as="h2">
-        EXPERIENCE FIRST.
-        <br />
-        CHOOSE WITH
-        <br />
-        <em>CLARITY.</em>
-      </Title>
-      <div>
-        <p class="story-lead">
-          Get a clearer picture of your interests and abilities before
-          university.
-        </p>
-        <p>
-          Explore several fields hands-on. Apply a range of skills together in a
-          complete project you design, build and test yourselves. Choose your
-          major based on real experience.
-        </p>
-        <p class="story-metaphor">
-          The Chronos rover illustrates how disciplines connect. Students work
-          on their own hands-on project; the course does not necessarily build
-          this exact rover.
-        </p>
-      </div>
-    </div>
-    <div class="story-outcome-notes">
-      <div>
-        <h3>Work across disciplines.</h3>
-        <p>
-          Connect technical knowledge through an integrated, hands-on project.
-        </p>
-      </div>
-      <div>
-        <h3>Learn as a team.</h3>
-        <p>
-          Work in a group of no more than three, making and testing decisions
-          together.
-        </p>
-      </div>
-      <div>
-        <h3>Discover your direction.</h3>
-        <p>
-          Experience fields before university and understand your interests
-          through practice.
-        </p>
-      </div>
-    </div>
-  </section>
-  <section class="story-after story-program-information">
-    <div class="story-section-label">THE FORMAT</div>
-    <div class="story-after-grid">
-      <Title as="h2">
-        TWO MONTHS.
-        <br />A DIFFERENT
-        <br />
-        <em>PERSPECTIVE.</em>
-      </Title>
-      <div>
-        <RoverFacts />
-        <p>
-          The program is built around a hands-on project. Students explore
-          programming, engineering design, 3D design and printing, electronics,
-          electrical systems and integration, AI applications, and the design
-          and operation of robotic systems.
-        </p>
-        <RoverSignup ask="Ask about the program" />
-      </div>
     </div>
   </section>
 </div>

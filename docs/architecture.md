@@ -19,7 +19,11 @@ that reads without JavaScript; scripts add the interactions and the 3D.
   (`src/components/journey/Journey.astro`) and `programs/index.astro` is the
   four-program exhibition. `404.astro` is the page for unknown addresses;
   `robots.txt.js` and `llms.txt.js` are generated from `src/data`.
-- `src/layouts/BaseLayout.astro` is the frame of every page: `Head` (title,
+- **Since the redesign, no page uses `BaseLayout` or `src/components/lab/`**
+  (they're to be removed; this section describes them as they were). Every
+  page uses `RedesignLayout` (the homepage) or `RedesignPage`: see "The
+  redesigned homepage" below.
+- `src/layouts/BaseLayout.astro` was the frame of every page: `Head` (title,
   description, canonical URL, link previews, structured data, fonts),
   `Header`, `Footer` and `Toast`, plus the global styles.
 - Page sections are components in `src/components/lab/`: `Masthead`,
@@ -109,17 +113,19 @@ Rendering keeps natural scrolling, honours reduced motion, shows a readable
 transcript if the model can't load, supports keyboard inspection, and disposes
 of renderers when they're no longer needed.
 
-### The redesigned homepage (feature/redesign)
+### The redesigned homepage
 
-On the `feature/redesign` branch the homepage is the redesign, a separate
-track until the owners decide to merge it. `src/pages/index.astro` uses
+The homepage is the redesign (released as v3.0.0). `src/pages/index.astro` uses
 `RedesignLayout.astro` (the shared `Head`, with light as the first look and
 its own fonts, navbar, footer and stylesheet) and the sections in
 `src/components/redesign/`: the film, a ticker, the lab, the programs, the
 products, the people and contact. Their content comes from `src/data/`
 through `src/data/redesign.js`, which adds only what is new: which render
-stands for each program, the three named parts of each render and the
-ticker's lines.
+stands for each program on its pages, each program's stage on the path from
+school to industry (`PROGRAM_STAGES`) and the few words its card says, and
+the ticker's lines. The programs section shows no lab objects (they stand
+for the services): each program's panel has a poster with its number, its
+line and its place on that path, which fills to it when shown.
 
 The film plays the same frames as the journey below
 (`journey-frames-wide.js`, `journey-frames-tall.js`), drawn by
@@ -187,11 +193,28 @@ lists, facts, steps and a way to start). The details have the service's
 address (`/services/#<service>`), where the homepage's reel leads. `Exhibit.astro` (`exhibit.js`) puts one
 of the lab's objects, turning, in a page's head, as on the program pages;
 Programs names its four beside the title (`.page-toc`, as Services does its
-six) and shows them as cards. The pages not yet moved keep
-`BaseLayout` and the old design. `Head` takes `theme`, `fonts` and
+six) and shows them as cards. Every page uses it now: the rover
+page keeps its 3D story (`RoverStory.astro`, with its own `tokens.css`,
+`rover-experience.css` and `redesign/rover.css`) between its head and the
+program's details; Coming soon and the 404 too. `Head` takes `theme`, `fonts` and
 `inPageHashes` so a page can pick its first look, preload its own fonts and
 keep `/#programs` and `/#contact` on the homepage instead of redirecting them
 to the old pages.
+
+### Phones
+
+Phones and touch screens get their own arrangement in one layer, so a
+desktop with a mouse renders exactly as designed: the last part of
+`redesign.css` (`max-width: 760px`, `max-width: 900px` or `hover: none`)
+and `src/scripts/redesign/phone.js`. On a phone the film scrolls about half
+as long and fills the screen (`dvh`, which follows the browser's toolbar);
+the reel and other rows scroll sideways only, so a vertical swipe scrolls the
+page; the programs are one row of complete programs to swipe with a pager
+(`programs.js` switches with the width); and long text folds (`phone.js`):
+three lines and "More", a section's first paragraph and "Read more", five
+tags and "+N more", with the text still in the page. Check a desktop change
+with `npm run test:visual -- --grep desktop`, and a phone change on an
+emulated phone with touch.
 
 ### The homepage journey
 
