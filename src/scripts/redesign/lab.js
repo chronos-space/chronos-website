@@ -151,7 +151,23 @@ export function startLab() {
       turn(box.left, box.width);
     }
     fill.style.transform = `scaleX(${p.toFixed(4)})`;
-    const at = Math.min(services.length - 1, Math.floor(p * panels.length));
+    // Pinned: by the scroll's share. In a row: the panel nearest the
+    // middle of the row (a share of the row's scroll runs a panel behind).
+    let at = Math.floor(p * panels.length);
+    if (!on) {
+      const box = view.getBoundingClientRect();
+      const mid = box.left + box.width / 2;
+      const gap = (r) => Math.abs(r.left + r.width / 2 - mid);
+      at = panels.reduce(
+        (best, panel, i) =>
+          gap(panel.getBoundingClientRect()) <
+          gap(panels[best].getBoundingClientRect())
+            ? i
+            : best,
+        0,
+      );
+    }
+    at = Math.min(services.length - 1, at);
     buttons.forEach((b, i) => b.classList.toggle("on", i === at));
   };
   const ask = () => {

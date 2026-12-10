@@ -422,7 +422,7 @@ section:focus {
   display: none;
 }
 
-.sheet-menu a {
+.sheet-menu > a {
   display: block;
   padding: 14px 0;
   border-bottom: 1px solid rgb(255 255 255 / 10%);
@@ -4188,12 +4188,221 @@ ol.page-toc {
   }
 }
 
+/* The menu (smaller screens, where the navbar's links don't fit): the
+   whole screen under the navbar, sliding in with its links one after
+   another; the burger turns into a cross (chrome.js). */
+.burger {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 12px;
+}
+
+.burger i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+  transition: transform 0.35s var(--ease);
+}
+
+.burger i:first-child {
+  top: 1px;
+}
+
+.burger i:last-child {
+  bottom: 1px;
+}
+
+.menu-btn[aria-expanded="true"] .burger i:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.menu-btn[aria-expanded="true"] .burger i:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+.sheet-menu {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.35s var(--ease);
+  overscroll-behavior: contain;
+}
+
+.sheet-menu.open {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet-menu > a,
+.sheet-foot {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.35s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+.sheet-menu.open > a,
+.sheet-menu.open .sheet-foot {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet-menu.open > a:nth-child(2) {
+  transition-delay: 0.04s;
+}
+
+.sheet-menu.open > a:nth-child(3) {
+  transition-delay: 0.08s;
+}
+
+.sheet-menu.open > a:nth-child(4) {
+  transition-delay: 0.12s;
+}
+
+.sheet-menu.open > a:nth-child(5) {
+  transition-delay: 0.16s;
+}
+
+.sheet-menu.open > a:nth-child(6) {
+  transition-delay: 0.2s;
+}
+
+.sheet-menu.open .sheet-foot {
+  transition-delay: 0.24s;
+}
+
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.sheet-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font-family: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sheet-mode svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The page under an open menu stays put. */
+.menu-open,
+.menu-open body {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burger i,
+  .sheet-menu,
+  .sheet-menu > a,
+  .sheet-foot {
+    transition: none;
+  }
+}
+
 /* The programs' pager: phones only (below). */
 .prog-pager {
   display: none;
 }
 
 @media (max-width: 760px) {
+  /* The navbar: the name and the menu; the switch and "Talk to us" are in
+     the menu. */
+  .bar-end .mode,
+  .bar-end .pill {
+    display: none;
+  }
+
+  /* The footer's curtain, on a phone too: the page lifts away to reveal it,
+     and the wordmark rises with its light. Packed to fit one screen: the
+     line large, each group of links one wrapped row, the wordmark whole at
+     the bottom, clear of the home bar. (On a screen too short even for this,
+     curtain.js still falls back to a plain block.) */
+  .curtain {
+    font-size: 14px;
+  }
+
+  .curtain-in {
+    gap: 16px;
+    padding: 26px var(--pad) env(safe-area-inset-bottom);
+  }
+
+  .curtain-line {
+    max-width: 17ch;
+    font-size: 1.6rem;
+  }
+
+  .curtain-info,
+  .curtain .footer-contact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  /* The groups speak for themselves: their headings are for screen readers,
+     and a thin rule parts them. */
+  .curtain h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .curtain-info > div + div,
+  .curtain .footer-contact > div + div {
+    padding-top: 12px;
+    border-top: 1px solid var(--r);
+  }
+
+  .curtain ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+
+  .curtain li a {
+    display: inline-block;
+    padding: 4px 0;
+  }
+
+  .curtain-legal {
+    flex-flow: row wrap;
+    padding-top: 10px;
+    font-size: 12px;
+  }
+
+  .curtain-word {
+    margin: 0 -6px 4px;
+  }
+
   /* The film: about half the scrolling, and the whole screen, edge to edge,
      as tall as the browser leaves it (dvh follows its toolbar). */
   .film.is-live {
@@ -4211,6 +4420,51 @@ ol.page-toc {
   :root:not([data-theme="dark"]) .film:not(.is-live) {
     margin: 0;
     border-radius: 0;
+  }
+
+  /* What we build: each card at its own height, the picture a fixed shape
+     inside it (no rows by percentage, which Safari and Chrome size
+     differently), and no count over the picture: the kit says it. */
+  .reel-panel {
+    grid-template-rows: auto auto;
+    align-content: start;
+    align-items: start;
+
+    /* Not the short-laptop rule's 50vh: a phone in a browser is often under
+       700 px tall too, and the card was cut off. */
+    height: auto;
+    min-height: 0;
+    gap: 16px;
+    padding: 12px 12px 20px;
+    border-radius: 22px;
+  }
+
+  .reel-panel .reel-vis {
+    height: min(56vw, 300px);
+    min-height: 0;
+    border-radius: 14px;
+  }
+
+  .reel-panel .reel-stat {
+    display: none;
+  }
+
+  .reel-copy {
+    padding: 0 6px;
+  }
+
+  .reel-panel .reel-n {
+    font-size: 2.8rem;
+    line-height: 1;
+  }
+
+  .reel-panel .reel-copy h3 {
+    margin: 8px 0 6px;
+    font-size: 1.5rem;
+  }
+
+  .reel-end {
+    padding: 24px 20px;
   }
 
   /* Programs: no tabs over a panel. The four programs are one row to swipe,
