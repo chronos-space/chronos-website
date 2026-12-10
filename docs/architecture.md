@@ -201,6 +201,25 @@ program's details; Coming soon and the 404 too. `Head` takes `theme`, `fonts` an
 keep `/#programs` and `/#contact` on the homepage instead of redirecting them
 to the old pages.
 
+### Colours
+
+The redesign's colours are the team's palette, Day for the light look and
+Night for the dark (the tokens at the top of `redesign.css`):
+
+- Day: background `#EEF3F5`, surface `#FFFFFF`, surface 2 `#E3ECEF`, border
+  `#C4D1D7`, text `#243B49`, muted `#56646D`;
+- Night: background `#0B161D`, surface `#132430`, border `#34505F`, text
+  `#E3ECEF`, muted `#9DB0BA`;
+- the reds: Chronos Red `#B12129` for the logo and buttons (`--brand`);
+  `#9C3231` for links and red grounds in the light look and for red grounds
+  in both (`--red`); Night's red text `#FF6F6A` for links in the dark look;
+- the poster blue `#3C82A2`.
+
+Dark cards use Night's surface, not surface 2: the red text needs it for
+its contrast. The rover story maps its own tokens onto the same palette
+(`redesign/rover.css`). Use these values, or one of them with some
+transparency, for anything new.
+
 ### Phones
 
 Phones and touch screens get their own arrangement in one layer, so a
