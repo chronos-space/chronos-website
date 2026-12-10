@@ -154,17 +154,35 @@ export const PROGRAMS = programs.map((p) => {
   };
 });
 
-/** From idea to company: the enterprise process, with a picture per step. */
+/**
+ * From idea to company (the homepage's 08 Products): the five steps by which
+ * a Chronos-initiated project moves toward a company (enterpriseProcess in
+ * programs.js), a word for each, and a few words on it, from the enterprise
+ * stream's own list (productStreams). The Sign Language glove is at step 03
+ * (Product Development says the same), so the path is filled up to it.
+ */
 export const PATH = [
   {
-    word: "Research",
-    note: `${enterpriseProcess[0]}, ${enterpriseProcess[1].toLowerCase()}`,
-    still: "circuit",
+    word: "Identify",
+    text: "Identifying product opportunities, and assessing their technical and economic feasibility.",
   },
-  { word: "Prototype", note: enterpriseProcess[2], still: "glove" },
-  { word: "Assess", note: enterpriseProcess[3], still: "wide-3-production" },
-  { word: "Found", note: enterpriseProcess[4], still: "wide-4-society" },
-];
+  {
+    word: "Research",
+    text: "Building a multidisciplinary team for the research and engineering.",
+  },
+  { word: "Prototype", text: "Designing and prototyping the product." },
+  {
+    word: "Assess",
+    text: "Studying production processes and costs, and identifying potential markets.",
+  },
+  {
+    word: "Found",
+    text: "Preparing the product for manufacturing, and supporting a new company that makes it.",
+  },
+].map((s, i) => ({ ...s, step: enterpriseProcess[i], n: `0${i + 1}` }));
+
+/** Where the glove, Chronos's first project, stands on PATH (0-based). */
+export const PATH_AT = 2;
 
 /**
  * 06 The lab, as a reel: each service (services.js), the render that stands
