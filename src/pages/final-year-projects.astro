@@ -5,9 +5,9 @@
 // The facts are in src/data/final-year.js; the questions in questions.js.
 // In the redesign's look (RedesignPage): its way back leads to the
 // homepage's Programs.
-import Exhibit from "../components/redesign/Exhibit.astro";
 import PageCta from "../components/redesign/PageCta.astro";
 import PageHead from "../components/redesign/PageHead.astro";
+import ProgramPoster from "../components/redesign/ProgramPoster.astro";
 import QA from "../components/redesign/QA.astro";
 import Slate from "../components/redesign/Slate.astro";
 import RedesignPage from "../layouts/RedesignPage.astro";
@@ -45,7 +45,13 @@ const steps = STEPS.map(([step, what], i) => ({
         Product Development
       </a>
     </div>
-    <Exhibit slot="visual" kind="circuit" eager />
+    <ProgramPoster
+      slot="visual"
+      n="03"
+      label="Product Development · Final-year projects"
+      line={["From project", "to product"]}
+      stage={1}
+    />
   </PageHead>
 
   <section class="band b-alt" aria-labelledby="short-h">

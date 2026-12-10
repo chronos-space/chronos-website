@@ -7,6 +7,7 @@
 // is chosen. Without JavaScript the panels follow the cards. No lab objects
 // here: they stand for the services.
 import { PROGRAM_STAGES, PROGRAMS } from "../../data/redesign.js";
+import ProgramPoster from "./ProgramPoster.astro";
 import Slate from "./Slate.astro";
 ---
 
@@ -44,32 +45,13 @@ import Slate from "./Slate.astro";
     <div class="panels">
       {PROGRAMS.map((p) => (
         <div class="program paper" id={`program-${p.slug}`} data-panel={p.slug}>
-          <div class={`prog-poster at-${p.stage}`}>
-            <span class="prog-poster-n" aria-hidden="true">
-              {p.n}
-            </span>
-            <span class="prog-poster-label">
-              Program {p.n} · {p.verb}
-            </span>
-            <p class="prog-poster-line">
-              {`${p.line[0]} `}
-              <em>{p.line[1]}</em>.
-            </p>
-            <ol
-              class="stage-path"
-              aria-label="Where it sits, from school to industry"
-            >
-              {PROGRAM_STAGES.map((stage, i) => (
-                <li
-                  class:list={{ here: i === p.stage }}
-                  aria-current={i === p.stage ? "step" : undefined}
-                >
-                  <i aria-hidden="true" />
-                  {stage}
-                </li>
-              ))}
-            </ol>
-          </div>
+          <ProgramPoster
+            n={p.n}
+            label={`Program ${p.n} · ${p.verb}`}
+            line={p.line}
+            stage={p.stage}
+            tabbed
+          />
           <div class="info">
             <span class="who">{p.audience}</span>
             <h3>{p.title}</h3>

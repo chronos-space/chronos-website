@@ -77,18 +77,36 @@ test("the programs page names the four, and leads to each program's page and bac
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
+test("the programs have posters, not the lab's objects, each marking its stage", async ({
+  page,
+}) => {
+  const stages = ["School", "University", "Startup", "Industry"];
+  for (const [name, stage] of [
+    ["program-02", "University"],
+    ["program-03", "Startup"],
+    ["program-04", "Industry"],
+  ]) {
+    await go(page, name);
+    await expect(page.locator("[data-exhibit]"), name).toHaveCount(0);
+    const poster = page.locator(".page-head .prog-poster");
+    await expect(poster.locator(".stage-path li"), name).toHaveText(stages);
+    await expect(poster.locator('li[aria-current="step"]'), name).toHaveText(
+      stage,
+    );
+    // The path fills to it once on screen.
+    await expect(poster, name).toHaveClass(/\bin\b/);
+  }
+  await go(page, "programs");
+  await expect(page.locator("[data-exhibit], .reel-obj")).toHaveCount(0);
+  await expect(page.locator(".prog-card .prog-poster")).toHaveCount(
+    programs.length,
+  );
+});
+
 test("the moved pages' objects load their frames and turn", async ({
   page,
 }) => {
-  for (const name of [
-    "program-02",
-    "program-03",
-    "program-04",
-    "final-year-projects",
-    "projects",
-    "sign-language",
-    "space",
-  ]) {
+  for (const name of ["projects", "sign-language", "space"]) {
     await go(page, name);
     const exhibit = page.locator("[data-exhibit]");
     await expect(exhibit, name).toHaveAttribute("aria-label", /\w/);
@@ -386,8 +404,6 @@ test("without IntersectionObserver, the homepage film, the exhibit films and the
     "true",
   );
   await expect(page.locator(".prog-poster.in")).toHaveCount(1);
-  await go(page, "program-02");
-  await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "space");
   await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "program-01");

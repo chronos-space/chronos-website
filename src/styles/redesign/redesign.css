@@ -1627,7 +1627,7 @@ section:focus {
   text-transform: uppercase;
 }
 
-.program .prog-poster-line {
+.prog-poster .prog-poster-line {
   position: relative;
   max-width: 10ch;
   margin: auto 0 0;
@@ -1639,7 +1639,7 @@ section:focus {
   letter-spacing: -0.035em;
 }
 
-.program .prog-poster-line em {
+.prog-poster .prog-poster-line em {
   font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -1727,6 +1727,44 @@ section:focus {
   background: var(--accent);
   box-shadow: 0 0 0 5px var(--tint);
   transition-delay: 0.9s;
+}
+
+/* In a page's head the poster fills the visual; on a card, the compact
+   form (no line) sits above the card's words. */
+.page-head-visual .prog-poster {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.prog-poster.compact {
+  min-height: 0;
+  aspect-ratio: 16 / 7;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.prog-poster.compact .prog-poster-n {
+  font-size: clamp(6rem, 11vw, 9rem);
+}
+
+/* The other programs' mark: number and path, where their objects were. */
+.mini-mark {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 14px 16px;
+  background: var(--tint);
+}
+
+.mini-mark b {
+  font-family: var(--display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--accent);
 }
 
 /* A few words on what a program gives, where its subjects were. */
