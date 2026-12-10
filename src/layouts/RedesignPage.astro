@@ -41,5 +41,10 @@ const section = sectionOf(route);
       // Every page starts at the top, as it always has.
       history.scrollRestoration = "manual";
     </script>
+    <script>
+      // On phones, long text folds (phone.js), loaded only there.
+      if (matchMedia("(max-width: 760px)").matches)
+        import("../scripts/redesign/phone.js").then((m) => m.startPhoneText());
+    </script>
   </body>
 </html>

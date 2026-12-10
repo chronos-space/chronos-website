@@ -737,3 +737,61 @@ test("content is in place as the page loads, without fading in", async ({
   await expect(persons.last()).toHaveCSS("transform", "none");
   await context.close();
 });
+
+test("on a phone: a shorter film, a reel that scrolls sideways only, and the programs as one row to swipe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  // The film: about four screens of scrolling, not six and a half.
+  const film = await page.evaluate(() => ({
+    film: document.querySelector(".film").offsetHeight / innerHeight,
+    clip: getComputedStyle(document.querySelector(".film .stage")).clipPath,
+  }));
+  expect(film.film).toBeLessThan(4.5);
+  expect(film.clip).toBe("none");
+  // A vertical swipe over the reel scrolls the page, not the row.
+  await expect(page.locator(".reel-view")).toHaveCSS("overflow-y", "hidden");
+  // Programs: no tabs; all four complete, and a pager that jumps.
+  await expect(page.locator("#programs .cards")).toBeHidden();
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  const panels = page.locator("#programs [data-panel]");
+  await expect(panels).toHaveCount(programs.length);
+  for (const panel of await panels.all())
+    await expect(panel).not.toHaveAttribute("hidden");
+  const pager = page.locator("#programs .prog-pager a");
+  await expect(pager.first()).toHaveAttribute("aria-current", "true");
+  await pager.last().click();
+  await expect(pager.last()).toHaveAttribute("aria-current", "true");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.querySelector("#programs .panels").scrollLeft,
+      ),
+    )
+    .toBeGreaterThan(300);
+});
+
+test("on a phone, long text folds and opens; on a desktop it doesn't fold", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "services");
+  const lead = page.locator(".page-lead");
+  await expect(lead).toHaveClass(/\bfold\b/);
+  const more = page.locator(".page-head .fold-more");
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  await expect(lead).not.toHaveClass(/\bfold\b/);
+  // A section of several paragraphs shows its first, then Read more.
+  await go(page, "about");
+  const why = page.locator("#why .page-prose");
+  await expect(why).toHaveClass(/\bfolded\b/);
+  await why.getByRole("button", { name: "Read more" }).click();
+  await expect(why).not.toHaveClass(/\bfolded\b/);
+  // A desktop gets none of it.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await go(page, "services");
+  await expect(page.locator(".fold-more")).toHaveCount(0);
+});

@@ -201,6 +201,21 @@ program's details; Coming soon and the 404 too. `Head` takes `theme`, `fonts` an
 keep `/#programs` and `/#contact` on the homepage instead of redirecting them
 to the old pages.
 
+### Phones
+
+Phones and touch screens get their own arrangement in one layer, so a
+desktop with a mouse renders exactly as designed: the last part of
+`redesign.css` (`max-width: 760px`, `max-width: 900px` or `hover: none`)
+and `src/scripts/redesign/phone.js`. On a phone the film scrolls about half
+as long and fills the screen (`dvh`, which follows the browser's toolbar);
+the reel and other rows scroll sideways only, so a vertical swipe scrolls the
+page; the programs are one row of complete programs to swipe with a pager
+(`programs.js` switches with the width); and long text folds (`phone.js`):
+three lines and "More", a section's first paragraph and "Read more", five
+tags and "+N more", with the text still in the page. Check a desktop change
+with `npm run test:visual -- --grep desktop`, and a phone change on an
+emulated phone with touch.
+
 ### The homepage journey
 
 Raghad's continuous story from consumption to production (PR #27), as a
