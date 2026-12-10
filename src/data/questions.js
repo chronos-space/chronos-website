@@ -258,6 +258,7 @@ export const FINAL_YEAR = [
  */
 const ON_PAGE = {
   contact: GENERAL,
+  "program-01": BY_PROGRAM["01"],
   "program-02": BY_PROGRAM["02"],
   "program-03": BY_PROGRAM["03"],
   "program-04": BY_PROGRAM["04"],

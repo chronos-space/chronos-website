@@ -1,0 +1,31 @@
+/* The rover story (RoverStory.astro) inside the redesign's frame: its own
+   dark styles (rover-experience.css, with tokens.css for their colours), set
+   in the redesign's type and measured from its navbar. */
+.rover-program-page {
+  --font-sans: var(--display);
+  --font-mono: var(--text);
+  --header-h: var(--nav);
+}
+
+/* The first chapter's title, an h2 now (the page's head has the h1), at
+   the size its h1 had. */
+.story-caption-0 h2 {
+  font-size: clamp(76px, 8vw, 124px);
+
+  --title-max: clamp(76px, 8vw, 124px);
+
+  line-height: 0.91;
+  letter-spacing: -0.075em;
+  margin-bottom: 31px;
+}
+
+.story-caption-0 h2 > span,
+.story-caption-0 h2 > em {
+  display: block;
+}
+
+.story-caption h2,
+.story-transcript h2 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}

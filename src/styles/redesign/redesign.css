@@ -1767,6 +1767,83 @@ section:focus {
   -webkit-text-stroke: 1.2px var(--accent);
 }
 
+/* Coming soon: the photo fills the head's visual; each part to come is a
+   card with its status. */
+.page-head-visual .soon-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.soon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soon-grid li {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  scroll-margin-top: calc(var(--nav) + 16px);
+}
+
+.soon-grid li:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.soon-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.soon-grid h3 {
+  margin: 12px 0 6px;
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.soon-grid bdi {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.soon-grid p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+@media (max-width: 1100px) {
+  .soon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .soon-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* A few words on what a program gives, where its subjects were. */
 .program .program-about {
   margin-top: 18px;
