@@ -1,0 +1,66 @@
+// The lock-on cursor (src/scripts/redesign/cursor.js): with a
+// mouse it replaces the system pointer instead of drawing over it, frames
+// what can be clicked, and steps aside over text fields.
+import { expect, go, test } from "./helpers.js";
+
+const cursorOf = (locator) =>
+  locator.evaluate((el) => getComputedStyle(el).cursor);
+
+test("the lock-on cursor replaces the pointer and frames what it's on", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await go(page, "home");
+  const root = page.locator("html");
+  const lock = page.locator(".lock");
+  const box = page.locator(".lock-box");
+
+  // The cursor loads after the page is up (chrome.js). Until the mouse
+  // moves, the system pointer is left alone.
+  await lock.waitFor({ state: "attached" });
+  await expect(root).not.toHaveAttribute("data-cursor", "on");
+
+  const theme = page.locator("#mode");
+  await theme.hover();
+  await expect(root).toHaveAttribute("data-cursor", "on");
+  await expect(lock).toHaveAttribute("data-show", "on");
+  await expect(box).toHaveAttribute("data-lock", "on");
+  await expect(page.locator(".lock-tag")).toHaveText("Theme");
+
+  // One cursor, not two: the system pointer is hidden while it's drawn.
+  expect(await cursorOf(theme)).toBe("none");
+  expect(await cursorOf(page.locator("body"))).toBe("none");
+
+  // The brackets are drawn 2px thick, and spring out to frame the button
+  // with a 7px gap.
+  expect(
+    await page
+      .locator(".lock-box i")
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderTopWidth),
+  ).toBe("2px");
+  const target = await theme.boundingBox();
+  await expect
+    .poll(async () => {
+      const b = await box.boundingBox();
+      return Math.max(
+        Math.abs(b.x - (target.x - 7)),
+        Math.abs(b.y - (target.y - 7)),
+        Math.abs(b.width - (target.width + 14)),
+        Math.abs(b.height - (target.height + 14)),
+      );
+    })
+    .toBeLessThan(1.5);
+
+  // The navbar is at the top of the screen: its tag goes under the brackets,
+  // where it can be seen, not above them.
+  const label = await page.locator(".lock-tag").boundingBox();
+  expect(label.y).toBeGreaterThanOrEqual(0);
+
+  // Over a text field the caret takes over and the brackets step aside.
+  const field = page.locator("#contact textarea");
+  await field.scrollIntoViewIfNeeded();
+  await field.hover();
+  await expect(lock).toHaveAttribute("data-show", "off");
+  expect(await cursorOf(field)).toBe("text");
+});
