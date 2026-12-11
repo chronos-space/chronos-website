@@ -2623,78 +2623,189 @@ section:focus {
   transform-origin: 50% 100%;
 }
 
-/* The lock-on cursor (src/scripts/redesign/chrome.js) */
+/* The lock-on cursor (src/scripts/redesign/cursor.js), as on
+   ramikronbi.com: corner brackets around a dot on the pointer. While it's
+   drawn (data-cursor="on") it replaces the system pointer, except where the
+   page keeps its own: text fields and what you drag (LOCK_NATIVE in
+   cursor.js, the same list). Its colours are the band's under the pointer,
+   which the script copies into --lock-ink, --lock-accent and --lock-card. */
+:root[data-cursor="on"],
+:root[data-cursor="on"]
+  :not(
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="submit"],
+        [type="button"]
+      ),
+      textarea,
+      [contenteditable="true"],
+      .exhibit,
+      .svc-panel-vis,
+      .story-over-model,
+      .sb,
+      .sb-dragging
+    ),
+    :is(.exhibit, .svc-panel-vis, .story-over-model, .sb, .sb-dragging) *
+  ) {
+  cursor: none !important;
+}
+
+:root[data-cursor="on"]
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="submit"],
+      [type="button"]
+    ),
+    textarea,
+    [contenteditable="true"]
+  ) {
+  cursor: text !important;
+}
+
 .lock {
+  --lock-ink: var(--ink);
+  --lock-accent: var(--accent);
+  --lock-card: var(--card);
+
   position: fixed;
   z-index: 200;
-  top: 0;
-  left: 0;
-  width: 26px;
-  height: 26px;
+  inset: 0;
   pointer-events: none;
-  opacity: 0;
-  transition:
-    transform 0.22s var(--ease),
-    width 0.22s var(--ease),
-    height 0.22s var(--ease),
-    opacity 0.2s;
 }
 
-.lock.on {
+.lock-box,
+.lock-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  will-change: transform;
+}
+
+.lock[data-show="on"] .lock-box,
+.lock[data-show="on"] .lock-dot {
   opacity: 1;
 }
 
-.lock i {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--brand);
+.lock-box {
+  width: 22px;
+  height: 22px;
+  color: var(--lock-ink);
 }
 
-.lock i:nth-child(1) {
+.lock-box[data-lock="on"] {
+  color: var(--lock-accent);
+}
+
+.lock-box i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 0 solid currentcolor;
+  transition:
+    width 0.22s var(--ease),
+    height 0.22s var(--ease);
+}
+
+.lock-box[data-lock="on"] i {
+  width: 12px;
+  height: 12px;
+}
+
+.lock-box i:nth-child(1) {
   top: 0;
   left: 0;
-  border-right: 0;
-  border-bottom: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
 }
 
-.lock i:nth-child(2) {
+.lock-box i:nth-child(2) {
   top: 0;
   right: 0;
-  border-bottom: 0;
-  border-left: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
 }
 
-.lock i:nth-child(3) {
+.lock-box i:nth-child(3) {
   bottom: 0;
   left: 0;
-  border-top: 0;
-  border-right: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
 }
 
-.lock i:nth-child(4) {
+.lock-box i:nth-child(4) {
   right: 0;
   bottom: 0;
-  border-top: 0;
-  border-left: 0;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
 }
 
-.lock span {
+.lock-tag {
   position: absolute;
-  top: -22px;
+  bottom: calc(100% + 4px);
   left: 0;
-  padding: 2px 6px 1px;
-  border-radius: 3px;
-  background: var(--brand);
-  color: #fff;
+  padding: 2px 7px 3px;
+  border-radius: 4px;
+  background: var(--lock-accent);
+  color: var(--lock-card);
+  font-family: var(--text);
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.15s;
+  transform: translateY(3px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
 }
 
-.lock.target span {
+.lock-box[data-lock="on"] .lock-tag:not(:empty) {
   opacity: 1;
+  transform: none;
+}
+
+.lock-box[data-tag="below"] .lock-tag {
+  top: calc(100% + 4px);
+  bottom: auto;
+  transform: translateY(-3px);
+}
+
+.lock-box[data-tag="below"][data-lock="on"] .lock-tag:not(:empty) {
+  transform: none;
+}
+
+.lock-dot {
+  width: 0;
+  height: 0;
+}
+
+/* At rest one red dot; moved fast, it splits into the red and the blue
+   along the motion (--vx, --vy), and gathers when it stops. */
+.lock-dot::before,
+.lock-dot::after {
+  content: "";
+  position: absolute;
+  top: -2.5px;
+  left: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.lock-dot::before {
+  background: var(--blue);
+  transform: translate(calc(var(--vx, 0) * 1px), calc(var(--vy, 0) * 1px));
+}
+
+.lock-dot::after {
+  background: var(--lock-accent);
+  transform: translate(calc(var(--vx, 0) * -1px), calc(var(--vy, 0) * -1px));
 }
 
 /* The other pages (RedesignPage.astro): the head with its way back, then
