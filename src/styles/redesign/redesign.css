@@ -2626,12 +2626,35 @@ section:focus {
 /* The lock-on cursor (src/scripts/redesign/cursor.js), as on
    ramikronbi.com: corner brackets around a dot on the pointer. While it's
    drawn (data-cursor="on") it replaces the system pointer, except where the
-   page keeps its own: text fields and what you drag (LOCK_NATIVE in
-   cursor.js, the same list). Its colours are the band's under the pointer,
-   which the script copies into --lock-ink, --lock-accent and --lock-card. */
-:root[data-cursor="on"],
-:root[data-cursor="on"]
-  :not(
+   page keeps its own: text fields and what you drag. This is the one list
+   of those: the script steps aside wherever the pointer computes to
+   something other than none. Not in Windows' high-contrast mode, which
+   keeps the system pointer (and hides the lock, below). */
+@media (forced-colors: none) {
+  :root[data-cursor="on"],
+  :root[data-cursor="on"]
+    :not(
+      :is(
+        input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="submit"],
+          [type="button"]
+        ),
+        textarea,
+        [contenteditable="true"],
+        .exhibit,
+        .svc-panel-vis,
+        .story-over-model,
+        .sb,
+        .sb-dragging
+      ),
+      :is(.exhibit, .svc-panel-vis, .story-over-model, .sb, .sb-dragging) *
+    ) {
+    cursor: none !important;
+  }
+
+  :root[data-cursor="on"]
     :is(
       input:not(
         [type="checkbox"],
@@ -2640,30 +2663,34 @@ section:focus {
         [type="button"]
       ),
       textarea,
-      [contenteditable="true"],
-      .exhibit,
-      .svc-panel-vis,
-      .story-over-model,
-      .sb,
-      .sb-dragging
-    ),
-    :is(.exhibit, .svc-panel-vis, .story-over-model, .sb, .sb-dragging) *
-  ) {
-  cursor: none !important;
+      [contenteditable="true"]
+    ) {
+    cursor: text !important;
+  }
 }
 
-:root[data-cursor="on"]
-  :is(
-    input:not(
-      [type="checkbox"],
-      [type="radio"],
-      [type="submit"],
-      [type="button"]
-    ),
-    textarea,
-    [contenteditable="true"]
-  ) {
-  cursor: text !important;
+@media (forced-colors: active) {
+  .lock {
+    display: none;
+  }
+}
+
+/* Its colours are the ground's it's drawn on, which the script copies into
+   --lock-ink, --lock-accent and --lock-card: a band's own --lock-* where it
+   sets them, otherwise its --ink, --accent and --card. On the red bands
+   the cursor is white, with a white tag in red letters; a paper card on
+   them goes back to its own colours. */
+.b-red,
+.curtain {
+  --lock-ink: #fff;
+  --lock-accent: #fff;
+  --lock-card: var(--red);
+}
+
+.paper {
+  --lock-ink: initial;
+  --lock-accent: initial;
+  --lock-card: initial;
 }
 
 .lock {

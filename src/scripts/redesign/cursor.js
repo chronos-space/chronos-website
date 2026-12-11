@@ -6,19 +6,16 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 /** What the lock-on cursor frames. */
 const LOCK_TARGETS =
   "a[href], button, [role='button'], [role='tab'], summary, select, input:is([type='checkbox'], [type='radio'], [type='submit'], [type='button']), [data-lock]";
-/**
- * Where the page keeps the system pointer and the lock-on cursor steps
- * aside: text fields (the caret), and what you drag (the turning exhibits,
- * the rover, the scrollbar). redesign.css keeps the same list.
- */
-const LOCK_NATIVE =
-  "input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']), textarea, [contenteditable='true'], .exhibit, .svc-panel-vis, .story-over-model, .sb, .sb-dragging";
 const LOCK_REST = 22; // the brackets' size at rest, px
 const LOCK_PAD = 7; // the gap they keep around what they frame, px
 
 /** The word the cursor's tag shows over an element. */
 function lockLabel(el) {
   if (el.dataset.lock) return el.dataset.lock;
+  // What opens and closes in place: a question, a service's details.
+  if (el.matches("summary")) return el.parentElement?.open ? "Close" : "Open";
+  const expanded = el.getAttribute("aria-expanded");
+  if (expanded !== null) return expanded === "true" ? "Close" : "Show";
   if (el instanceof HTMLAnchorElement) {
     const href = el.getAttribute("href") ?? "";
     if (href.startsWith("mailto:")) return "Email";
@@ -44,11 +41,11 @@ function lockLabel(el) {
  * into the red and the blue along the motion, and gathers when it stops.
  *
  * Once it's drawn it replaces the system pointer (`data-cursor` on <html>),
- * so the two never show together; over a text field or something to drag
- * (LOCK_NATIVE) it steps aside for the system pointer instead. It takes its
- * colours from whatever is under it, so it reads on light and dark bands in
- * either theme. Mice only: touch and pens keep the platform's own pointer;
- * with reduced motion it moves without easing.
+ * so the two never show together. Where redesign.css keeps the system
+ * pointer (a text field's caret, something to drag), it steps aside. It
+ * takes its colours from the ground it's drawn on, so it reads on light,
+ * dark and red bands in either theme. Mice only: touch and pens keep the
+ * platform's own pointer; with reduced motion it moves without easing.
  */
 export function startLock() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -69,6 +66,7 @@ export function startLock() {
   const cur = { x: -100, y: -100, w: LOCK_REST, h: LOCK_REST };
   const shown = { vx: "", vy: "", w: "", h: "", tag: "" };
   let target = null;
+  let ground = null; // what's around the target, where its brackets are drawn
   let under = null; // the element the colours were last read from
   let visible = false;
   let pressed = false;
@@ -84,16 +82,32 @@ export function startLock() {
   let aimY = 0;
   let pageY = scrollY;
 
-  // The colours of the band under the pointer (its --ink, --accent and
-  // --card), read only when the element under it changes.
+  // The colours of the ground the cursor is drawn on: a band's own
+  // --lock-ink, --lock-accent and --lock-card where it sets them (the red
+  // bands), otherwise its --ink, --accent and --card. Read only when that
+  // element changes.
   const tint = (el) => {
     if (!el || el === under) return;
     under = el;
     const style = getComputedStyle(el);
     for (const name of ["ink", "accent", "card"]) {
-      const value = style.getPropertyValue(`--${name}`).trim();
+      const value =
+        style.getPropertyValue(`--lock-${name}`).trim() ||
+        style.getPropertyValue(`--${name}`).trim();
       if (value) lock.style.setProperty(`--lock-${name}`, value);
     }
+  };
+  // Locked on, the brackets are drawn around the target, not on it (a white
+  // card on the red band): what's just outside its left edge, or its right.
+  const groundOf = (el) => {
+    const r = el.getBoundingClientRect();
+    const y = r.top + r.height / 2;
+    for (const x of [r.left - LOCK_PAD / 2, r.right + LOCK_PAD / 2])
+      if (x >= 0 && x < innerWidth && y >= 0 && y < innerHeight) {
+        const hit = document.elementFromPoint(x, y);
+        if (hit) return hit;
+      }
+    return null;
   };
 
   const goal = (now) => {
@@ -158,7 +172,10 @@ export function startLock() {
         Math.abs(g.w - cur.w) +
         Math.abs(g.h - cur.h) >
         0.2 || Math.abs(sx) + Math.abs(sy) > 0.05;
-    if (visible && (moving || target)) raf = requestAnimationFrame(frame);
+    // Locked on, it keeps going while the target's box is still measured
+    // (goal); after that, a move, a scroll or a click wakes it.
+    if (visible && (moving || (target && now - aimAt < 600)))
+      raf = requestAnimationFrame(frame);
     else last = 0;
   };
   const wake = () => {
@@ -168,19 +185,26 @@ export function startLock() {
   const setTarget = (el) => {
     if (el === target) return;
     target = el;
+    ground = null;
     aim = null;
     aimAt = performance.now();
     tag.textContent = el ? lockLabel(el) : "";
     box.dataset.lock = el ? "on" : "off";
   };
-  // What the pointer is over: a target to frame, a place that keeps the
-  // system pointer (a text field, something to drag), or neither.
+  // What the pointer is over: a target to frame, a place where redesign.css
+  // keeps the system pointer (it computes to something other than none,
+  // since data-cursor is on), or neither. Not cached: the rover turns its
+  // grab pointer on and off under a still pointer.
   const read = (el) => {
-    tint(el);
-    const native = el?.closest?.(LOCK_NATIVE);
+    if (!el) return;
+    const native = getComputedStyle(el).cursor !== "none";
     lock.dataset.show = native ? "off" : "on";
-    const hit = native ? null : (el?.closest?.(LOCK_TARGETS) ?? null);
+    const hit = native ? null : el.closest(LOCK_TARGETS);
     setTarget(hit && !hit.closest("[data-lock='none']") ? hit : null);
+    if (target) {
+      ground ??= groundOf(target) ?? el;
+      tint(ground);
+    } else tint(el);
   };
 
   addEventListener(
@@ -223,11 +247,24 @@ export function startLock() {
     "pointerup",
     () => {
       pressed = false;
-      // A click can change the colours under the pointer (the theme switch).
-      under = null;
-      if (visible) read(document.elementFromPoint(px.x, px.y));
       wake();
     },
+    { passive: true },
+  );
+  // A click can change the colours under the pointer (the theme switch) and
+  // what the target does next (a question opens, so it now closes): read
+  // them again once the click has done its work, in the next frame.
+  addEventListener(
+    "click",
+    () =>
+      requestAnimationFrame(() => {
+        if (!visible) return;
+        under = null;
+        ground = null;
+        read(document.elementFromPoint(px.x, px.y));
+        if (target) tag.textContent = lockLabel(target);
+        wake();
+      }),
     { passive: true },
   );
   // Out of the window: hide it, and give the pointer back.
@@ -242,6 +279,7 @@ export function startLock() {
     () => {
       pageY = scrollY;
       if (!visible) return;
+      ground = null;
       read(document.elementFromPoint(px.x, px.y));
       // Measured here, at the start of a frame, while the layout is still
       // clean (and right for a target that doesn't scroll, like the navbar's).
