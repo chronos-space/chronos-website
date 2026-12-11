@@ -64,3 +64,54 @@ test("the lock-on cursor replaces the pointer and frames what it's on", async ({
   await expect(lock).toHaveAttribute("data-show", "off");
   expect(await cursorOf(field)).toBe("text");
 });
+
+test("the lock-on cursor turns white on the red footer", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await go(page, "contact");
+  const lock = page.locator(".lock");
+  await lock.waitFor({ state: "attached" });
+  // The footer is a curtain: at the end of the page, nothing covers it.
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
+  const footer = page.locator("footer.curtain");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        document
+          .querySelector("footer.curtain")
+          .contains(
+            document.elementFromPoint(innerWidth / 2, innerHeight - 20),
+          ),
+      ),
+    )
+    .toBe(true);
+  const link = footer.locator("a[href]").first();
+  await link.hover();
+  await expect(page.locator(".lock-box")).toHaveAttribute("data-lock", "on");
+  // Drawn on the red, the brackets and tag are white, not the page's red.
+  await expect
+    .poll(() =>
+      lock.evaluate((el) => el.style.getPropertyValue("--lock-accent")),
+    )
+    .toBe("#fff");
+});
+
+test("the lock-on cursor's tag says what a click will do next", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await go(page, "services");
+  await page.locator(".lock").waitFor({ state: "attached" });
+  const tile = page.locator(".svc-tile").first();
+  await tile.scrollIntoViewIfNeeded();
+  await tile.hover();
+  const tag = page.locator(".lock-tag");
+  await expect(tag).toHaveText("Show");
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-expanded", "true");
+  await expect(tag).toHaveText("Close");
+});
