@@ -9,7 +9,7 @@
 .rover-program-page .story-shade {
   /* One-off shading and blueprint grid, tuned to the scene. */
   background-image:
-    linear-gradient(90deg, #08151e66, transparent 45%),
+    linear-gradient(90deg, #0b161d66, transparent 45%),
     linear-gradient(#3c82a209 1px, transparent 1px),
     linear-gradient(90deg, #3c82a209 1px, transparent 1px);
   background-size:
@@ -96,10 +96,10 @@
   /* One-off shading, tuned to the scene. */
   background: linear-gradient(
     90deg,
-    #08151e42,
+    #0b161d42,
     transparent 38%,
     transparent 74%,
-    #08151e20
+    #0b161d20
   );
   z-index: 1;
 }
@@ -380,7 +380,7 @@
   background: var(--color-story-label-dot);
 
   /* One-off shadow. */
-  box-shadow: 0 0 0 3px #08151e88;
+  box-shadow: 0 0 0 3px #0b161d88;
 }
 
 .story-label > span {
@@ -730,7 +730,7 @@
 
 .story-program-information {
   /* One-off gradient stop. */
-  background: linear-gradient(var(--color-night), #0b1c27);
+  background: linear-gradient(var(--color-night), #132430);
 }
 
 .story-program-information .story-facts {

@@ -6,20 +6,24 @@
 
 /* Tokens */
 :root {
-  --bg: #edf3f5;
+  /* The team's palette (Day, and Night below): background, surface,
+     surface 2, border, text, muted; Chronos Red for buttons and the logo,
+     red text for links and red grounds; the poster blue. */
+  --bg: #eef3f5;
   --bg-alt: #e3ecef;
   --card: #fff;
-  --ink: #08151e;
+  --ink: #243b49;
   --ink-2: #243b49;
-  --muted: #4b6575;
-  --line: rgb(8 21 30 / 12%);
-  --line-2: rgb(8 21 30 / 22%);
+  --muted: #56646d;
+  --line: #c4d1d7;
+  --line-2: #c4d1d7;
   --accent: #9c3231;
   --red: #9c3231;
-  --red-2: #84292a;
+  --red-2: #7a2726;
+  --brand: #b12129;
   --tint: rgb(156 50 49 / 10%);
-  --deep: #08151e;
-  --night: #050b10;
+  --deep: #0b161d;
+  --night: #0b161d;
   --blue: #3c82a2;
   --mat: #fff;
   --nav: 72px;
@@ -36,19 +40,19 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #08151e;
-  --bg-alt: #0d202c;
-  --card: #112a39;
+  --bg: #0b161d;
+  --bg-alt: #132430;
+  --card: #132430;
   --ink: #e3ecef;
-  --ink-2: rgb(227 236 239 / 80%);
-  --muted: #98b0bd;
-  --line: rgb(227 236 239 / 12%);
-  --line-2: rgb(227 236 239 / 24%);
-  --accent: #e0857c;
-  --red-2: #b03a38;
-  --tint: rgb(224 133 124 / 14%);
-  --deep: #040b10;
-  --mat: #0b1d28;
+  --ink-2: #e3ecef;
+  --muted: #9db0ba;
+  --line: #34505f;
+  --line-2: #34505f;
+  --accent: #ff6f6a;
+  --red-2: #b12129;
+  --tint: rgb(255 111 106 / 14%);
+  --deep: #0b161d;
+  --mat: #132430;
   --ink-filter: none;
 
   color-scheme: dark;
@@ -61,13 +65,13 @@
 .sheet-menu,
 .reel-end {
   --ink: #e3ecef;
-  --ink-2: rgb(227 236 239 / 80%);
-  --muted: #98b0bd;
-  --line: rgb(227 236 239 / 14%);
-  --line-2: rgb(227 236 239 / 26%);
-  --accent: #e0857c;
-  --card: #112a39;
-  --tint: rgb(224 133 124 / 16%);
+  --ink-2: #e3ecef;
+  --muted: #9db0ba;
+  --line: #34505f;
+  --line-2: #34505f;
+  --accent: #ff6f6a;
+  --card: #132430;
+  --tint: rgb(255 111 106 / 16%);
   --ink-filter: none;
 
   color: var(--ink);
@@ -75,13 +79,13 @@
 
 /* A light card on any ground (the program cards and panel) */
 .paper {
-  --ink: #08151e;
+  --ink: #243b49;
   --ink-2: #243b49;
-  --muted: #4b6575;
+  --muted: #56646d;
   --accent: #9c3231;
   --card: #fff;
-  --line: rgb(8 21 30 / 12%);
-  --line-2: rgb(8 21 30 / 22%);
+  --line: #c4d1d7;
+  --line-2: #c4d1d7;
   --tint: rgb(156 50 49 / 10%);
 
   background: var(--bg);
@@ -90,13 +94,13 @@
 
 :root[data-theme="dark"] .paper {
   --ink: #e3ecef;
-  --ink-2: rgb(227 236 239 / 80%);
-  --muted: #98b0bd;
-  --accent: #e0857c;
-  --card: #112a39;
-  --line: rgb(227 236 239 / 12%);
-  --line-2: rgb(227 236 239 / 24%);
-  --tint: rgb(224 133 124 / 14%);
+  --ink-2: #e3ecef;
+  --muted: #9db0ba;
+  --accent: #ff6f6a;
+  --card: #132430;
+  --line: #34505f;
+  --line-2: #34505f;
+  --tint: rgb(255 111 106 / 14%);
 }
 
 /* Base */
@@ -187,7 +191,7 @@ section:focus {
   overflow: hidden;
   clip-path: inset(50%);
   background: #fff;
-  color: #08151e;
+  color: #0b161d;
   font-weight: 700;
 }
 
@@ -270,12 +274,12 @@ section:focus {
 }
 
 .pill.red {
-  background: var(--red);
+  background: var(--brand);
   color: #fff;
 }
 
 .pill.red:hover {
-  background: var(--red-2);
+  background: var(--red);
 }
 
 .pill.line {
@@ -284,21 +288,21 @@ section:focus {
 }
 
 .pill.line:hover {
-  border-color: var(--red);
-  background: var(--red);
+  border-color: var(--brand);
+  background: var(--brand);
   color: #fff;
 }
 
 .pill.ghost {
   border-color: rgb(255 255 255 / 85%);
-  background: rgb(8 21 30 / 25%);
+  background: rgb(11 22 29 / 25%);
   color: #fff;
   backdrop-filter: blur(4px);
 }
 
 .pill.ghost:hover {
   background: #fff;
-  color: #08151e;
+  color: #0b161d;
 }
 
 .pill:disabled {
@@ -330,7 +334,7 @@ section:focus {
   gap: 28px;
   height: var(--nav);
   padding: 0 var(--pad);
-  background: #08151e;
+  background: #0b161d;
 }
 
 .brand img {
@@ -415,7 +419,7 @@ section:focus {
   left: 0;
   padding: 8px var(--pad) 22px;
   border-top: 1px solid rgb(255 255 255 / 10%);
-  background: #08151e;
+  background: #0b161d;
 }
 
 .sheet-menu[hidden] {
@@ -489,8 +493,8 @@ section:focus {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(rgb(5 11 16 / 34%), rgb(5 11 16 / 34%)),
-    linear-gradient(transparent 55%, rgb(5 11 16 / 75%));
+    linear-gradient(rgb(11 22 29 / 34%), rgb(11 22 29 / 34%)),
+    linear-gradient(transparent 55%, rgb(11 22 29 / 75%));
 }
 
 .hero-copy {
@@ -617,7 +621,7 @@ section:focus {
   max-width: 1100px;
   margin: 0 auto;
   aspect-ratio: 1919 / 512;
-  background: radial-gradient(circle, #e0857c 2.2px, transparent 2.7px) 0 0 /
+  background: radial-gradient(circle, #ff6f6a 2.2px, transparent 2.7px) 0 0 /
     6px 6px;
   mask: url("../../assets/brand/chronos-wordmark-white.svg") center / contain
     no-repeat;
@@ -2200,8 +2204,8 @@ section:focus {
   place-items: center;
   overflow: hidden;
   background:
-    radial-gradient(120% 90% at 30% 20%, #2a4a5c, transparent 60%),
-    linear-gradient(160deg, #1b3646, #070f14);
+    radial-gradient(120% 90% at 30% 20%, #34505f, transparent 60%),
+    linear-gradient(160deg, #243b49, #0b161d);
   color: rgb(227 236 239 / 22%);
   font-family: var(--display);
   font-size: clamp(2.2rem, 4vw, 3.4rem);
@@ -2365,9 +2369,9 @@ section:focus {
   pointer-events: none;
   opacity: 0.8;
   background:
-    radial-gradient(circle, rgb(224 92 84 / 80%) 1.1px, transparent 1.5px) 0 0 /
-      7px 7px,
-    radial-gradient(circle, rgb(92 170 214 / 50%) 1.1px, transparent 1.5px) 3px
+    radial-gradient(circle, rgb(255 111 106 / 80%) 1.1px, transparent 1.5px) 0
+      0 / 7px 7px,
+    radial-gradient(circle, rgb(109 184 221 / 50%) 1.1px, transparent 1.5px) 3px
       2px / 7px 7px;
   mask: radial-gradient(45% 60% at 88% 22%, #000, transparent 70%);
 }
@@ -2453,7 +2457,7 @@ section:focus {
   padding: 12px 14px;
   border: 1px solid var(--line-2);
   border-radius: 12px;
-  background: rgb(5 11 16 / 60%);
+  background: rgb(11 22 29 / 60%);
   color: var(--ink);
 }
 
@@ -2607,7 +2611,7 @@ section:focus {
 .curtain-word span {
   display: block;
   aspect-ratio: 1919 / 512;
-  background: linear-gradient(100deg, #fff 0 38%, #f6cdc8 50%, #fff 62% 100%)
+  background: linear-gradient(100deg, #fff 0 38%, #e3ecef 50%, #fff 62% 100%)
     no-repeat;
   background-color: #fff;
   background-position: calc(var(--p) * 140% - 20%) 0;
@@ -2619,78 +2623,216 @@ section:focus {
   transform-origin: 50% 100%;
 }
 
-/* The lock-on cursor (src/scripts/redesign/chrome.js) */
+/* The lock-on cursor (src/scripts/redesign/cursor.js), as on
+   ramikronbi.com: corner brackets around a dot on the pointer. While it's
+   drawn (data-cursor="on") it replaces the system pointer, except where the
+   page keeps its own: text fields and what you drag. This is the one list
+   of those: the script steps aside wherever the pointer computes to
+   something other than none. Not in Windows' high-contrast mode, which
+   keeps the system pointer (and hides the lock, below). */
+@media (forced-colors: none) {
+  :root[data-cursor="on"],
+  :root[data-cursor="on"]
+    :not(
+      :is(
+        input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="submit"],
+          [type="button"]
+        ),
+        textarea,
+        [contenteditable="true"],
+        .exhibit,
+        .svc-panel-vis,
+        .story-over-model,
+        .sb,
+        .sb-dragging
+      ),
+      :is(.exhibit, .svc-panel-vis, .story-over-model, .sb, .sb-dragging) *
+    ) {
+    cursor: none !important;
+  }
+
+  :root[data-cursor="on"]
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="submit"],
+        [type="button"]
+      ),
+      textarea,
+      [contenteditable="true"]
+    ) {
+    cursor: text !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .lock {
+    display: none;
+  }
+}
+
+/* Its colours are the ground's it's drawn on, which the script copies into
+   --lock-ink, --lock-accent and --lock-card: a band's own --lock-* where it
+   sets them, otherwise its --ink, --accent and --card. On the red bands
+   the cursor is white, with a white tag in red letters; a paper card on
+   them goes back to its own colours. */
+.b-red,
+.curtain {
+  --lock-ink: #fff;
+  --lock-accent: #fff;
+  --lock-card: var(--red);
+}
+
+.paper {
+  --lock-ink: initial;
+  --lock-accent: initial;
+  --lock-card: initial;
+}
+
 .lock {
+  --lock-ink: var(--ink);
+  --lock-accent: var(--accent);
+  --lock-card: var(--card);
+
   position: fixed;
   z-index: 200;
-  top: 0;
-  left: 0;
-  width: 26px;
-  height: 26px;
+  inset: 0;
   pointer-events: none;
-  opacity: 0;
-  transition:
-    transform 0.22s var(--ease),
-    width 0.22s var(--ease),
-    height 0.22s var(--ease),
-    opacity 0.2s;
 }
 
-.lock.on {
+.lock-box,
+.lock-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  will-change: transform;
+}
+
+.lock[data-show="on"] .lock-box,
+.lock[data-show="on"] .lock-dot {
   opacity: 1;
 }
 
-.lock i {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--red);
+.lock-box {
+  width: 22px;
+  height: 22px;
+  color: var(--lock-ink);
 }
 
-.lock i:nth-child(1) {
+.lock-box[data-lock="on"] {
+  color: var(--lock-accent);
+}
+
+.lock-box i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 0 solid currentcolor;
+  transition:
+    width 0.22s var(--ease),
+    height 0.22s var(--ease);
+}
+
+.lock-box[data-lock="on"] i {
+  width: 12px;
+  height: 12px;
+}
+
+.lock-box i:nth-child(1) {
   top: 0;
   left: 0;
-  border-right: 0;
-  border-bottom: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
 }
 
-.lock i:nth-child(2) {
+.lock-box i:nth-child(2) {
   top: 0;
   right: 0;
-  border-bottom: 0;
-  border-left: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
 }
 
-.lock i:nth-child(3) {
+.lock-box i:nth-child(3) {
   bottom: 0;
   left: 0;
-  border-top: 0;
-  border-right: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
 }
 
-.lock i:nth-child(4) {
+.lock-box i:nth-child(4) {
   right: 0;
   bottom: 0;
-  border-top: 0;
-  border-left: 0;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
 }
 
-.lock span {
+.lock-tag {
   position: absolute;
-  top: -22px;
+  bottom: calc(100% + 4px);
   left: 0;
-  padding: 2px 6px 1px;
-  border-radius: 3px;
-  background: var(--red);
-  color: #fff;
+  padding: 2px 7px 3px;
+  border-radius: 4px;
+  background: var(--lock-accent);
+  color: var(--lock-card);
+  font-family: var(--text);
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.15s;
+  transform: translateY(3px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
 }
 
-.lock.target span {
+.lock-box[data-lock="on"] .lock-tag:not(:empty) {
   opacity: 1;
+  transform: none;
+}
+
+.lock-box[data-tag="below"] .lock-tag {
+  top: calc(100% + 4px);
+  bottom: auto;
+  transform: translateY(-3px);
+}
+
+.lock-box[data-tag="below"][data-lock="on"] .lock-tag:not(:empty) {
+  transform: none;
+}
+
+.lock-dot {
+  width: 0;
+  height: 0;
+}
+
+/* At rest one red dot; moved fast, it splits into the red and the blue
+   along the motion (--vx, --vy), and gathers when it stops. */
+.lock-dot::before,
+.lock-dot::after {
+  content: "";
+  position: absolute;
+  top: -2.5px;
+  left: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.lock-dot::before {
+  background: var(--blue);
+  transform: translate(calc(var(--vx, 0) * 1px), calc(var(--vy, 0) * 1px));
+}
+
+.lock-dot::after {
+  background: var(--lock-accent);
+  transform: translate(calc(var(--vx, 0) * -1px), calc(var(--vy, 0) * -1px));
 }
 
 /* The other pages (RedesignPage.astro): the head with its way back, then
@@ -4388,7 +4530,7 @@ ol.page-toc {
   right: 4px;
   width: 4px;
   border-radius: 4px;
-  background: var(--red);
+  background: var(--brand);
   box-shadow: 0 0 0 1.5px rgb(255 255 255 / 80%);
   cursor: grab;
   transition:

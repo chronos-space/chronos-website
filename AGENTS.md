@@ -228,9 +228,20 @@ docs/              architecture, the refactor plan, official content, decisions 
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and
   only inline scripts whose hash the build adds. Don't add `style="..."`
   attributes or `<style>` tags; use the stylesheets.
-- Colours, type sizes and layout constants come from `src/styles/tokens.css`.
-  Don't add raw colours to rules: use a token, or add one there, named for
-  its role. A colour that should differ in the light theme also gets a value
-  in the `:root[data-theme="light"]` block, and the axe test checks both themes.
+- Colours come from the team's palette, Day and Night: the tokens at the
+  top of `src/styles/redesign/redesign.css` (`docs/architecture.md` lists
+  them). Use a token, or a palette colour with some transparency; don't add
+  a colour that isn't in the palette. A colour that differs in the dark look
+  also gets a value in the `:root[data-theme="dark"]` block, and the axe test
+  checks both looks. `src/styles/tokens.css` keeps the rover story's tokens
+  (mapped onto the palette in `redesign/rover.css`) and the older parts'
+  type sizes and layout constants.
+- The brand kit, [chronos-space/brand](https://github.com/chronos-space/brand),
+  has the same palette (`colours/colours.json`), fonts and logos. A change to
+  the palette, to the fonts (`src/assets/fonts/`) or to the brand marks
+  (`src/assets/brand/`) comes with the same change in the kit, as a brand
+  pull request opened alongside. The kit's `scripts/check_website.py` checks
+  this repo's `development` branch on its pull requests and every Monday,
+  and fails when they differ.
 - Lint rules are on unless `eslint.config.js` or `.stylelintrc.json` turns
   them off with a reason. Fix the code rather than turning a rule off.
