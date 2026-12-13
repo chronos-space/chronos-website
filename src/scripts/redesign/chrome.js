@@ -1,8 +1,8 @@
 // The redesigned homepage's navbar and page-wide behaviours: smooth
-// scrolling (scroll.js) and its own scrollbar (scrollbar.js), the light/dark
-// switch, the menu on small screens, the current section in the navbar, the
-// section labels' rules drawing in, the lock-on cursor, and buttons that pick
-// the contact form's topic on the way to it.
+// scrolling (scroll.js), its own scrollbar (scrollbar.js) and the lock-on
+// cursor (cursor.js), the light/dark switch, the menu on small screens, the
+// current section in the navbar, the section labels' rules drawing in, and
+// buttons that pick the contact form's topic on the way to it.
 import { jumpToY, startSmoothScroll } from "./scroll.js";
 
 const THEME_KEY = "chronos-theme";
@@ -118,65 +118,6 @@ function startSlates() {
 }
 
 /**
- * The lock-on cursor (from ramikronbi.com): on a mouse, brackets close on
- * whatever can be clicked and a tag names what it does.
- */
-function startLock() {
-  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  const lock = document.createElement("div");
-  lock.className = "lock";
-  lock.setAttribute("aria-hidden", "true");
-  lock.innerHTML = "<i></i><i></i><i></i><i></i><span></span>";
-  document.body.append(lock);
-  const tag = lock.querySelector("span");
-  let frame = 0;
-  let point = { x: 0, y: 0 };
-  const name = (el) =>
-    el.dataset.lock ||
-    (el.matches("a[href^='mailto:']")
-      ? "Email"
-      : el.matches("a[href^='http']")
-        ? "Visit"
-        : el.matches("a[href^='#']")
-          ? "Go"
-          : "Open");
-  const place = () => {
-    frame = 0;
-    const el = document
-      .elementFromPoint(point.x, point.y)
-      ?.closest("a, button, select, input, textarea, [data-lock]");
-    if (el) {
-      const r = el.getBoundingClientRect();
-      lock.style.width = `${r.width + 12}px`;
-      lock.style.height = `${r.height + 12}px`;
-      lock.style.transform = `translate(${r.left - 6}px, ${r.top - 6}px)`;
-      tag.textContent = name(el);
-      lock.classList.add("target");
-    } else {
-      lock.style.width = "26px";
-      lock.style.height = "26px";
-      lock.style.transform = `translate(${point.x - 13}px, ${point.y - 13}px)`;
-      lock.classList.remove("target");
-    }
-  };
-  const ask = () => {
-    if (!frame) frame = requestAnimationFrame(place);
-  };
-  addEventListener(
-    "pointermove",
-    (e) => {
-      if (e.pointerType !== "mouse") return;
-      point = { x: e.clientX, y: e.clientY };
-      lock.classList.add("on");
-      ask();
-    },
-    { passive: true },
-  );
-  addEventListener("scroll", ask, { passive: true });
-  document.addEventListener("pointerleave", () => lock.classList.remove("on"));
-}
-
-/**
  * Coming back to the homepage from another page (the browser's back, or a
  * page's back link), the visitor lands where they were, not at the top
  * (every page starts at the top otherwise: scrollRestoration is manual).
@@ -209,11 +150,13 @@ export function startChrome() {
   startMenu();
   startSpy();
   startSlates();
-  startLock();
-  // The site's own scrollbar, only where there's a mouse, loaded after the
-  // page is up (it isn't needed for the first paint).
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches)
+  // The site's own scrollbar and the lock-on cursor, only where there's a
+  // mouse, loaded after the page is up (neither is needed for the first
+  // paint, and the homepage keeps within its JavaScript budget).
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     import("./scrollbar.js").then((m) => m.startScrollbar());
+    import("./cursor.js").then((m) => m.startLock());
+  }
 }
 
 /** Any [data-topic] link picks that topic in the contact form. */
