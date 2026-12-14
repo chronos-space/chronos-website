@@ -479,6 +479,9 @@ test("the homepage's People section is a print for each person, with their links
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
   }
+  // Each with one title of two or three words.
+  for (const role of await prints.locator(".role").allInnerTexts())
+    expect(role.trim().split(/\s+/).length).toBeLessThanOrEqual(3);
   // Every link the team has (their own site, LinkedIn, GitHub), each once,
   // as a round button with its site's icon. Everyone has a GitHub: their
   // own, or Chronos's, named as such.
@@ -495,6 +498,58 @@ test("the homepage's People section is a print for each person, with their links
   await expect(
     prints.first().getByRole("link", { name: "Chronos on GitHub" }),
   ).toHaveAttribute("href", "https://github.com/chronos-space");
+});
+
+test("on a phone, Services lists its work once; other pages keep their cards", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "services");
+  await expect(page.locator(".svc-offers")).toBeHidden();
+  await go(page, "projects");
+  await expect(page.locator(".offers").first()).toBeVisible();
+});
+
+test("the homepage remembers where the visitor was, and plays the film once a visit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  // Down to the programs, into one, and back: the same place, not the top.
+  const y = await page.evaluate(async () => {
+    const at = document.getElementById("programs");
+    scrollTo({ top: at.offsetTop + 200, behavior: "instant" });
+    await new Promise((done) => setTimeout(done, 300));
+    return scrollY;
+  });
+  // (The second program: the first's page draws 3D.)
+  await page.locator("#programs .prog-full").nth(1).click();
+  await expectAt(page, "program-02");
+  await page.goBack();
+  await expectAt(page, "home");
+  await expect
+    .poll(() => page.evaluate((was) => Math.abs(scrollY - was), y))
+    .toBeLessThanOrEqual(2);
+  // A reload keeps the place too.
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate((was) => Math.abs(scrollY - was), y))
+    .toBeLessThanOrEqual(2);
+  // Coming to the homepage again by a link, later in the visit, the film
+  // has played: it lands at What we build, just under the navbar.
+  await go(page, "services");
+  await page.locator(".bar .brand").click();
+  await expectAt(page, "home");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const bar = document.querySelector(".bar").offsetHeight;
+        return Math.round(
+          document.getElementById("lab").getBoundingClientRect().top - bar,
+        );
+      }),
+    )
+    .toBe(0);
 });
 
 test("cards that lead to a page are their link as a whole, with no tags: What we build, the programs, the project in the lab now", async ({
@@ -724,7 +779,8 @@ test("06 The lab is a reel: scrolling slides the services past, the rail jumps, 
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  // A tablet: the menu holds the homepage's sections.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await go(page, "home");
   const toggle = page.locator("#menu-btn");
   const menu = page.locator("#sheet-menu");
@@ -739,6 +795,25 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
   await expect(page).toHaveURL(/#people$/);
   await expect(menu).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  // A phone: the site's pages instead, the one on screen marked.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "services");
+  await toggle.click();
+  await expect(menu.getByRole("link")).toHaveText([
+    "Programs",
+    "Services",
+    "Projects",
+    "The space",
+    "Our story",
+    "Contact",
+    "Talk to us",
+  ]);
+  await expect(menu.getByRole("link", { name: "Services" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await menu.getByRole("link", { name: "Projects" }).click();
+  await expectAt(page, "projects");
 });
 
 test("the homepage starts light; its switch turns dark on, it's kept, and the film and footer stay dark", async ({
@@ -879,6 +954,7 @@ test("on a phone, long text is shortened, without a More button; on a desktop it
   for (const p of await page.locator("#why .page-prose > p").all())
     await expect(p).toBeVisible();
   await go(page, "program-01");
+  await expect(page.locator("html")).toHaveAttribute("data-phone-text", "done");
   await expect(page.locator(".page-prose .phone-rest")).toHaveCount(0);
   // A desktop gets none of it.
   await page.setViewportSize({ width: 1440, height: 900 });

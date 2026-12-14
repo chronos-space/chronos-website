@@ -61,4 +61,6 @@ export function startPhoneText() {
   for (const p of document.querySelectorAll(SINGLE))
     if (!p.querySelector(".phone-rest") && !p.closest(".page-prose"))
       shorten(p);
+  // Done (the tests wait for it before checking what's left whole).
+  document.documentElement.dataset.phoneText = "done";
 }

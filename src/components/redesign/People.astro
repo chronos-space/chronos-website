@@ -3,7 +3,7 @@
 // film. A portrait from
 // src/assets/people/ (see its README) is printed in black and white and
 // turns to colour when pointed at; until then, a placeholder print with the
-// person's initials. Under each: the name, the first line of their bio and
+// person's initials. Under each: the name, their title (two or three words) and
 // their links, where there are any, as small round buttons with each site's
 // icon (the link's name is its label).
 import { Image } from "astro:assets";
@@ -82,7 +82,7 @@ const prints = TEAM.map((t, i) => ({
             </span>
           )}
           <b class="who">{t.name}</b>
-          <span class="role">{t.line}</span>
+          <span class="role">{t.title}</span>
           {t.links.length > 0 && (
             <span class="links">
               {t.links.map(({ label, href, name, icon }) => (
