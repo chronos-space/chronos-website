@@ -4560,7 +4560,7 @@ ol.page-toc {
 }
 
 /* The full stop that ends a paragraph's short form: phones only (below,
-   phone.js). */
+   PhoneText.astro). */
 .phone-stop {
   display: none;
 }
@@ -4812,8 +4812,9 @@ ol.page-toc {
     font-size: 16px;
   }
 
-  /* Long text, shortened (phone.js): the rest of a paragraph is left out
-     on a phone, and a colon that ends a short form reads as a full stop. */
+  /* Long text, shortened (PhoneText.astro): the rest of a paragraph is left
+     out on a phone, and a colon that ends a short form reads as a full
+     stop. */
   .phone-rest {
     display: none;
   }

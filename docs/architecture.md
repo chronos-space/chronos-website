@@ -231,13 +231,17 @@ repo's `development` branch uses a colour, font or logo the kit doesn't have.
 Phones and touch screens get their own arrangement in one layer, so a
 desktop with a mouse renders exactly as designed: the last part of
 `redesign.css` (`max-width: 760px`, `max-width: 900px` or `hover: none`)
-and `src/scripts/redesign/phone.js`. On a phone the film scrolls about half
-as long and fills the screen (`dvh`, which follows the browser's toolbar);
-the reel and other rows scroll sideways only, so a vertical swipe scrolls the
-page; the programs are one row of complete programs to swipe with a pager
-(`programs.js` switches with the width); and long text folds (`phone.js`):
-three lines and "More", a section's first paragraph and "Read more", five
-tags and "+N more", with the text still in the page. Check a desktop change
+and `src/components/redesign/PhoneText.astro`. On a phone held upright the
+film scrolls about half as long and plays in a rounded screen set into the
+page, with its words under it rather than over the picture (`dvh` follows
+the browser's toolbar); the reel and other rows scroll sideways only, so a
+vertical swipe scrolls the page; a card that leads to a page (What we build,
+the programs, the project in the lab now) is its link as a whole, with a
+small arrow; the programs are four short cards, one under the other
+(`programs.js` drops the tabs on a phone); people's links are round icon
+buttons; and long text is shortened to its first whole sentences, with no
+"More" button (`PhoneText.astro`, an inline script that runs before the
+first paint so nothing shifts), the rest still in the page. Check a desktop change
 with `npm run test:visual -- --grep desktop`, and a phone change on an
 emulated phone with touch.
 
