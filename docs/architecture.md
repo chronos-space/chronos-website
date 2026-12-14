@@ -244,10 +244,9 @@ buttons; and long text is shortened to its first whole sentences, with no
 is made short as the page is built (`PageHead.astro`), so nothing on the
 first screen shifts; `phone.js` shortens the paragraphs further down. A
 phone also drops what only decorates or repeats: section and frame numbers,
-the giant outlined numbers, the ticker, the clock's dial, the back pill and a
-program page's poster, and Services' second list of its work; section
-headings lose the italic accent word (a page's title keeps it), the people
-are a list with their initials, and the menu lists the site's pages.
+the giant outlined numbers, the ticker, the clock's dial, and Services'
+second list of its work; section headings lose the italic accent word (a
+page's title keeps it), and the menu lists the site's pages.
 
 The homepage remembers where the visitor was (`chrome.js`): back, forward
 and reload land there, and the film plays once a visit, so arriving on the

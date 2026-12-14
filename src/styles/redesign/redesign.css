@@ -5340,16 +5340,6 @@ ol.page-toc {
     margin-top: 4px;
   }
 
-  /* A page's top: the trail says where it is, so no back pill; and on a
-     program's page no poster repeating the title beside it. */
-  .page-back {
-    display: none;
-  }
-
-  .page-head-visual:has(.prog-poster) {
-    display: none;
-  }
-
   /* Shorter: no ticker after the film, the time in words without the dial,
      and Services names its work once (its tiles), not twice. */
   .ticker,
@@ -5367,67 +5357,6 @@ ol.page-toc {
     font-style: inherit;
     font-weight: inherit;
     letter-spacing: inherit;
-  }
-
-  /* People, until their portraits come: a tidy list, the initials in a
-     small round mark, rather than a row of grey prints to swipe. */
-  .prints {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    margin: 28px 0 0;
-    padding: 0;
-    overflow: visible;
-    scroll-snap-type: none;
-  }
-
-  .print {
-    display: grid;
-    grid-template-areas:
-      "photo who links"
-      "photo role links";
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    gap: 2px 14px;
-    align-items: center;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .print .photo {
-    grid-area: photo;
-    width: 48px;
-    height: 48px;
-    margin: 0;
-    border: 0;
-    border-radius: 50%;
-    aspect-ratio: 1;
-    box-shadow: none;
-  }
-
-  .print .empty {
-    font-size: 15px;
-  }
-
-  .print .empty small {
-    display: none;
-  }
-
-  .print .who {
-    grid-area: who;
-    align-self: end;
-    font-size: 1.05rem;
-  }
-
-  .print .role {
-    grid-area: role;
-    align-self: start;
-    font-size: 13.5px;
-  }
-
-  .print .links {
-    grid-area: links;
-    gap: 6px;
-    margin: 0;
   }
 
   /* Small text links get a thumb-sized place to land, without moving. */
