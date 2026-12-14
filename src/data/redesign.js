@@ -256,7 +256,9 @@ export const LAB = services.map(([name, note], i) => {
  * in personalSites (people.js) are shown too.
  * @type {Record<string, { github?: string, linkedin?: string }>}
  */
-const PROFILES = {};
+const PROFILES = {
+  "Rami Kronbi": { github: "https://github.com/Kronbii" },
+};
 
 /** "Mohammad El Hajj Hassan" → "mohammad-el-hajj-hassan", a portrait's file name. */
 /**

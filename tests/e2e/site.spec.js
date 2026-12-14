@@ -11,6 +11,7 @@ import {
 import { programs } from "../../src/data/programs.js";
 import { programPage } from "../../src/data/routes.js";
 import { people, personalSites } from "../../src/data/people.js";
+import { TEAM } from "../../src/data/redesign.js";
 import { ROUTES } from "../site.js";
 import {
   expect,
@@ -473,6 +474,15 @@ test("the homepage's People section is a print for each person, with their links
       await expect(
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
+  }
+  // Every link the team has (their own site, LinkedIn, GitHub), each once.
+  for (const { name, links } of TEAM) {
+    const print = prints.filter({ hasText: name });
+    await expect(print.locator(".links a")).toHaveCount(links.length);
+    for (const [label, href] of links)
+      await expect(
+        print.getByRole("link", { name: `${name} on ${label}` }),
+      ).toHaveAttribute("href", href);
   }
 });
 
