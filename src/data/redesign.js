@@ -21,6 +21,7 @@ import { chapters } from "./journey.js";
 import { people, personalSites } from "./people.js";
 import { enterpriseProcess, programs } from "./programs.js";
 import { programPage, url } from "./routes.js";
+import { PROFILES as CHRONOS_PROFILES } from "./identity.js";
 
 /**
  * The homepage's own sections. Their # links stay on the page; the old
@@ -346,7 +347,9 @@ export function slugOf(name) {
 /**
  * The team, as the People section shows it: name, the first sentence of their
  * bio, the initials its placeholder print uses until their portrait arrives,
- * and their links (own site, LinkedIn, GitHub) where there are any.
+ * and their links (own site, LinkedIn, GitHub) where there are any. A link
+ * is [label, href], or [label, href, its name] when its name isn't "<person>
+ * on <label>": everyone without a GitHub of their own links to Chronos's.
  */
 /**
  * Whether a profile URL is on a site (or one of its subdomains), by its host,
@@ -358,12 +361,21 @@ const onSite = (site) => (/** @type {string} */ url) => {
   return host === site || host.endsWith(`.${site}`);
 };
 
+/** Chronos's own GitHub (identity.js), for the people without one given. */
+const ORG_GITHUB =
+  CHRONOS_PROFILES.find(([site]) => site === "GitHub")?.[1] ?? "";
+
 export const TEAM = people.map(([name, role, bio]) => {
   const site = personalSites[name];
   const given = PROFILES[name] ?? {};
   const linkedin =
     given.linkedin ?? site?.profiles.find(onSite("linkedin.com"));
   const github = given.github ?? site?.profiles.find(onSite("github.com"));
+  // Until a person's own GitHub is given, Chronos's (Rami, 2026-12-14), named
+  // for what it is.
+  const githubLink = github
+    ? ["GitHub", github]
+    : ["GitHub", ORG_GITHUB, "Chronos on GitHub"];
   return {
     name,
     slug: slugOf(name),
@@ -378,7 +390,7 @@ export const TEAM = people.map(([name, role, bio]) => {
     links: [
       ...(site ? [["Website", site.url]] : []),
       ...(linkedin ? [["LinkedIn", linkedin]] : []),
-      ...(github ? [["GitHub", github]] : []),
+      githubLink,
     ],
   };
 });

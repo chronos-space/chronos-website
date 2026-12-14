@@ -225,6 +225,10 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   await expect(reach.locator(`a[href="${MAP}"] b`)).toHaveText(
     "VFWM+H44, Makdisi, Beirut, Lebanon",
   );
+  // And Chronos's GitHub.
+  await expect(
+    reach.locator('a[href="https://github.com/chronos-space"] b'),
+  ).toHaveText("github.com/chronos-space");
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
@@ -475,15 +479,52 @@ test("the homepage's People section is a print for each person, with their links
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
   }
-  // Every link the team has (their own site, LinkedIn, GitHub), each once.
+  // Every link the team has (their own site, LinkedIn, GitHub), each once,
+  // as a round button with its site's icon. Everyone has a GitHub: their
+  // own, or Chronos's, named as such.
   for (const { name, links } of TEAM) {
     const print = prints.filter({ hasText: name });
     await expect(print.locator(".links a")).toHaveCount(links.length);
-    for (const [label, href] of links)
+    await expect(print.locator(".links a svg")).toHaveCount(links.length);
+    for (const [label, href, linkName] of links)
       await expect(
-        print.getByRole("link", { name: `${name} on ${label}` }),
+        print.getByRole("link", { name: linkName ?? `${name} on ${label}` }),
       ).toHaveAttribute("href", href);
+    expect(links.some(([label]) => label === "GitHub")).toBe(true);
   }
+  await expect(
+    prints.first().getByRole("link", { name: "Chronos on GitHub" }),
+  ).toHaveAttribute("href", "https://github.com/chronos-space");
+});
+
+test("cards that lead to a page are their link as a whole, with no tags: What we build, the programs, the project in the lab now", async ({
+  page,
+}) => {
+  await go(page, "home");
+  // The link covers its card, so a click anywhere on it opens the page.
+  const covers = async (card, link) => {
+    await card.scrollIntoViewIfNeeded();
+    const [c, l] = await Promise.all([card.boundingBox(), link.boundingBox()]);
+    expect(Math.abs((l?.width ?? 0) - (c?.width ?? 0))).toBeLessThan(4);
+    expect(Math.abs((l?.height ?? 0) - (c?.height ?? 0))).toBeLessThan(4);
+  };
+  const reel = page.locator(".reel-panel").first();
+  await expect(reel.locator(".reel-kit")).toHaveCount(0);
+  await covers(reel, reel.locator(".reel-more"));
+  const program = page.locator("#programs .program:not([hidden])").first();
+  await covers(program, program.locator(".prog-full"));
+  // Its own buttons stay above the card's link.
+  const button = program.locator(".acts .pill").first();
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest(".pill") !== null,
+      [(box?.x ?? 0) + 8, (box?.y ?? 0) + (box?.height ?? 0) / 2],
+    ),
+  ).toBe(true);
+  const now = page.locator(".now");
+  await covers(now, now.locator(".acts .more"));
 });
 
 test("the redesigned pages' footer links to every page, so each can be found from the others", async ({
@@ -843,9 +884,6 @@ test("on a phone, long text is shortened, without a More button; on a desktop it
   await expect(page.locator(".page-lead .phone-rest")).toBeVisible();
   await expect(page.locator(".phone-stop")).toHaveCount(0);
   await expect(page.locator(".head-row .lead .phone-rest")).toHaveCount(0);
-  // Nor the people's icon buttons: their links stay words.
-  await go(page, "home");
-  await expect(page.locator(".print .links svg").first()).toBeHidden();
 });
 
 test("with a mouse, the site's own scrollbar replaces the browser's, follows the page and drags it", async ({

@@ -4554,11 +4554,6 @@ ol.page-toc {
   user-select: none;
 }
 
-/* Icons that only a phone shows (People's links). */
-.m-only {
-  display: none;
-}
-
 /* The full stop that ends a paragraph's short form: phones only (below;
    short.js). */
 .phone-stop {
@@ -5052,88 +5047,135 @@ ol.page-toc {
   }
 }
 
+/* Cards that are links (Rami, 2026-12-14): What we build, the programs and
+   the project in the lab now are each their link as a whole, with a small
+   arrow in a corner, rather than an underlined link inside. The link covers
+   its card, so the lock-on cursor frames the card and focus rings it; its
+   words stay for screen readers. A card's own buttons sit above it. */
+.reel-panel,
+.panels > .program,
+.now {
+  position: relative;
+}
+
+.reel-panel .reel-more,
+.program .prog-full,
+.now .acts .more {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  margin: 0;
+  border-radius: 28px;
+  color: transparent;
+  font-size: 0;
+}
+
+.reel-panel .reel-more::before,
+.program .prog-full::before,
+.now .acts .more::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+      center / 18px no-repeat,
+    var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 14px -8px rgb(11 22 29 / 45%);
+  transition: background-color 0.2s;
+}
+
+:root[data-theme="dark"] .reel-panel .reel-more::before,
+:root[data-theme="dark"] .program .prog-full::before,
+:root[data-theme="dark"] .now .acts .more::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3ecef' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+      center / 18px no-repeat,
+    var(--card);
+}
+
+@media (hover: hover) {
+  .reel-panel .reel-more:hover::before,
+  .program .prog-full:hover::before,
+  .now .acts .more:hover::before {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 18px no-repeat,
+      var(--brand);
+    box-shadow: 0 6px 14px -8px rgb(11 22 29 / 45%);
+  }
+}
+
+.reel-panel .reel-more:focus-visible,
+.program .prog-full:focus-visible,
+.now .acts .more:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.program .acts .pill,
+.now .acts .pill {
+  position: relative;
+  z-index: 4;
+}
+
+/* People: each link a small round button with its site's icon (the
+   link's name is its label). */
+.print .links {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.print .links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 14px -10px rgb(11 22 29 / 45%);
+  color: var(--ink);
+  font-size: 0;
+  line-height: 0;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.print .links a:hover {
+  background: var(--brand);
+  color: #fff;
+}
+
+.print .links a:active {
+  background: var(--tint);
+}
+
+.print .links svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
 @media (max-width: 760px) {
-  /* A card that is the way to its page (What we build, Programs, the
-     project in the lab now): the whole card is its link, and a small arrow
-     in its corner says so. The link's words stay for screen readers. */
-  .reel-panel,
-  .panels > .program,
-  .now {
-    position: relative;
-  }
-
+  /* Cards that are links: a phone's cards are a little rounder-cornered. */
   .reel-panel .reel-more,
-  .program .prog-full,
-  .now .acts .more {
-    position: static;
-    display: block;
-    width: 0;
-    height: 0;
-    margin: 0;
-    overflow: visible;
-    color: transparent;
-    font-size: 0;
+  .program .prog-full {
+    border-radius: 22px;
   }
 
-  .reel-panel .reel-more::after,
-  .program .prog-full::after,
-  .now .acts .more::after {
-    content: "";
-    position: absolute;
-    z-index: 3;
-    inset: 0;
-    border-radius: inherit;
-  }
-
-  .reel-panel .reel-more::before,
-  .program .prog-full::before,
-  .now .acts .more::before {
-    content: "";
-    position: absolute;
-    z-index: 3;
-    top: 24px;
-    right: 24px;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
-        center / 18px no-repeat,
-      var(--card);
-    box-shadow:
-      0 0 0 1px var(--line),
-      0 6px 14px -8px rgb(11 22 29 / 45%);
-  }
-
-  :root[data-theme="dark"] .reel-panel .reel-more::before,
-  :root[data-theme="dark"] .program .prog-full::before,
-  :root[data-theme="dark"] .now .acts .more::before {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3ecef' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
-        center / 18px no-repeat,
-      var(--card);
-  }
-
-  .reel-panel .reel-more:focus-visible,
-  .program .prog-full:focus-visible,
-  .now .acts .more:focus-visible {
-    outline: none;
-  }
-
-  .reel-panel .reel-more:focus-visible::after,
-  .program .prog-full:focus-visible::after,
-  .now .acts .more:focus-visible::after {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-
-  /* What we build: no tags (the kit) and no "More on …" line. */
+  /* What we build: a little more room under the words. */
   .reel-panel {
     padding-bottom: 22px;
-  }
-
-  .reel-panel .reel-kit {
-    display: none;
   }
 
   .reel-panel .reel-copy p {
@@ -5180,8 +5222,7 @@ ol.page-toc {
   .program .prog-poster-line,
   .program .facts,
   .program .program-about,
-  .program .prog-ask,
-  .program .prog-also {
+  .program .prog-ask {
     display: none;
   }
 
@@ -5228,50 +5269,7 @@ ol.page-toc {
   }
 
   .program .acts .pill {
-    position: relative;
     align-self: flex-start;
-    z-index: 4;
     margin-top: 20px;
-  }
-
-  /* People: each link a small round button with its site's icon (the
-     link's name is its label). */
-  .print .links {
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .print .links a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--card);
-    box-shadow:
-      0 0 0 1px var(--line),
-      0 6px 14px -10px rgb(11 22 29 / 45%);
-    color: var(--ink);
-    font-size: 0;
-    line-height: 0;
-    text-decoration: none;
-  }
-
-  .print .links a:active {
-    background: var(--tint);
-  }
-
-  .print .links .m-only {
-    display: block;
-    width: 18px;
-    height: 18px;
-  }
-
-  /* The project in the lab now: the card opens the project; its one
-     button stays above the card's link. */
-  .now .acts .pill {
-    position: relative;
-    z-index: 4;
   }
 }

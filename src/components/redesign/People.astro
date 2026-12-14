@@ -4,8 +4,8 @@
 // src/assets/people/ (see its README) is printed in black and white and
 // turns to colour when pointed at; until then, a placeholder print with the
 // person's initials. Under each: the name, the first line of their bio and
-// their links, where there are any: words on a desktop, small round buttons
-// with each site's icon on a phone (the icons are hidden on a desktop).
+// their links, where there are any, as small round buttons with each site's
+// icon (the link's name is its label).
 import { Image } from "astro:assets";
 import { TEAM } from "../../data/redesign.js";
 import { portraitOf } from "./portraits.js";
@@ -35,9 +35,10 @@ const prints = TEAM.map((t, i) => ({
   ...t,
   edge: `${String(i + 1).padStart(2, "0")}${i % 2 ? "A" : ""}`,
   portrait: portraitOf(t.slug),
-  links: t.links.map(([label, href]) => ({
+  links: t.links.map(([label, href, name]) => ({
     label,
     href,
+    name: name ?? `${t.name} on ${label}`,
     icon: ICONS.get(label),
   })),
 }));
@@ -84,11 +85,10 @@ const prints = TEAM.map((t, i) => ({
           <span class="role">{t.line}</span>
           {t.links.length > 0 && (
             <span class="links">
-              {t.links.map(({ label, href, icon }) => (
-                <a href={href} aria-label={`${t.name} on ${label}`}>
+              {t.links.map(({ label, href, name, icon }) => (
+                <a href={href} aria-label={name}>
                   {icon && (
                     <svg
-                      class="m-only"
                       viewBox="0 0 24 24"
                       aria-hidden="true"
                       fill={icon.fill ? "currentColor" : "none"}
