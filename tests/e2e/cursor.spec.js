@@ -103,25 +103,30 @@ test("the lock-on cursor turns white on the red footer", async ({ page }) => {
 test("the lock-on cursor's tag says what a click will do next", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  // A tall window: an opened tile's details then fit under it, so opening
+  // it doesn't scroll the page (tiles.js scrolls only when the details
+  // would be out of view), which would move what's under a still pointer.
+  // The tag has to change under a pointer that's still on the tile.
+  await page.setViewportSize({ width: 1440, height: 1300 });
   await go(page, "services");
   await page.locator(".lock").waitFor({ state: "attached" });
   const tile = page.locator(".svc-tile").first();
-  // The tile sits where opening it would bring it anyway, just under the
-  // navbar (tiles.js scrolls an opened tile up there): opening it then
-  // doesn't scroll the page, which would move what's under a still pointer.
-  // The tag has to change under a pointer that's still on the tile.
-  const top = () =>
-    tile.evaluate((el) => {
-      const bar = document.querySelector(".bar")?.offsetHeight ?? 0;
-      scrollTo({
-        top: el.getBoundingClientRect().top + scrollY - bar - 16,
-        behavior: "instant",
-      });
-      return Math.round(el.getBoundingClientRect().top);
+  // The tile just under the navbar, where opening it would bring it anyway.
+  await tile.evaluate((el) => {
+    const bar = document.querySelector(".bar")?.offsetHeight ?? 0;
+    scrollTo({
+      top: el.getBoundingClientRect().top + scrollY - bar - 16,
+      behavior: "instant",
     });
-  // Again until it stays put (pictures above it may still be settling).
-  await expect.poll(async () => (await top()) === (await top())).toBe(true);
+  });
+  // Until the page has stopped moving (a glide, pictures still settling).
+  await expect
+    .poll(async () => {
+      const before = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(250);
+      return (await page.evaluate(() => scrollY)) === before;
+    })
+    .toBe(true);
   await tile.hover();
   const tag = page.locator(".lock-tag");
   await expect(tag).toHaveText("Show");
