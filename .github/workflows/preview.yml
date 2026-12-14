@@ -65,9 +65,11 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           URL: ${{ steps.upload.outputs.url }}
         run: node scripts/preview-notice.mjs ready
-      # Not when a newer commit cancelled this run: that one says "updating".
+      # Only when the new version didn't go up. Not when a newer commit
+      # cancelled this run (that one says "updating"), nor when only the
+      # notice failed after the upload (the preview is new; the run is red).
       - name: Say the update failed
-        if: failure()
+        if: failure() && steps.upload.outcome != 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
