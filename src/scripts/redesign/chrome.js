@@ -118,29 +118,66 @@ function startSlates() {
 }
 
 /**
- * Coming back to the homepage from another page (the browser's back, or a
- * page's back link), the visitor lands where they were, not at the top
- * (every page starts at the top otherwise: scrollRestoration is manual).
+ * The homepage remembers where the visitor was. Coming back to it (the
+ * browser's back or forward, a page's back link, a reload), they land where
+ * they were, not at the top (every other page starts at the top:
+ * scrollRestoration is manual). And the film plays once a visit, at the start
+ * (Rami, 2026-12-14): arriving on the homepage again later in the visit, by a
+ * link to it with no # of its own (the name in the navbar, a page's
+ * trail), lands after the film, at What we build.
  */
 function startReturn() {
   if (location.pathname !== "/") return;
-  const KEY = "chronos-home-y";
-  addEventListener("pagehide", () => {
+  const WHERE = "chronos-home-y";
+  const SEEN = "chronos-film-seen";
+  const read = (key) => {
     try {
-      sessionStorage.setItem(KEY, String(Math.round(scrollY)));
+      return sessionStorage.getItem(key);
     } catch {
-      // Storage can be off; the page then starts at the top.
+      return null; // Storage can be off: the page then starts at the top.
     }
+  };
+  const write = (key, value) => {
+    try {
+      sessionStorage.setItem(key, value);
+    } catch {
+      // As above.
+    }
+  };
+  addEventListener("pagehide", () => write(WHERE, String(Math.round(scrollY))));
+  // A page the browser kept whole (the back/forward cache) keeps its place,
+  // but not always where the scrolling library left it: put it back.
+  addEventListener("pageshow", (e) => {
+    const y = Number(read(WHERE)) || 0;
+    if (e.persisted && y > 0 && Math.abs(scrollY - y) > 2)
+      requestAnimationFrame(() => jumpToY(y));
   });
-  const nav = performance.getEntriesByType("navigation")[0];
-  if (nav?.type !== "back_forward") return;
-  let y = 0;
-  try {
-    y = Number(sessionStorage.getItem(KEY)) || 0;
-  } catch {
-    return;
+  const type = performance.getEntriesByType("navigation")[0]?.type;
+  const seen = read(SEEN) === "1";
+  write(SEEN, "1");
+  let to = null;
+  if (type === "back_forward" || type === "reload") {
+    const y = Number(read(WHERE)) || 0;
+    if (y > 0) to = () => y;
+  } else if (seen && !location.hash) {
+    to = () => {
+      const lab = document.getElementById("lab");
+      const bar = document.querySelector(".bar")?.offsetHeight ?? 0;
+      return lab ? lab.getBoundingClientRect().top + scrollY - bar : 0;
+    };
   }
-  if (y > 0) requestAnimationFrame(() => jumpToY(y));
+  if (!to) return;
+  // Once the page has its fonts and its first layout, so the position means
+  // what it meant when the visitor left.
+  const go = () =>
+    requestAnimationFrame(() => {
+      const y = to();
+      if (y > 0) jumpToY(y);
+    });
+  Promise.race([
+    document.fonts?.ready ?? Promise.resolve(),
+    new Promise((done) => setTimeout(done, 600)),
+  ]).then(go);
 }
 
 export function startChrome() {
