@@ -127,11 +127,20 @@ test("the lock-on cursor's tag says what a click will do next", async ({
       return (await page.evaluate(() => scrollY)) === before;
     })
     .toBe(true);
-  await tile.hover();
+  // The mouse goes to the tile and clicks it by its place on the screen, not
+  // with tile.hover() or tile.click(): those first scroll the tile "into
+  // view" (here by the navbar's 72px scroll padding), and on a slow machine
+  // that scroll was still moving the page when the click landed (CI,
+  // 14 Dec).
+  const at = await tile.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await page.mouse.move(at.x, at.y, { steps: 4 });
   const tag = page.locator(".lock-tag");
   await expect(tag).toHaveText("Show");
   const scrolled = await page.evaluate(() => scrollY);
-  await tile.click();
+  await page.mouse.click(at.x, at.y);
   await expect(tile).toHaveAttribute("aria-expanded", "true");
   // At most a rounding pixel or two.
   expect(
