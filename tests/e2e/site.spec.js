@@ -823,10 +823,15 @@ test("on a phone, long text is shortened, without a More button; on a desktop it
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "services");
+  // The title's lead arrives short (PageHead.astro), so nothing on the first
+  // screen moves; a paragraph further down is shortened in the browser.
   const lead = page.locator(".page-lead");
-  await expect(lead).toHaveClass(/\bshortened\b/);
+  await expect(lead.locator(".phone-rest")).toHaveCount(1);
   await expect(lead.locator(".phone-rest")).toBeHidden();
   expect((await lead.innerText()).trim()).toMatch(/\.$/);
+  const below = page.locator(".head-row .lead .phone-rest").first();
+  await expect(below).toBeAttached();
+  await expect(below).toBeHidden();
   await expect(page.locator(".fold-more")).toHaveCount(0);
   // A section of several paragraphs shows whole.
   await go(page, "about");
@@ -835,7 +840,9 @@ test("on a phone, long text is shortened, without a More button; on a desktop it
   // A desktop gets none of it.
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "services");
-  await expect(page.locator(".shortened")).toHaveCount(0);
+  await expect(page.locator(".page-lead .phone-rest")).toBeVisible();
+  await expect(page.locator(".phone-stop")).toHaveCount(0);
+  await expect(page.locator(".head-row .lead .phone-rest")).toHaveCount(0);
   // Nor the people's icon buttons: their links stay words.
   await go(page, "home");
   await expect(page.locator(".print .links svg").first()).toBeHidden();

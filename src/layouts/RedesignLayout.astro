@@ -6,7 +6,6 @@
 // redesigned too.
 import Head from "../components/Head.astro";
 import Footer from "../components/redesign/Footer.astro";
-import PhoneText from "../components/redesign/PhoneText.astro";
 import Header from "../components/redesign/Header.astro";
 import bricolage from "../assets/fonts/bricolage-grotesque-latin.woff2?url";
 import figtree from "../assets/fonts/figtree-latin.woff2?url";
@@ -41,11 +40,15 @@ const { route, sections = [] } = Astro.props;
     <main id="app" tabindex="-1">
       <slot />
     </main>
-    <PhoneText />
     <Footer />
     <script>
       // Every page starts at the top, as it always has.
       history.scrollRestoration = "manual";
+    </script>
+    <script>
+      // On phones, long text folds (phone.js), loaded only there.
+      if (matchMedia("(max-width: 760px)").matches)
+        import("../scripts/redesign/phone.js").then((m) => m.startPhoneText());
     </script>
   </body>
 </html>
