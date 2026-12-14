@@ -531,11 +531,17 @@ test("on a phone, the pages behind the cards say one thing: one button up top, f
     card.locator(".prog-open").boundingBox(),
   ]);
   expect(Math.abs((l?.height ?? 0) - (c?.height ?? 0))).toBeLessThan(4);
-  // A desktop gets none of it.
+  // A desktop gets none of it, but no tags there either: the fields are a
+  // plain list in two columns.
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "services");
   await expect(page.locator(".svc-how")).toBeHidden();
   await expect(page.locator(".page-back")).toBeVisible();
+  await go(page, "program-02");
+  const field = page.locator(".chips li").first();
+  await expect(field).toHaveCSS("border-radius", "0px");
+  await expect(field).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".chips")).toHaveCSS("display", "grid");
 });
 
 test("on a phone, Services lists its work once; other pages keep their cards", async ({
