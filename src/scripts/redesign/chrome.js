@@ -144,13 +144,18 @@ function startReturn() {
       // As above.
     }
   };
-  addEventListener("pagehide", () => write(WHERE, String(Math.round(scrollY))));
+  // Where this page was left: kept here for the back/forward cache (this
+  // page's own place, not another homepage's), and in storage for a reload.
+  let left = 0;
+  addEventListener("pagehide", () => {
+    left = Math.round(scrollY);
+    write(WHERE, String(left));
+  });
   // A page the browser kept whole (the back/forward cache) keeps its place,
   // but not always where the scrolling library left it: put it back.
   addEventListener("pageshow", (e) => {
-    const y = Number(read(WHERE)) || 0;
-    if (e.persisted && y > 0 && Math.abs(scrollY - y) > 2)
-      requestAnimationFrame(() => jumpToY(y));
+    if (e.persisted && left > 0 && Math.abs(scrollY - left) > 2)
+      requestAnimationFrame(() => jumpToY(left));
   });
   const type = performance.getEntriesByType("navigation")[0]?.type;
   const seen = read(SEEN) === "1";

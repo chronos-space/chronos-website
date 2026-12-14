@@ -23,4 +23,6 @@ export function startContactForm() {
   });
   for (const button of form.querySelectorAll('button[type="submit"]'))
     button.disabled = false;
+  // Ready: the note for browsers without JavaScript can step aside.
+  form.dataset.ready = "";
 }

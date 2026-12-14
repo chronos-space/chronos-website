@@ -500,6 +500,16 @@ test("the homepage's People section is a print for each person, with their links
   ).toHaveAttribute("href", "https://github.com/chronos-space");
 });
 
+test("on a phone, Services lists its work once; other pages keep their cards", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "services");
+  await expect(page.locator(".svc-offers")).toBeHidden();
+  await go(page, "projects");
+  await expect(page.locator(".offers").first()).toBeVisible();
+});
+
 test("the homepage remembers where the visitor was, and plays the film once a visit", async ({
   page,
 }) => {

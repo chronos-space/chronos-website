@@ -24,11 +24,15 @@ export function scrollToY(y) {
 
 /** Go straight to a position, with no glide (coming back to the homepage). */
 export function jumpToY(y) {
-  scrollTo({ top: y, behavior: "instant" });
-  if (!lenis) return;
-  // Lenis measures the page on its own schedule; it would clamp a jump to a
-  // page height it hasn't measured yet.
+  if (!lenis) {
+    scrollTo({ top: y, behavior: "instant" });
+    return;
+  }
+  // Lenis measures the page on its own schedule: it would clamp a jump to a
+  // page height it hasn't measured yet. And a glide still under way would
+  // carry the page off again after the jump: stop it first.
   lenis.resize();
+  lenis.reset();
   lenis.scrollTo(y, { immediate: true, force: true });
 }
 

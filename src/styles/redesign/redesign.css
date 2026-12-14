@@ -5344,8 +5344,8 @@ ol.page-toc {
      and Services names its work once (its tiles), not twice. */
   .ticker,
   .dial,
-  h3:has(+ .offers),
-  .offers {
+  h3:has(+ .svc-offers),
+  .svc-offers {
     display: none;
   }
 
@@ -5371,8 +5371,9 @@ ol.page-toc {
     min-height: 44px;
   }
 
-  /* The form's note for browsers without JavaScript: this one has it. */
-  .fine-nojs {
+  /* The form's note for browsers without JavaScript, once the form has
+     started (so a browser without it still reads it). */
+  #contact-form[data-ready] .fine-nojs {
     display: none;
   }
 }
