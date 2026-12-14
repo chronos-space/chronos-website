@@ -500,6 +500,44 @@ test("the homepage's People section is a print for each person, with their links
   ).toHaveAttribute("href", "https://github.com/chronos-space");
 });
 
+test("on a phone, the pages behind the cards say one thing: one button up top, facts in a card, no tags", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // A program's page: no back pill or second link, the aim in the serif,
+  // the long description left to a desktop, the fields a plain list.
+  await go(page, "program-02");
+  await expect(page.locator(".page-back")).toBeHidden();
+  await expect(page.locator(".page-head-acts .more")).toBeHidden();
+  await expect(page.locator(".page-head-acts .pill")).toBeVisible();
+  await expect(page.locator(".prog-detail")).toBeHidden();
+  await expect(page.locator(".prog-aim")).toBeVisible();
+  await expect(page.locator(".page-prose > .acts")).toBeHidden();
+  const tag = page.locator(".chips li").first();
+  await expect(tag).toHaveCSS("border-radius", "0px");
+  await expect(tag).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  // Services: the facts first, then the work, then how a job goes.
+  await go(page, "services");
+  const top = (selector) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
+  expect(await top(".svc-short")).toBeLessThan(await top(".svc-band"));
+  expect(await top(".svc-band")).toBeLessThan(await top(".svc-how"));
+  await expect(page.locator(".svc-how")).toBeVisible();
+  // The Programs page: each card opens its program's page.
+  await go(page, "programs");
+  const card = page.locator(".prog-card").nth(1);
+  const [c, l] = await Promise.all([
+    card.boundingBox(),
+    card.locator(".prog-open").boundingBox(),
+  ]);
+  expect(Math.abs((l?.height ?? 0) - (c?.height ?? 0))).toBeLessThan(4);
+  // A desktop gets none of it.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await go(page, "services");
+  await expect(page.locator(".svc-how")).toBeHidden();
+  await expect(page.locator(".page-back")).toBeVisible();
+});
+
 test("on a phone, Services lists its work once; other pages keep their cards", async ({
   page,
 }) => {
