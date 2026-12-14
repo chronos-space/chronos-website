@@ -84,12 +84,12 @@ async function main(state) {
   if (body !== (pull.body ?? ""))
     await call("PATCH", `pulls/${env.PR}`, { body });
 
-  // The comment is posted once there is something to open, so the email
+  // The comment is posted once there is a preview to open, so the email
   // GitHub sends for it carries the link; after that it is edited.
   const text = `${COMMENT}\n${line}`;
   if (comment && comment.body !== text)
     await call("PATCH", `issues/comments/${comment.id}`, { body: text });
-  else if (!comment && state !== "updating")
+  else if (!comment && state === "ready")
     await call("POST", `issues/${env.PR}/comments`, { body: text });
   console.log(line);
 }
