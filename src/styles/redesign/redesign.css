@@ -5377,3 +5377,435 @@ ol.page-toc {
     display: none;
   }
 }
+
+/* Shown on a phone only (below). */
+.phone-only {
+  display: none;
+}
+
+/* ------------------------------------------------------------------------
+   Phones: the pages behind the cards, one message each (Rami, 2026-12-14:
+   "too cluttered and deliver no message… on mobile horrible"). The top
+   says what the page is and gives one button; the facts are one card; one
+   thing is shown rather than told; the detail stays closed; and no tags
+   anywhere ("they don't look classy"). A desktop is unchanged.
+   ------------------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .phone-only {
+    display: block;
+  }
+
+  /* The top: where you are (the trail), the title, one line, one button. */
+  .page-back,
+  .page-head-acts .more {
+    display: none;
+  }
+
+  .page-head-acts .pill {
+    width: 100%;
+  }
+
+  /* A program's poster beside its title becomes its label above the title
+     and its place on the path under the line. */
+  .page-head-in.has-visual:has(.prog-poster) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    text-align: left;
+  }
+
+  .page-head-in:has(.prog-poster) .page-head-text,
+  .page-head-in:has(.prog-poster) .page-head-visual,
+  .page-head-visual .prog-poster {
+    display: contents;
+  }
+
+  .page-head-in:has(.prog-poster) .page-trail {
+    order: 1;
+  }
+
+  .page-head-visual .prog-poster-label {
+    order: 2;
+    margin: 0 0 10px;
+    font-size: 12.5px;
+  }
+
+  .page-head-in:has(.prog-poster) .page-title {
+    order: 3;
+  }
+
+  .page-head-in:has(.prog-poster) .page-lead {
+    order: 4;
+  }
+
+  .page-head-visual .stage-path {
+    order: 5;
+    margin-top: 22px;
+  }
+
+  .page-head-visual .stage-path li {
+    font-size: 12px;
+  }
+
+  .page-head-in:has(.prog-poster) .page-head-acts {
+    order: 6;
+  }
+
+  .page-head-visual .prog-poster-line {
+    display: none;
+  }
+
+  /* The facts: one card, a row each. */
+  main .facts {
+    display: block;
+    margin: 18px 0 0;
+    padding: 2px 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+
+  main .facts > div {
+    display: grid;
+    gap: 3px;
+    padding: 12px 0;
+  }
+
+  main .facts > div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  main .facts dt {
+    font-size: 11px;
+  }
+
+  main .facts dd {
+    margin: 0;
+    font-family: var(--text);
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  /* No tags: a list, a quiet rule between the lines. */
+  .chips,
+  .svc-group .reel-kit {
+    display: block;
+    margin: 12px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .chips li,
+  .svc-group .reel-kit li {
+    padding: 11px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* A long list (seven or more) runs on as one line of text, a dot between
+     the items, so it doesn't stretch down the screen. */
+  .chips:has(> li:nth-child(7)) {
+    padding-top: 12px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.7;
+  }
+
+  .chips:has(> li:nth-child(7)) li {
+    display: inline;
+    padding: 0;
+    border: 0;
+  }
+
+  .chips:has(> li:nth-child(7)) li:not(:last-child)::after {
+    content: " · ";
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  /* One button a page, at the top and at the end: none in between. */
+  .page-prose > .acts {
+    display: none;
+  }
+
+  /* A program's page: its aim, said once in the serif, then what you can
+     learn; the long description stays in the questions and on a desktop. */
+  .page-prose:has(.prog-aim) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prog-detail {
+    display: none;
+  }
+
+  .prog-aim-h {
+    order: 1;
+  }
+
+  .prog-aim {
+    order: 2;
+    margin-top: 6px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .prog-areas-h {
+    order: 3;
+    margin-top: 28px;
+  }
+
+  .page-prose:has(.prog-aim) .chips {
+    order: 4;
+  }
+
+  /* The other programs: a row each, the whole row its link. */
+  .mini-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .mini {
+    position: relative;
+    align-items: center;
+    height: auto;
+    padding: 14px 52px 14px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+
+  .mini:hover {
+    transform: none;
+  }
+
+  .mini-vis {
+    display: none;
+  }
+
+  .mini-text {
+    padding: 0;
+  }
+
+  .mini::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 16px no-repeat,
+      var(--card);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  :root[data-theme="dark"] .mini::after {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3ecef' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 16px no-repeat,
+      var(--card);
+  }
+
+  /* The Programs page: each program a short card that opens its page, as
+     on the homepage; a sign-up stays its one button. */
+  .prog-card {
+    position: relative;
+  }
+
+  .prog-card .prog-headline,
+  .prog-card .prog-meta,
+  .prog-card .prog-status {
+    display: none;
+  }
+
+  .prog-card .prog-open {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: transparent;
+    font-size: 0;
+  }
+
+  .prog-card .prog-open::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 18px no-repeat,
+      var(--card);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 6px 14px -8px rgb(11 22 29 / 45%);
+  }
+
+  .prog-card .prog-open:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .prog-card .acts .pill:not(.prog-open) {
+    position: relative;
+    z-index: 4;
+  }
+
+  /* Services, in the order a business needs it: the facts, the six kinds
+     of work as pictures, how a job goes, then the questions. */
+  #app:has(.svc-band) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main:has(.svc-band) > * {
+    order: 5;
+  }
+
+  main:has(.svc-band) > .page-head {
+    order: 0;
+  }
+
+  main:has(.svc-band) > .svc-short {
+    order: 1;
+  }
+
+  main:has(.svc-band) > .svc-band {
+    order: 2;
+  }
+
+  main:has(.svc-band) > .svc-how {
+    order: 3;
+  }
+
+  .svc-short .page-prose {
+    display: none;
+  }
+
+  .svc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .svc-tile {
+    flex-direction: column;
+  }
+
+  .svc-tile-vis {
+    flex: none;
+    aspect-ratio: 4 / 3;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 19px 19px 0 0;
+  }
+
+  .svc-tile-vis .reel-print {
+    inset: 20% 0 8%;
+  }
+
+  .svc-tile-vis .reel-print-box {
+    width: 42%;
+  }
+
+  .svc-tile-text {
+    padding: 10px 12px 13px;
+  }
+
+  .svc-tile .svc-n,
+  .svc-tile-note,
+  .svc-tile-plus {
+    display: none;
+  }
+
+  .svc-tile-name {
+    font-size: 1rem;
+  }
+
+  .how-steps {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .how-steps li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 0 0 22px 46px;
+    counter-increment: step;
+  }
+
+  .how-steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: -2px;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .how-steps li::after {
+    content: "";
+    position: absolute;
+    top: 32px;
+    bottom: 4px;
+    left: 14px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .how-steps li:last-child {
+    padding-bottom: 0;
+  }
+
+  .how-steps li:last-child::after {
+    display: none;
+  }
+
+  .how-steps b {
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .how-steps span {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+}
