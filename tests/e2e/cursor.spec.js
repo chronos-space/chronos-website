@@ -107,11 +107,30 @@ test("the lock-on cursor's tag says what a click will do next", async ({
   await go(page, "services");
   await page.locator(".lock").waitFor({ state: "attached" });
   const tile = page.locator(".svc-tile").first();
-  await tile.scrollIntoViewIfNeeded();
+  // The tile sits where opening it would bring it anyway, just under the
+  // navbar (tiles.js scrolls an opened tile up there): opening it then
+  // doesn't scroll the page, which would move what's under a still pointer.
+  // The tag has to change under a pointer that's still on the tile.
+  const top = () =>
+    tile.evaluate((el) => {
+      const bar = document.querySelector(".bar")?.offsetHeight ?? 0;
+      scrollTo({
+        top: el.getBoundingClientRect().top + scrollY - bar - 16,
+        behavior: "instant",
+      });
+      return Math.round(el.getBoundingClientRect().top);
+    });
+  // Again until it stays put (pictures above it may still be settling).
+  await expect.poll(async () => (await top()) === (await top())).toBe(true);
   await tile.hover();
   const tag = page.locator(".lock-tag");
   await expect(tag).toHaveText("Show");
+  const scrolled = await page.evaluate(() => scrollY);
   await tile.click();
   await expect(tile).toHaveAttribute("aria-expanded", "true");
+  // At most a rounding pixel or two.
+  expect(
+    Math.abs((await page.evaluate(() => scrollY)) - scrolled),
+  ).toBeLessThanOrEqual(4);
   await expect(tag).toHaveText("Close");
 });
