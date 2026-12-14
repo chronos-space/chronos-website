@@ -224,8 +224,12 @@ or block all); it allows all until the owners decide.
 
 ## Deploys
 
-- **Previews:** each pull request gets its own Cloudflare preview, linked in a
-  comment (`.github/workflows/preview.yml`). Search engines are told to skip
+- **Previews:** each pull request gets its own Cloudflare preview, linked at
+  the top of its description and in a comment
+  (`.github/workflows/preview.yml`, `scripts/preview-notice.mjs`). Each new
+  commit on its branch builds it again, a merge into that branch included
+  (the release PR's preview follows `development`): the link says
+  "updating" until the new version is up. Search engines are told to skip
   previews. Open the preview, on a phone too, before approving. Pull
   requests from forks, and those that only change docs (`*.md`, `docs/`,
   `rover-blender/`), get no preview: check those out and run
