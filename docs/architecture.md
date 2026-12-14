@@ -242,7 +242,16 @@ small arrow; the programs are four short cards, one under the other
 buttons; and long text is shortened to its first whole sentences, with no
 "More" button (`short.js`), the rest still in the page. A page title's lead
 is made short as the page is built (`PageHead.astro`), so nothing on the
-first screen shifts; `phone.js` shortens the paragraphs further down. Check a desktop change
+first screen shifts; `phone.js` shortens the paragraphs further down. A
+phone also drops what only decorates or repeats: section and frame numbers,
+the giant outlined numbers, the ticker, the clock's dial, the back pill and a
+program page's poster, and Services' second list of its work; section
+headings lose the italic accent word (a page's title keeps it), the people
+are a list with their initials, and the menu lists the site's pages.
+
+The homepage remembers where the visitor was (`chrome.js`): back, forward
+and reload land there, and the film plays once a visit, so arriving on the
+homepage again by a link with no `#` lands at What we build. Check a desktop change
 with `npm run test:visual -- --grep desktop`, and a phone change on an
 emulated phone with touch.
 
