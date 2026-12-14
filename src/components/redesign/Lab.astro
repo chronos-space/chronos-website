@@ -5,6 +5,8 @@
 // the film above does. On a phone, with reduced motion or without
 // JavaScript it's a row to swipe or scroll. The objects are the exhibit
 // films' renders; 3D printing is the Chronos gear being printed, in CSS.
+// Each panel is its link as a whole (its "More on …" link covers it, with a
+// small arrow), and shows no tags: Rami, 2026-12-14.
 // The services, their equipment and their counts come from src/data
 // (redesign.js builds LAB from services.js and equipment.js).
 import { LAB } from "../../data/redesign.js";
@@ -36,13 +38,6 @@ import { still } from "./stills.js";
               </span>
               <h3>{s.name}</h3>
               <p>{s.note}</p>
-              {s.kit.length > 0 && (
-                <ul class="reel-kit">
-                  {s.kit.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              )}
               {s.href && (
                 <a class="more reel-more" href={s.href}>
                   More on {s.name}

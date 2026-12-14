@@ -1,5 +1,5 @@
 ---
-// 11 Contact: email, WhatsApp, the address, and a form that opens the
+// 11 Contact: email, WhatsApp, the address, GitHub, and a form that opens the
 // visitor's email app or WhatsApp with the message ready (the Contact page's
 // form, src/scripts/lab-controls.js). The site itself sends nothing.
 //
@@ -13,6 +13,7 @@ import {
   EMAIL,
   MAP,
   PHONE,
+  PROFILES,
   STREET,
   WHATSAPP,
 } from "../../data/identity.js";
@@ -21,6 +22,9 @@ import Slate from "./Slate.astro";
 
 const { n = "11", country = false, bare = false } = Astro.props;
 const address = [STREET, CITY, ...(country ? [COUNTRY] : [])].join(", ");
+// Chronos's GitHub, after the address (Rami, 2026-12-14), shown without its
+// https://.
+const github = PROFILES.find(([site]) => site === "GitHub")?.[1];
 ---
 
 <section
@@ -55,6 +59,12 @@ const address = [STREET, CITY, ...(country ? [COUNTRY] : [])].join(", ");
           <b>{address}</b>
           <span>On the map</span>
         </a>
+        {github && (
+          <a href={github}>
+            <b>{github.replace(/^https:\/\//, "")}</b>
+            <span>GitHub</span>
+          </a>
+        )}
         <div class="stamp">
           <img src={mark} alt="" width="52" height="54" />
           <span>

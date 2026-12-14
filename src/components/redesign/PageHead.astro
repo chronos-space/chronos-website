@@ -6,8 +6,15 @@
 //
 // Slots: title (the h1's words, with one <em>), the default slot (the lead),
 // visual (a picture beside the words).
+//
+// On a phone the lead is its short form (short.js), the rest hidden there
+// (.phone-rest). It's made here, as the page is built, not in the browser:
+// the lead is on the first screen, and shortening it after the first paint
+// would move everything under it (a layout shift). A lead with markup in it
+// stays whole.
 import { sectionOf } from "../../data/redesign.js";
 import { breadcrumbs } from "../../data/seo.js";
+import { cutPoint } from "../../scripts/redesign/short.js";
 
 // Props: route, the page from src/data/routes.js.
 const { route } = Astro.props;
@@ -20,6 +27,22 @@ const crumbs = trail.map(([name, path], i) => ({
   here: i === last,
 }));
 const hasVisual = Astro.slots.has("visual");
+// A lead of plain text: the slot's rendered words, with Astro's escapes
+// undone (a lead with markup in it renders as its slot, whole).
+const ESCAPES = new Map([
+  ["&amp;", "&"],
+  ["&lt;", "<"],
+  ["&gt;", ">"],
+  ["&quot;", '"'],
+  ["&#39;", "'"],
+]);
+const rendered = (await Astro.slots.render("default"))
+  .replace(/\s+/g, " ")
+  .trim();
+const text = rendered.includes("<")
+  ? null
+  : rendered.replace(/&(amp|lt|gt|quot|#39);/g, (e) => ESCAPES.get(e) ?? e);
+const cut = text === null ? null : cutPoint(text);
 ---
 
 <header class="band b-light page-head">
@@ -58,7 +81,15 @@ const hasVisual = Astro.slots.has("visual");
         <slot name="title" />
       </h1>
       <p class="lead page-lead">
-        <slot />
+        {cut && text ? (
+          <>
+            {text.slice(0, cut.at)}
+            {cut.stop && <span class="phone-stop">.</span>}
+            <span class="phone-rest">{text.slice(cut.at)}</span>
+          </>
+        ) : (
+          <slot />
+        )}
       </p>
       <slot name="extra" />
     </div>
