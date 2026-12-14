@@ -738,62 +738,97 @@ test("content is in place as the page loads, without fading in", async ({
   await context.close();
 });
 
-test("on a phone: a shorter film, a reel that scrolls sideways only, and the programs as one row to swipe", async ({
+test("on a phone: the film in a screen, cards that open their pages, and the programs one under the other", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "home");
-  // The film: about four screens of scrolling, not six and a half.
-  const film = await page.evaluate(() => ({
-    film: document.querySelector(".film").offsetHeight / innerHeight,
-    clip: getComputedStyle(document.querySelector(".film .stage")).clipPath,
-  }));
+  // The film: about four screens of scrolling, not six and a half, in a
+  // screen set into the page, with the landing's words under it.
+  const film = await page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    return {
+      film: document.querySelector(".film").offsetHeight / innerHeight,
+      clip: getComputedStyle(document.querySelector(".film .stage")).clipPath,
+      stage: box(".film .stage"),
+      screen: box(".film .film-canvas"),
+      words: box(".film .hero-copy"),
+    };
+  });
   expect(film.film).toBeLessThan(4.5);
   expect(film.clip).toBe("none");
+  expect(film.screen.width).toBeLessThan(film.stage.width);
+  expect(film.words.top).toBeGreaterThanOrEqual(film.screen.bottom);
   // A vertical swipe over the reel scrolls the page, not the row.
   await expect(page.locator(".reel-view")).toHaveCSS("overflow-y", "hidden");
-  // Programs: no tabs; all four complete, and a pager that jumps.
+  // What we build: no tags, and the whole card is the way to its service.
+  const reel = page.locator(".reel-panel").first();
+  await expect(reel.locator(".reel-kit")).toBeHidden();
+  await reel.scrollIntoViewIfNeeded();
+  const hit = async (card) =>
+    card.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const at = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+      );
+      return at?.closest("a")?.getAttribute("href");
+    });
+  expect(await hit(reel)).toBe(
+    await reel.locator(".reel-more").getAttribute("href"),
+  );
+  // Programs: no tabs and no pager; the four one under the other, each a
+  // short card that opens its program's page.
   await expect(page.locator("#programs .cards")).toBeHidden();
+  await expect(page.locator("#programs .prog-pager")).toBeHidden();
   await expect(page.getByRole("tab")).toHaveCount(0);
   const panels = page.locator("#programs [data-panel]");
   await expect(panels).toHaveCount(programs.length);
-  for (const panel of await panels.all())
+  const stacked = await panels.evaluateAll((all) =>
+    all.every(
+      (el, i) =>
+        i === 0 ||
+        el.getBoundingClientRect().top >=
+          all[i - 1].getBoundingClientRect().bottom,
+    ),
+  );
+  expect(stacked).toBe(true);
+  for (const panel of await panels.all()) {
     await expect(panel).not.toHaveAttribute("hidden");
-  const pager = page.locator("#programs .prog-pager a");
-  await expect(pager.first()).toHaveAttribute("aria-current", "true");
-  await pager.last().click();
-  await expect(pager.last()).toHaveAttribute("aria-current", "true");
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.querySelector("#programs .panels").scrollLeft,
-      ),
-    )
-    .toBeGreaterThan(300);
+    await expect(panel.locator(".facts")).toBeHidden();
+    await expect(panel.locator(".prog-ask")).toBeHidden();
+    await panel.scrollIntoViewIfNeeded();
+    expect(await hit(panel)).toBe(
+      await panel.locator(".prog-full").getAttribute("href"),
+    );
+  }
+  // People: each link a small round button with its site's icon.
+  const link = page.locator(".print .links a").first();
+  await expect(link.locator("svg")).toBeVisible();
+  expect((await link.boundingBox())?.width).toBeGreaterThanOrEqual(40);
 });
 
-test("on a phone, long text folds and opens; on a desktop it doesn't fold", async ({
+test("on a phone, long text is shortened, without a More button; on a desktop it's whole", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "services");
   const lead = page.locator(".page-lead");
-  await expect(lead).toHaveClass(/\bfold\b/);
-  const more = page.locator(".page-head .fold-more");
-  await expect(more).toHaveAttribute("aria-expanded", "false");
-  await more.click();
-  await expect(more).toHaveAttribute("aria-expanded", "true");
-  await expect(lead).not.toHaveClass(/\bfold\b/);
-  // A section of several paragraphs shows its first, then Read more.
+  await expect(lead).toHaveClass(/\bshortened\b/);
+  await expect(lead.locator(".phone-rest")).toBeHidden();
+  expect((await lead.innerText()).trim()).toMatch(/\.$/);
+  await expect(page.locator(".fold-more")).toHaveCount(0);
+  // A section of several paragraphs shows whole.
   await go(page, "about");
-  const why = page.locator("#why .page-prose");
-  await expect(why).toHaveClass(/\bfolded\b/);
-  await why.getByRole("button", { name: "Read more" }).click();
-  await expect(why).not.toHaveClass(/\bfolded\b/);
+  for (const p of await page.locator("#why .page-prose > p").all())
+    await expect(p).toBeVisible();
   // A desktop gets none of it.
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "services");
-  await expect(page.locator(".fold-more")).toHaveCount(0);
+  await expect(page.locator(".shortened")).toHaveCount(0);
+  // Nor the people's icon buttons: their links stay words.
+  await go(page, "home");
+  await expect(page.locator(".print .links svg").first()).toBeHidden();
 });
 
 test("with a mouse, the site's own scrollbar replaces the browser's, follows the page and drags it", async ({
