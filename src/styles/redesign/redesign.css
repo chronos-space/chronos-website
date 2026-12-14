@@ -4877,12 +4877,21 @@ ol.page-toc {
    over the picture. The landing's title, line and buttons, each chapter's
    words and the ending's "Stay" all sit in the same place under the
    screen; the chapter rail and "Skip the film" stay on the picture.
-   --below is the room the words need. */
+   --below is the room the words need. At the end the screen opens to the
+   whole screen for the name in dots, with "Stay" on it (--end, 0 to 1, is
+   set by film.js as the last shot turns to dots). */
 @media (max-width: 760px) and (max-aspect-ratio: 9/10) {
   .film.is-live .stage {
     --gap: 10px;
     --below: 276px;
     --screen: calc(100% - var(--below));
+
+    /* The screen's box as it opens: its margin, the room under it, and its
+       corners all go to nothing as --end goes to 1. */
+    --open: calc(1 - var(--end, 0));
+    --edge: calc(var(--gap) * var(--open));
+    --under: calc((var(--below) - var(--gap)) * var(--open));
+    --round: calc(20px * var(--open));
 
     background: var(--bg);
   }
@@ -4893,11 +4902,11 @@ ol.page-toc {
   .film.is-live .stage::after {
     content: "";
     position: absolute;
-    top: var(--gap);
-    left: var(--gap);
-    width: calc(100% - 2 * var(--gap));
-    height: var(--screen);
-    border-radius: 20px;
+    top: var(--edge);
+    left: var(--edge);
+    width: calc(100% - 2 * var(--edge));
+    height: calc(100% - var(--edge) - var(--under));
+    border-radius: var(--round);
     pointer-events: none;
   }
 
@@ -4913,13 +4922,20 @@ ol.page-toc {
 
   .film.is-live .film-canvas,
   .film.is-live .shade,
-  .film.is-live .poster,
-  .film.is-live .ending {
+  .film.is-live .poster {
     inset: var(--gap) auto auto var(--gap);
     width: calc(100% - 2 * var(--gap));
     height: var(--screen);
     overflow: hidden;
     border-radius: 20px;
+  }
+
+  /* The name's dots fill the whole stage and show through the opening
+     screen, so their grid stays put while it opens. */
+  .film.is-live .ending {
+    clip-path: inset(
+      var(--edge) var(--edge) var(--under) var(--edge) round var(--round)
+    );
   }
 
   /* No veil over the whole picture: only a little shade where the rail and
@@ -4930,17 +4946,16 @@ ol.page-toc {
       linear-gradient(transparent 62%, rgb(11 22 29 / 62%));
   }
 
-  /* The words, on the page under the screen. */
+  /* The words, on the page under the screen ("Stay" is on the open
+     screen, where it always was). */
   .film.is-live .hero-copy,
-  .film.is-live .chap,
-  .film.is-live .ending-text {
+  .film.is-live .chap {
     position: absolute;
     inset: calc(var(--gap) + var(--screen) + 22px) var(--pad) auto var(--pad);
   }
 
   :root:not([data-theme="dark"]) .film.is-live .hero-copy,
-  :root:not([data-theme="dark"]) .film.is-live .chap-text,
-  :root:not([data-theme="dark"]) .film.is-live .ending-text {
+  :root:not([data-theme="dark"]) .film.is-live .chap-text {
     --ink: #243b49;
     --muted: #56646d;
   }
@@ -5021,10 +5036,6 @@ ol.page-toc {
     color: var(--muted);
     font-size: 15.5px;
     line-height: 1.5;
-  }
-
-  .film.is-live .ending-text b {
-    color: var(--ink);
   }
 
   /* The rail and the skip link, on the picture. */
