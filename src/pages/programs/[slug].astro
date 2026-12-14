@@ -76,15 +76,15 @@ const others = PROGRAMS.filter((x) => x.n !== p.n);
         <p class="page-status">{p.status}</p>
       </div>
       <div class="page-prose">
-        <p class="lead">{p.detail}</p>
-        <h3>Areas of work</h3>
+        <p class="lead prog-detail">{p.detail}</p>
+        <h3 class="prog-areas-h">Areas of work</h3>
         <ul class="chips">
           {p.subjects.map((s) => (
             <li>{s}</li>
           ))}
         </ul>
-        <h3>The objective</h3>
-        <p>{p.goal}</p>
+        <h3 class="prog-aim-h">The objective</h3>
+        <p class="prog-aim">{p.goal}</p>
         <div class="acts">
           <a class="pill red" href="/#contact">
             Ask about the program

@@ -1,4 +1,7 @@
-# A preview of each pull request on Cloudflare, linked in a comment.
+# A preview of each pull request on Cloudflare, linked at the top of its
+# description and in a comment (scripts/preview-notice.mjs). Each new commit
+# on the PR's branch, a merge into it included, builds it again: the notice
+# says "updating" until the new version is up, and says so if it failed.
 #
 # Off until an admin sets up Cloudflare (see docs/GO-LIVE.md):
 #   - repo secrets CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" only) and
@@ -32,6 +35,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Say the preview is updating
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/preview-notice.mjs updating
       - run: npm ci --no-audit --no-fund
       - run: npm run build
         env:
@@ -53,16 +62,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          URL: ${{ steps.upload.outputs.url }}
           SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          marker="<!-- chronos:preview -->"
-          body="$marker
-          **Preview:** $URL (commit ${SHA:0:7}). Check it on a phone too before approving."
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n1)
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
-          else
-            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
-          fi
+          URL: ${{ steps.upload.outputs.url }}
+        run: node scripts/preview-notice.mjs ready
+      # Only when the new version didn't go up. Not when a newer commit
+      # cancelled this run (that one says "updating"), nor when only the
+      # notice failed after the upload (the preview is new; the run is red).
+      - name: Say the update failed
+        if: failure() && steps.upload.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/preview-notice.mjs failed

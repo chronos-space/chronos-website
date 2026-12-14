@@ -104,7 +104,7 @@ const AUDIENCES = [
     </div>
   </section>
 
-  <section class="band b-alt" aria-labelledby="short-h">
+  <section class="band b-alt svc-short" aria-labelledby="short-h">
     <div class="wrap page-cols">
       <div>
         <Slate label="In short" />
@@ -120,7 +120,7 @@ const AUDIENCES = [
       </div>
       <div class="page-prose">
         <h3>What businesses hire us for</h3>
-        <div class="offers">
+        <div class="offers svc-offers">
           {OFFERS.map(([name, what]) => (
             <article>
               <h4>{name}</h4>
@@ -144,6 +144,31 @@ const AUDIENCES = [
           ))}
         </div>
       </div>
+    </div>
+  </section>
+
+  {/* On a phone only: how a job goes, in order (the same facts as the
+       questions and the facts above). */}
+  <section class="band b-light phone-only svc-how" aria-labelledby="how-h">
+    <div class="wrap">
+      <Slate label="How a job works" />
+      <h2 class="display" id="how-h">
+        Three steps, agreed up front.
+      </h2>
+      <ol class="how-steps">
+        <li>
+          <b>Describe the job</b>
+          <span>On the contact page, by WhatsApp or by email.</span>
+        </li>
+        <li>
+          <b>Agree the scope, timing and cost</b>
+          <span>Before work starts. {CONFIDENTIAL}.</span>
+        </li>
+        <li>
+          <b>The lab does the work</b>
+          <span>{WHERE}.</span>
+        </li>
+      </ol>
     </div>
   </section>
 

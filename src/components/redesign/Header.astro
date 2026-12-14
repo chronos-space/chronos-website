@@ -2,8 +2,11 @@
 // The redesigned homepage's navbar: the wordmark, the page's sections in the
 // order they come, the light/dark switch and one call to action, "Talk to
 // us". Below 1100px the sections move into a menu. On the other pages
-// (RedesignPage) the same navbar leads back to the homepage's sections.
+// (RedesignPage) the same navbar leads back to the homepage's sections. On a
+// phone the menu lists the site's pages instead (the mobile audit,
+// 2026-12-14): each section has its page, and the page says more.
 import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
+import { url } from "../../data/routes.js";
 
 // Props: base, "/" on the other pages ("" on the homepage itself); current,
 // the homepage section a page belongs to, marked in the navbar.
@@ -16,6 +19,15 @@ const LINKS = [
   ["products", "Products"],
   ["people", "People"],
 ];
+const PAGES = [
+  ["programs", "Programs"],
+  ["services", "Services"],
+  ["projects", "Projects"],
+  ["space", "The space"],
+  ["about", "Our story"],
+  ["contact", "Contact"],
+].map(([name, text]) => ({ href: url(name), text }));
+const here = Astro.url.pathname;
 ---
 
 <header class="bar">
@@ -90,8 +102,18 @@ const LINKS = [
 <nav class="sheet-menu" id="sheet-menu" hidden aria-label="Menu">
   {LINKS.map(([id, text]) => (
     <a
+      class="sheet-section"
       href={`${base}#${id}`}
       aria-current={base && id === current ? "true" : undefined}
+    >
+      {text}
+    </a>
+  ))}
+  {PAGES.map(({ href, text }) => (
+    <a
+      class="sheet-page"
+      href={href}
+      aria-current={here.startsWith(href) ? "page" : undefined}
     >
       {text}
     </a>

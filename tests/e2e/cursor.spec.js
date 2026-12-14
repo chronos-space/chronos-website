@@ -103,15 +103,48 @@ test("the lock-on cursor turns white on the red footer", async ({ page }) => {
 test("the lock-on cursor's tag says what a click will do next", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+  // A tall window: an opened tile's details then fit under it, so opening
+  // it doesn't scroll the page (tiles.js scrolls only when the details
+  // would be out of view), which would move what's under a still pointer.
+  // The tag has to change under a pointer that's still on the tile.
+  await page.setViewportSize({ width: 1440, height: 1300 });
   await go(page, "services");
   await page.locator(".lock").waitFor({ state: "attached" });
   const tile = page.locator(".svc-tile").first();
-  await tile.scrollIntoViewIfNeeded();
-  await tile.hover();
+  // The tile just under the navbar, where opening it would bring it anyway.
+  await tile.evaluate((el) => {
+    const bar = document.querySelector(".bar")?.offsetHeight ?? 0;
+    scrollTo({
+      top: el.getBoundingClientRect().top + scrollY - bar - 16,
+      behavior: "instant",
+    });
+  });
+  // Until the page has stopped moving (a glide, pictures still settling).
+  await expect
+    .poll(async () => {
+      const before = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(250);
+      return (await page.evaluate(() => scrollY)) === before;
+    })
+    .toBe(true);
+  // The mouse goes to the tile and clicks it by its place on the screen, not
+  // with tile.hover() or tile.click(): those first scroll the tile "into
+  // view" (here by the navbar's 72px scroll padding), and on a slow machine
+  // that scroll was still moving the page when the click landed (CI,
+  // 14 Dec).
+  const at = await tile.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await page.mouse.move(at.x, at.y, { steps: 4 });
   const tag = page.locator(".lock-tag");
   await expect(tag).toHaveText("Show");
-  await tile.click();
+  const scrolled = await page.evaluate(() => scrollY);
+  await page.mouse.click(at.x, at.y);
   await expect(tile).toHaveAttribute("aria-expanded", "true");
+  // At most a rounding pixel or two.
+  expect(
+    Math.abs((await page.evaluate(() => scrollY)) - scrolled),
+  ).toBeLessThanOrEqual(4);
   await expect(tag).toHaveText("Close");
 });

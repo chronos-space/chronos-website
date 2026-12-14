@@ -4,10 +4,13 @@
 // it sits on the path from school to industry, which fills to its stage when
 // shown), its facts, a few words on what it gives, and its buttons. The
 // panels share one place, so it keeps the size of the largest whichever card
-// is chosen. Without JavaScript the panels follow the cards. On a phone the
-// cards and tabs give way to one row of the four complete programs to
-// swipe, with a pager above (programs.js). No lab objects
-// here: they stand for the services.
+// is chosen. A panel is its program's link as a whole ("The program in full"
+// covers it, with a small arrow), its buttons above it. Without JavaScript
+// the panels follow the cards. On a phone the
+// cards and tabs give way to the four programs one under the other, each a
+// short card (its label, name, who it's for, a line and its path) that
+// opens the program's page; only a sign-up stays as a button. No lab
+// objects here: they stand for the services.
 import { PROGRAM_STAGES, PROGRAMS } from "../../data/redesign.js";
 import ProgramPoster from "./ProgramPoster.astro";
 import Slate from "./Slate.astro";
@@ -82,20 +85,15 @@ import Slate from "./Slate.astro";
                 </a>
               )}
               <a
-                class:list={["pill", p.signup ? "line" : "red"]}
+                class:list={["pill", "prog-ask", p.signup ? "line" : "red"]}
                 href="#contact"
                 data-topic={p.topic}
               >
                 Ask about this program
               </a>
-              <a class="more" href={p.page}>
+              <a class="more prog-full" href={p.page}>
                 The program in full
               </a>
-              {p.also && (
-                <a class="more" href={p.also.href}>
-                  {p.also.text}
-                </a>
-              )}
             </div>
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
 import { programs } from "../../src/data/programs.js";
 import { programPage } from "../../src/data/routes.js";
 import { people, personalSites } from "../../src/data/people.js";
+import { TEAM } from "../../src/data/redesign.js";
 import { ROUTES } from "../site.js";
 import {
   expect,
@@ -224,6 +225,10 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   await expect(reach.locator(`a[href="${MAP}"] b`)).toHaveText(
     "VFWM+H44, Makdisi, Beirut, Lebanon",
   );
+  // And Chronos's GitHub.
+  await expect(
+    reach.locator('a[href="https://github.com/chronos-space"] b'),
+  ).toHaveText("github.com/chronos-space");
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
@@ -474,6 +479,151 @@ test("the homepage's People section is a print for each person, with their links
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
   }
+  // Each with one title of two or three words.
+  for (const role of await prints.locator(".role").allInnerTexts())
+    expect(role.trim().split(/\s+/).length).toBeLessThanOrEqual(3);
+  // Every link the team has (their own site, LinkedIn, GitHub), each once,
+  // as a round button with its site's icon. Everyone has a GitHub: their
+  // own, or Chronos's, named as such.
+  for (const { name, links } of TEAM) {
+    const print = prints.filter({ hasText: name });
+    await expect(print.locator(".links a")).toHaveCount(links.length);
+    await expect(print.locator(".links a svg")).toHaveCount(links.length);
+    for (const [label, href, linkName] of links)
+      await expect(
+        print.getByRole("link", { name: linkName ?? `${name} on ${label}` }),
+      ).toHaveAttribute("href", href);
+    expect(links.some(([label]) => label === "GitHub")).toBe(true);
+  }
+  await expect(
+    prints.first().getByRole("link", { name: "Chronos on GitHub" }),
+  ).toHaveAttribute("href", "https://github.com/chronos-space");
+});
+
+test("on a phone, the pages behind the cards say one thing: one button up top, facts in a card, no tags", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // A program's page: no back pill or second link, the aim in the serif,
+  // the long description left to a desktop, the fields a plain list.
+  await go(page, "program-02");
+  await expect(page.locator(".page-back")).toBeHidden();
+  await expect(page.locator(".page-head-acts .more")).toBeHidden();
+  await expect(page.locator(".page-head-acts .pill")).toBeVisible();
+  await expect(page.locator(".prog-detail")).toBeHidden();
+  await expect(page.locator(".prog-aim")).toBeVisible();
+  await expect(page.locator(".page-prose > .acts")).toBeHidden();
+  const tag = page.locator(".chips li").first();
+  await expect(tag).toHaveCSS("border-radius", "0px");
+  await expect(tag).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  // Services: the facts first, then the work, then how a job goes.
+  await go(page, "services");
+  const top = (selector) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
+  expect(await top(".svc-short")).toBeLessThan(await top(".svc-band"));
+  expect(await top(".svc-band")).toBeLessThan(await top(".svc-how"));
+  await expect(page.locator(".svc-how")).toBeVisible();
+  // The Programs page: each card opens its program's page.
+  await go(page, "programs");
+  const card = page.locator(".prog-card").nth(1);
+  const [c, l] = await Promise.all([
+    card.boundingBox(),
+    card.locator(".prog-open").boundingBox(),
+  ]);
+  expect(Math.abs((l?.height ?? 0) - (c?.height ?? 0))).toBeLessThan(4);
+  // A desktop gets none of it, but no tags there either: the fields are a
+  // plain list in two columns.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await go(page, "services");
+  await expect(page.locator(".svc-how")).toBeHidden();
+  await expect(page.locator(".page-back")).toBeVisible();
+  await go(page, "program-02");
+  const field = page.locator(".chips li").first();
+  await expect(field).toHaveCSS("border-radius", "0px");
+  await expect(field).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".chips")).toHaveCSS("display", "grid");
+});
+
+test("on a phone, Services lists its work once; other pages keep their cards", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "services");
+  await expect(page.locator(".svc-offers")).toBeHidden();
+  await go(page, "projects");
+  await expect(page.locator(".offers").first()).toBeVisible();
+});
+
+test("the homepage remembers where the visitor was, and plays the film once a visit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  // Down to the programs, into one, and back: the same place, not the top.
+  const y = await page.evaluate(async () => {
+    const at = document.getElementById("programs");
+    scrollTo({ top: at.offsetTop + 200, behavior: "instant" });
+    await new Promise((done) => setTimeout(done, 300));
+    return scrollY;
+  });
+  // (The second program: the first's page draws 3D.)
+  await page.locator("#programs .prog-full").nth(1).click();
+  await expectAt(page, "program-02");
+  await page.goBack();
+  await expectAt(page, "home");
+  await expect
+    .poll(() => page.evaluate((was) => Math.abs(scrollY - was), y))
+    .toBeLessThanOrEqual(2);
+  // A reload keeps the place too.
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate((was) => Math.abs(scrollY - was), y))
+    .toBeLessThanOrEqual(2);
+  // Coming to the homepage again by a link, later in the visit, the film
+  // has played: it lands at What we build, just under the navbar.
+  await go(page, "services");
+  await page.locator(".bar .brand").click();
+  await expectAt(page, "home");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const bar = document.querySelector(".bar").offsetHeight;
+        return Math.round(
+          document.getElementById("lab").getBoundingClientRect().top - bar,
+        );
+      }),
+    )
+    .toBe(0);
+});
+
+test("cards that lead to a page are their link as a whole, with no tags: What we build, the programs, the project in the lab now", async ({
+  page,
+}) => {
+  await go(page, "home");
+  // The link covers its card, so a click anywhere on it opens the page.
+  const covers = async (card, link) => {
+    await card.scrollIntoViewIfNeeded();
+    const [c, l] = await Promise.all([card.boundingBox(), link.boundingBox()]);
+    expect(Math.abs((l?.width ?? 0) - (c?.width ?? 0))).toBeLessThan(4);
+    expect(Math.abs((l?.height ?? 0) - (c?.height ?? 0))).toBeLessThan(4);
+  };
+  const reel = page.locator(".reel-panel").first();
+  await expect(reel.locator(".reel-kit")).toHaveCount(0);
+  await covers(reel, reel.locator(".reel-more"));
+  const program = page.locator("#programs .program:not([hidden])").first();
+  await covers(program, program.locator(".prog-full"));
+  // Its own buttons stay above the card's link.
+  const button = program.locator(".acts .pill").first();
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y)?.closest(".pill") !== null,
+      [(box?.x ?? 0) + 8, (box?.y ?? 0) + (box?.height ?? 0) / 2],
+    ),
+  ).toBe(true);
+  const now = page.locator(".now");
+  await covers(now, now.locator(".acts .more"));
 });
 
 test("the redesigned pages' footer links to every page, so each can be found from the others", async ({
@@ -566,6 +716,19 @@ test("the Beirut section's clock shows the time at the lab, and fills as it scro
   await expect
     .poll(() => section.locator(".tick.lit").count())
     .toBeGreaterThan(30);
+});
+
+test("on a phone, the Beirut clock keeps its dial", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  const dial = page.locator("#time .dial");
+  await dial.scrollIntoViewIfNeeded();
+  await expect(dial).toBeVisible();
+  const box = await dial.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThan(250);
+  expect((box?.x ?? -1) >= 0 && (box?.x ?? 0) + (box?.width ?? 0) <= 390).toBe(
+    true,
+  );
 });
 
 test("the homepage scrolls smoothly: the wheel glides, # links glide and keep their address, reduced motion turns it off", async ({
@@ -673,7 +836,8 @@ test("06 The lab is a reel: scrolling slides the services past, the rail jumps, 
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  // A tablet: the menu holds the homepage's sections.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await go(page, "home");
   const toggle = page.locator("#menu-btn");
   const menu = page.locator("#sheet-menu");
@@ -688,6 +852,25 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
   await expect(page).toHaveURL(/#people$/);
   await expect(menu).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  // A phone: the site's pages instead, the one on screen marked.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "services");
+  await toggle.click();
+  await expect(menu.getByRole("link")).toHaveText([
+    "Programs",
+    "Services",
+    "Projects",
+    "The space",
+    "Our story",
+    "Contact",
+    "Talk to us",
+  ]);
+  await expect(menu.getByRole("link", { name: "Services" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await menu.getByRole("link", { name: "Projects" }).click();
+  await expectAt(page, "projects");
 });
 
 test("the homepage starts light; its switch turns dark on, it's kept, and the film and footer stay dark", async ({
@@ -738,62 +921,104 @@ test("content is in place as the page loads, without fading in", async ({
   await context.close();
 });
 
-test("on a phone: a shorter film, a reel that scrolls sideways only, and the programs as one row to swipe", async ({
+test("on a phone: the film in a screen, cards that open their pages, and the programs one under the other", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "home");
-  // The film: about four screens of scrolling, not six and a half.
-  const film = await page.evaluate(() => ({
-    film: document.querySelector(".film").offsetHeight / innerHeight,
-    clip: getComputedStyle(document.querySelector(".film .stage")).clipPath,
-  }));
+  // The film: about four screens of scrolling, not six and a half, in a
+  // screen set into the page, with the landing's words under it.
+  const film = await page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    return {
+      film: document.querySelector(".film").offsetHeight / innerHeight,
+      clip: getComputedStyle(document.querySelector(".film .stage")).clipPath,
+      stage: box(".film .stage"),
+      screen: box(".film .film-canvas"),
+      words: box(".film .hero-copy"),
+    };
+  });
   expect(film.film).toBeLessThan(4.5);
   expect(film.clip).toBe("none");
+  expect(film.screen.width).toBeLessThan(film.stage.width);
+  expect(film.words.top).toBeGreaterThanOrEqual(film.screen.bottom);
   // A vertical swipe over the reel scrolls the page, not the row.
   await expect(page.locator(".reel-view")).toHaveCSS("overflow-y", "hidden");
-  // Programs: no tabs; all four complete, and a pager that jumps.
+  // What we build: no tags, and the whole card is the way to its service.
+  const reel = page.locator(".reel-panel").first();
+  await expect(reel.locator(".reel-kit")).toBeHidden();
+  await reel.scrollIntoViewIfNeeded();
+  const hit = async (card) =>
+    card.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const at = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+      );
+      return at?.closest("a")?.getAttribute("href");
+    });
+  expect(await hit(reel)).toBe(
+    await reel.locator(".reel-more").getAttribute("href"),
+  );
+  // Programs: no tabs and no pager; the four one under the other, each a
+  // short card that opens its program's page.
   await expect(page.locator("#programs .cards")).toBeHidden();
+  await expect(page.locator("#programs .prog-pager")).toBeHidden();
   await expect(page.getByRole("tab")).toHaveCount(0);
   const panels = page.locator("#programs [data-panel]");
   await expect(panels).toHaveCount(programs.length);
-  for (const panel of await panels.all())
+  const stacked = await panels.evaluateAll((all) =>
+    all.every(
+      (el, i) =>
+        i === 0 ||
+        el.getBoundingClientRect().top >=
+          all[i - 1].getBoundingClientRect().bottom,
+    ),
+  );
+  expect(stacked).toBe(true);
+  for (const panel of await panels.all()) {
     await expect(panel).not.toHaveAttribute("hidden");
-  const pager = page.locator("#programs .prog-pager a");
-  await expect(pager.first()).toHaveAttribute("aria-current", "true");
-  await pager.last().click();
-  await expect(pager.last()).toHaveAttribute("aria-current", "true");
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => document.querySelector("#programs .panels").scrollLeft,
-      ),
-    )
-    .toBeGreaterThan(300);
+    await expect(panel.locator(".facts")).toBeHidden();
+    await expect(panel.locator(".prog-ask")).toBeHidden();
+    await panel.scrollIntoViewIfNeeded();
+    expect(await hit(panel)).toBe(
+      await panel.locator(".prog-full").getAttribute("href"),
+    );
+  }
+  // People: each link a small round button with its site's icon.
+  const link = page.locator(".print .links a").first();
+  await expect(link.locator("svg")).toBeVisible();
+  expect((await link.boundingBox())?.width).toBeGreaterThanOrEqual(40);
 });
 
-test("on a phone, long text folds and opens; on a desktop it doesn't fold", async ({
+test("on a phone, long text is shortened, without a More button; on a desktop it's whole", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "services");
+  // The title's lead arrives short (PageHead.astro), so nothing on the first
+  // screen moves; a paragraph further down is shortened in the browser.
   const lead = page.locator(".page-lead");
-  await expect(lead).toHaveClass(/\bfold\b/);
-  const more = page.locator(".page-head .fold-more");
-  await expect(more).toHaveAttribute("aria-expanded", "false");
-  await more.click();
-  await expect(more).toHaveAttribute("aria-expanded", "true");
-  await expect(lead).not.toHaveClass(/\bfold\b/);
-  // A section of several paragraphs shows its first, then Read more.
+  await expect(lead.locator(".phone-rest")).toHaveCount(1);
+  await expect(lead.locator(".phone-rest")).toBeHidden();
+  expect((await lead.innerText()).trim()).toMatch(/\.$/);
+  const below = page.locator(".head-row .lead .phone-rest").first();
+  await expect(below).toBeAttached();
+  await expect(below).toBeHidden();
+  await expect(page.locator(".fold-more")).toHaveCount(0);
+  // A section of several paragraphs shows whole, its lead too.
   await go(page, "about");
-  const why = page.locator("#why .page-prose");
-  await expect(why).toHaveClass(/\bfolded\b/);
-  await why.getByRole("button", { name: "Read more" }).click();
-  await expect(why).not.toHaveClass(/\bfolded\b/);
+  for (const p of await page.locator("#why .page-prose > p").all())
+    await expect(p).toBeVisible();
+  await go(page, "program-01");
+  await expect(page.locator("html")).toHaveAttribute("data-phone-text", "done");
+  await expect(page.locator(".page-prose .phone-rest")).toHaveCount(0);
   // A desktop gets none of it.
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "services");
-  await expect(page.locator(".fold-more")).toHaveCount(0);
+  await expect(page.locator(".page-lead .phone-rest")).toBeVisible();
+  await expect(page.locator(".phone-stop")).toHaveCount(0);
+  await expect(page.locator(".head-row .lead .phone-rest")).toHaveCount(0);
 });
 
 test("with a mouse, the site's own scrollbar replaces the browser's, follows the page and drags it", async ({

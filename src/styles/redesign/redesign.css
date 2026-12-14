@@ -1056,21 +1056,9 @@ section:focus {
 }
 
 .reel-kit {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.reel-kit li {
-  padding: 5px 11px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .reel-more {
@@ -1881,21 +1869,28 @@ section:focus {
   line-height: 1.2;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 20px 0 0;
+/* A list that used to be tags (Rami, 2026-12-14: "stop using tags
+   anywhere, they don't look classy"): two columns, a quiet rule under each
+   line. A phone has its own (below). The Services details' kit is the
+   same list. */
+.chips,
+.reel-kit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  margin: 18px 0 0;
   padding: 0;
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 
-.chips li {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--tint);
-  font-size: 13.5px;
-  font-weight: 700;
+.chips li,
+.reel-kit li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 /* 08 Products: the path from idea to company. Five steps on a line, the
@@ -2006,21 +2001,26 @@ section:focus {
   line-height: 1.45;
 }
 
+/* "The Sign Language glove is here": a quiet link with an arrow, not a
+   tag. */
 .pd-here {
   display: inline-block;
   margin-top: 12px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--ink);
-  font-size: 12.5px;
+  color: var(--accent);
+  font-size: 14px;
   font-weight: 800;
   text-decoration: none;
 }
 
-.pd-here:hover {
-  background: var(--accent);
-  color: #fff;
+.pd-here::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform 0.2s var(--ease);
+}
+
+.pd-here:hover::after {
+  transform: translateX(3px);
 }
 
 @media (max-width: 900px) {
@@ -4554,6 +4554,12 @@ ol.page-toc {
   user-select: none;
 }
 
+/* The full stop that ends a paragraph's short form: phones only (below;
+   short.js). */
+.phone-stop {
+  display: none;
+}
+
 /* The programs' pager: phones only (below). */
 .prog-pager {
   display: none;
@@ -4801,66 +4807,15 @@ ol.page-toc {
     font-size: 16px;
   }
 
-  /* Long text, folded (phone.js): three lines, or a section's first
-     paragraph, and a button for the rest. */
-  .fold {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-
-  .fold-more {
-    display: block;
-    margin: 6px 0 0;
-    padding: 6px 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font-family: var(--text);
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-decoration: underline;
-    text-transform: uppercase;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
-  .b-red .fold-more,
-  .b-deep .fold-more {
-    color: #fff;
-  }
-
-  .b-red .paper .fold-more {
-    color: var(--accent);
-  }
-
-  .folded > p:not(.lead, :first-of-type) {
+  /* Long text, shortened (short.js, PageHead.astro, phone.js): the rest of
+     a paragraph is left out on a phone, and a colon that ends a short form
+     reads as a full stop. */
+  .phone-rest {
     display: none;
   }
 
-  .chips-folded .fold-chip {
-    display: none;
-  }
-
-  .chips li.fold-chips,
-  .reel-kit li.fold-chips {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  .fold-chips .fold-more {
-    margin: 0;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--tint);
-    color: var(--ink);
-    font-size: 12px;
-    letter-spacing: 0;
-    text-decoration: none;
-    text-transform: none;
+  .phone-stop {
+    display: inline;
   }
 
   /* People: a row of prints to swipe, not five rows of tall ones. */
@@ -4904,5 +4859,953 @@ ol.page-toc {
     .film.is-live .stage {
       height: calc(100dvh - var(--nav));
     }
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Phones: the mobile pass (Rami, 2026-12-14). Everything below is inside
+   a phone-only query, so a desktop looks exactly as before.
+   ------------------------------------------------------------------------ */
+
+/* The film on a phone held upright: a screen set into the page, rounded,
+   with the page round it, and its words on the page under it rather than
+   over the picture. The landing's title, line and buttons, each chapter's
+   words and the ending's "Stay" all sit in the same place under the
+   screen; the chapter rail and "Skip the film" stay on the picture.
+   --below is the room the words need. At the end the screen opens to the
+   whole screen for the name in dots, with "Stay" on it (--end, 0 to 1, is
+   set by film.js as the last shot turns to dots). */
+@media (max-width: 760px) and (max-aspect-ratio: 9/10) {
+  .film.is-live .stage {
+    --gap: 10px;
+    --below: 276px;
+    --screen: calc(100% - var(--below));
+
+    /* The screen's box as it opens: its margin, the room under it, and its
+       corners all go to nothing as --end goes to 1. */
+    --open: calc(1 - var(--end, 0));
+    --edge: calc(var(--gap) * var(--open));
+    --under: calc((var(--below) - var(--gap)) * var(--open));
+    --round: calc(20px * var(--open));
+
+    background: var(--bg);
+  }
+
+  /* The screen's own ground (under the picture, and what the name's dots
+     are drawn on at the end), and a fine edge over it. */
+  .film.is-live .stage::before,
+  .film.is-live .stage::after {
+    content: "";
+    position: absolute;
+    top: var(--edge);
+    left: var(--edge);
+    width: calc(100% - 2 * var(--edge));
+    height: calc(100% - var(--edge) - var(--under));
+    border-radius: var(--round);
+    pointer-events: none;
+  }
+
+  .film.is-live .stage::before {
+    z-index: 1;
+    background: var(--night);
+  }
+
+  .film.is-live .stage::after {
+    z-index: 5;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  }
+
+  .film.is-live .film-canvas,
+  .film.is-live .shade,
+  .film.is-live .poster {
+    inset: var(--gap) auto auto var(--gap);
+    width: calc(100% - 2 * var(--gap));
+    height: var(--screen);
+    overflow: hidden;
+    border-radius: 20px;
+  }
+
+  /* The name's dots fill the whole stage and show through the opening
+     screen, so their grid stays put while it opens. */
+  .film.is-live .ending {
+    clip-path: inset(
+      var(--edge) var(--edge) var(--under) var(--edge) round var(--round)
+    );
+  }
+
+  /* No veil over the whole picture: only a little shade where the rail and
+     the skip link sit on it. */
+  .film.is-live .shade {
+    background:
+      linear-gradient(rgb(11 22 29 / 38%), transparent 22%),
+      linear-gradient(transparent 62%, rgb(11 22 29 / 62%));
+  }
+
+  /* The words, on the page under the screen ("Stay" is on the open
+     screen, where it always was). */
+  .film.is-live .hero-copy,
+  .film.is-live .chap {
+    position: absolute;
+    inset: calc(var(--gap) + var(--screen) + 22px) var(--pad) auto var(--pad);
+  }
+
+  :root:not([data-theme="dark"]) .film.is-live .hero-copy,
+  :root:not([data-theme="dark"]) .film.is-live .chap-text {
+    --ink: #243b49;
+    --muted: #56646d;
+  }
+
+  .film.is-live .hero-copy {
+    justify-items: start;
+    padding: 0;
+    text-align: left;
+  }
+
+  .film.is-live .boxed {
+    font-size: 2.55rem;
+  }
+
+  .film.is-live .hero-copy p {
+    max-width: 34ch;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 1.04rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-shadow: none;
+  }
+
+  /* One way in, and one beside it. */
+  .film.is-live .ctas {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .film.is-live .ctas .pill {
+    min-height: 46px;
+    padding: 0 18px;
+    letter-spacing: 0.06em;
+    backdrop-filter: none;
+  }
+
+  .film.is-live .ctas .pill:first-child {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+  }
+
+  .film.is-live .ctas .pill:last-child {
+    border-color: var(--ink);
+    background: none;
+    color: var(--ink);
+  }
+
+  /* "Scroll: why here", on the picture's lower edge. */
+  .film.is-live .cue {
+    position: absolute;
+    top: -70px;
+    left: 4px;
+    margin: 0;
+    padding: 8px 14px 8px 12px;
+    border-radius: 999px;
+    background: rgb(11 22 29 / 46%);
+    color: #fff;
+    font-size: 13px;
+    opacity: 1;
+    backdrop-filter: blur(6px);
+  }
+
+  .film.is-live .chap h2 {
+    max-width: 15ch;
+    margin-top: 12px;
+    color: var(--ink);
+    font-size: 2.05rem;
+    text-shadow: none;
+  }
+
+  .film.is-live .chap p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  /* The rail and the skip link, on the picture. */
+  .film.is-live .rail {
+    right: calc(var(--gap) + 16px);
+    bottom: calc(var(--below) + 6px);
+    left: calc(var(--gap) + 16px);
+  }
+
+  .film.is-live .skipfilm {
+    top: calc(var(--gap) + 14px);
+    right: calc(var(--gap) + 16px);
+    font-size: 13px;
+  }
+}
+
+/* Cards that are links (Rami, 2026-12-14): What we build, the programs and
+   the project in the lab now are each their link as a whole, with a small
+   arrow in a corner, rather than an underlined link inside. The link covers
+   its card, so the lock-on cursor frames the card and focus rings it; its
+   words stay for screen readers. A card's own buttons sit above it. */
+.reel-panel,
+.panels > .program,
+.now {
+  position: relative;
+}
+
+.reel-panel .reel-more,
+.program .prog-full,
+.now .acts .more {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  margin: 0;
+  border-radius: 28px;
+  color: transparent;
+  font-size: 0;
+}
+
+.reel-panel .reel-more::before,
+.program .prog-full::before,
+.now .acts .more::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+      center / 18px no-repeat,
+    var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 14px -8px rgb(11 22 29 / 45%);
+  transition: background-color 0.2s;
+}
+
+:root[data-theme="dark"] .reel-panel .reel-more::before,
+:root[data-theme="dark"] .program .prog-full::before,
+:root[data-theme="dark"] .now .acts .more::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3ecef' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+      center / 18px no-repeat,
+    var(--card);
+}
+
+@media (hover: hover) {
+  .reel-panel .reel-more:hover::before,
+  .program .prog-full:hover::before,
+  .now .acts .more:hover::before {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 18px no-repeat,
+      var(--brand);
+    box-shadow: 0 6px 14px -8px rgb(11 22 29 / 45%);
+  }
+}
+
+/* The focus ring inside the card: the lab-now card clips what's outside its
+   edge. */
+.reel-panel .reel-more:focus-visible,
+.program .prog-full:focus-visible,
+.now .acts .more:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.program .acts .pill,
+.now .acts .pill {
+  position: relative;
+  z-index: 4;
+}
+
+/* People: each link a small round button with its site's icon (the
+   link's name is its label). */
+.print .links {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.print .links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 14px -10px rgb(11 22 29 / 45%);
+  color: var(--ink);
+  font-size: 0;
+  line-height: 0;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.print .links a:hover {
+  background: var(--brand);
+  color: #fff;
+}
+
+.print .links a:active {
+  background: var(--tint);
+}
+
+.print .links svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 760px) {
+  /* Cards that are links: a phone's cards are a little rounder-cornered. */
+  .reel-panel .reel-more,
+  .program .prog-full {
+    border-radius: 22px;
+  }
+
+  /* What we build: a little more room under the words. */
+  .reel-panel {
+    padding-bottom: 22px;
+  }
+
+  .reel-panel .reel-copy p {
+    margin-top: 2px;
+  }
+
+  /* Programs: the four, one under the other, each a short card: its
+     label, its name, who it's for, a line, and its place on the path. The
+     facts, the words on what it gives and the other buttons are on its
+     page; only a sign-up stays, as the one button. Nothing to swipe, so
+     no pager. */
+  .prog-pager {
+    display: none;
+  }
+
+  .panels,
+  .panels.is-tabs {
+    display: grid;
+    gap: 12px;
+    margin: 28px 0 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .panels > .program,
+  .panels.is-tabs > .program {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 22px 20px;
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: 0 18px 30px -24px rgb(0 0 0 / 55%);
+  }
+
+  .program .prog-poster,
+  .program .info {
+    display: contents;
+  }
+
+  .program .prog-poster-n,
+  .program .prog-poster-line,
+  .program .facts,
+  .program .program-about,
+  .program .prog-ask {
+    display: none;
+  }
+
+  .program .prog-poster-label {
+    order: 1;
+    padding-right: 52px;
+    font-size: 12px;
+  }
+
+  .program h3 {
+    order: 2;
+    margin: 10px 0 0;
+    padding-right: 50px;
+    font-size: 1.5rem;
+    line-height: 1.05;
+  }
+
+  .program .info > .who {
+    order: 3;
+    margin-top: 6px;
+  }
+
+  .program .info > p {
+    order: 4;
+    max-width: none;
+    margin: 12px 0 0;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .program .stage-path {
+    order: 5;
+    margin-top: 20px;
+  }
+
+  .program .stage-path li {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .program .acts {
+    order: 6;
+    margin: 0;
+  }
+
+  .program .acts .pill {
+    align-self: flex-start;
+    margin-top: 20px;
+  }
+}
+
+/* The menu's two lists: the homepage's sections (a tablet), the site's pages
+   (a phone, below). */
+.sheet-menu > .sheet-page {
+  display: none;
+}
+
+/* ------------------------------------------------------------------------
+   Phones: the mobile audit's pass (Rami, 2026-12-14: "do your audit
+   items"). One device a job: what repeats, decorates or waits for content
+   goes; a desktop is unchanged.
+   ------------------------------------------------------------------------ */
+@media (max-width: 760px) {
+  /* The menu lists the site's pages, each with its staggered entrance. */
+  .sheet-menu > .sheet-section {
+    display: none;
+  }
+
+  .sheet-menu > .sheet-page {
+    display: block;
+  }
+
+  .sheet-menu > .sheet-page[aria-current="page"] {
+    color: var(--brand);
+  }
+
+  .sheet-menu.open > .sheet-page:nth-child(2 of .sheet-page) {
+    transition-delay: 0.04s;
+  }
+
+  .sheet-menu.open > .sheet-page:nth-child(3 of .sheet-page) {
+    transition-delay: 0.08s;
+  }
+
+  .sheet-menu.open > .sheet-page:nth-child(4 of .sheet-page) {
+    transition-delay: 0.12s;
+  }
+
+  .sheet-menu.open > .sheet-page:nth-child(5 of .sheet-page) {
+    transition-delay: 0.16s;
+  }
+
+  .sheet-menu.open > .sheet-page:nth-child(6 of .sheet-page) {
+    transition-delay: 0.2s;
+  }
+
+  /* Numbers only where they show an order (the steps keep theirs): no
+     section numbers, no frame numbers on the people, no giant outlined
+     numbers, and the questions unnumbered. */
+  .slate b,
+  .print .edge,
+  .reel-panel .reel-n,
+  .prog-poster-n,
+  .qa-n {
+    display: none;
+  }
+
+  .qa-list summary {
+    grid-template-columns: minmax(0, 1fr) 28px;
+  }
+
+  .reel-panel .reel-copy h3 {
+    margin-top: 4px;
+  }
+
+  /* Shorter: no ticker after the film, and Services names its work once
+     (its tiles), not twice. The Beirut clock keeps its dial (Rami,
+     2026-12-14). */
+  .ticker,
+  h3:has(+ .svc-offers),
+  .svc-offers {
+    display: none;
+  }
+
+  /* One accent a page: the serif italic word stays in the page's title; a
+     section's heading is set in one face. */
+  h2.display em {
+    color: inherit;
+    font-family: inherit;
+    font-style: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* Small text links get a thumb-sized place to land, without moving. */
+  .more,
+  .page-trail a {
+    display: inline-block;
+    margin-block: -10px;
+    padding-block: 10px;
+  }
+
+  .reel-rail button {
+    min-height: 44px;
+  }
+
+  /* The form's note for browsers without JavaScript, once the form has
+     started (so a browser without it still reads it). */
+  #contact-form[data-ready] .fine-nojs {
+    display: none;
+  }
+}
+
+/* Shown on a phone only (below). */
+.phone-only {
+  display: none;
+}
+
+/* ------------------------------------------------------------------------
+   Phones: the pages behind the cards, one message each (Rami, 2026-12-14:
+   "too cluttered and deliver no message… on mobile horrible"). The top
+   says what the page is and gives one button; the facts are one card; one
+   thing is shown rather than told; the detail stays closed; and no tags
+   anywhere ("they don't look classy"). A desktop is unchanged.
+   ------------------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .phone-only {
+    display: block;
+  }
+
+  /* The top: where you are (the trail), the title, one line, one button. */
+  .page-back,
+  .page-head-acts .more {
+    display: none;
+  }
+
+  .page-head-acts .pill {
+    width: 100%;
+  }
+
+  /* A program's poster beside its title becomes its label above the title
+     and its place on the path under the line. */
+  .page-head-in.has-visual:has(.prog-poster) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+    text-align: left;
+  }
+
+  .page-head-in:has(.prog-poster) .page-head-text,
+  .page-head-in:has(.prog-poster) .page-head-visual,
+  .page-head-visual .prog-poster {
+    display: contents;
+  }
+
+  .page-head-in:has(.prog-poster) .page-trail {
+    order: 1;
+  }
+
+  .page-head-visual .prog-poster-label {
+    order: 2;
+    margin: 0 0 10px;
+    font-size: 12.5px;
+  }
+
+  .page-head-in:has(.prog-poster) .page-title {
+    order: 3;
+  }
+
+  .page-head-in:has(.prog-poster) .page-lead {
+    order: 4;
+  }
+
+  .page-head-visual .stage-path {
+    order: 5;
+    margin-top: 22px;
+  }
+
+  .page-head-visual .stage-path li {
+    font-size: 12px;
+  }
+
+  .page-head-in:has(.prog-poster) .page-head-acts {
+    order: 6;
+  }
+
+  .page-head-visual .prog-poster-line {
+    display: none;
+  }
+
+  /* The facts: one card, a row each. */
+  main .facts {
+    display: block;
+    margin: 18px 0 0;
+    padding: 2px 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+
+  main .facts > div {
+    display: grid;
+    gap: 3px;
+    padding: 12px 0;
+  }
+
+  main .facts > div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  main .facts dt {
+    font-size: 11px;
+  }
+
+  main .facts dd {
+    margin: 0;
+    font-family: var(--text);
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  /* No tags: a list, a quiet rule between the lines. */
+  .chips,
+  .svc-group .reel-kit {
+    display: block;
+    margin: 12px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .chips li,
+  .svc-group .reel-kit li {
+    padding: 11px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* A long list (seven or more) runs on as one line of text, a dot between
+     the items, so it doesn't stretch down the screen. */
+  .chips:has(> li:nth-child(7)) {
+    padding-top: 12px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.7;
+  }
+
+  .chips:has(> li:nth-child(7)) li {
+    display: inline;
+    padding: 0;
+    border: 0;
+  }
+
+  .chips:has(> li:nth-child(7)) li:not(:last-child)::after {
+    content: " · ";
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  /* One button a page, at the top and at the end: none in between. */
+  .page-prose > .acts {
+    display: none;
+  }
+
+  /* A program's page: its aim, said once in the serif, then what you can
+     learn; the long description stays in the questions and on a desktop. */
+  .page-prose:has(.prog-aim) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prog-detail {
+    display: none;
+  }
+
+  .prog-aim-h {
+    order: 1;
+  }
+
+  .prog-aim {
+    order: 2;
+    margin-top: 6px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-style: italic;
+    line-height: 1.25;
+  }
+
+  .prog-areas-h {
+    order: 3;
+    margin-top: 28px;
+  }
+
+  .page-prose:has(.prog-aim) .chips {
+    order: 4;
+  }
+
+  /* The other programs: a row each, the whole row its link. */
+  .mini-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .mini {
+    position: relative;
+    align-items: center;
+    height: auto;
+    padding: 14px 52px 14px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+
+  .mini:hover {
+    transform: none;
+  }
+
+  .mini-vis {
+    display: none;
+  }
+
+  .mini-text {
+    padding: 0;
+  }
+
+  .mini::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 16px no-repeat,
+      var(--card);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  :root[data-theme="dark"] .mini::after {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3ecef' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 16px no-repeat,
+      var(--card);
+  }
+
+  /* The Programs page: each program a short card that opens its page, as
+     on the homepage; a sign-up stays its one button. */
+  .prog-card {
+    position: relative;
+  }
+
+  .prog-card .prog-headline,
+  .prog-card .prog-meta,
+  .prog-card .prog-status {
+    display: none;
+  }
+
+  .prog-card .prog-open {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: transparent;
+    font-size: 0;
+  }
+
+  .prog-card .prog-open::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23243b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
+        center / 18px no-repeat,
+      var(--card);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 6px 14px -8px rgb(11 22 29 / 45%);
+  }
+
+  .prog-card .prog-open:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  .prog-card .acts .pill:not(.prog-open) {
+    position: relative;
+    z-index: 4;
+  }
+
+  /* Services, in the order a business needs it: the facts, the six kinds
+     of work as pictures, how a job goes, then the questions. */
+  #app:has(.svc-band) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main:has(.svc-band) > * {
+    order: 5;
+  }
+
+  main:has(.svc-band) > .page-head {
+    order: 0;
+  }
+
+  main:has(.svc-band) > .svc-short {
+    order: 1;
+  }
+
+  main:has(.svc-band) > .svc-band {
+    order: 2;
+  }
+
+  main:has(.svc-band) > .svc-how {
+    order: 3;
+  }
+
+  .svc-short .page-prose {
+    display: none;
+  }
+
+  .svc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .svc-tile {
+    flex-direction: column;
+  }
+
+  .svc-tile-vis {
+    flex: none;
+    aspect-ratio: 4 / 3;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 19px 19px 0 0;
+  }
+
+  .svc-tile-vis .reel-print {
+    inset: 20% 0 8%;
+  }
+
+  .svc-tile-vis .reel-print-box {
+    width: 42%;
+  }
+
+  .svc-tile-text {
+    padding: 10px 12px 13px;
+  }
+
+  .svc-tile .svc-n,
+  .svc-tile-note,
+  .svc-tile-plus {
+    display: none;
+  }
+
+  .svc-tile-name {
+    font-size: 1rem;
+  }
+
+  .how-steps {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .how-steps li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 0 0 22px 46px;
+    counter-increment: step;
+  }
+
+  .how-steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: -2px;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .how-steps li::after {
+    content: "";
+    position: absolute;
+    top: 32px;
+    bottom: 4px;
+    left: 14px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .how-steps li:last-child {
+    padding-bottom: 0;
+  }
+
+  .how-steps li:last-child::after {
+    display: none;
+  }
+
+  .how-steps b {
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .how-steps span {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.45;
   }
 }

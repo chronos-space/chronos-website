@@ -21,6 +21,7 @@ import { chapters } from "./journey.js";
 import { people, personalSites } from "./people.js";
 import { enterpriseProcess, programs } from "./programs.js";
 import { programPage, url } from "./routes.js";
+import { PROFILES as CHRONOS_PROFILES } from "./identity.js";
 
 /**
  * The homepage's own sections. Their # links stay on the page; the old
@@ -256,7 +257,9 @@ export const LAB = services.map(([name, note], i) => {
  * in personalSites (people.js) are shown too.
  * @type {Record<string, { github?: string, linkedin?: string }>}
  */
-const PROFILES = {};
+const PROFILES = {
+  "Rami Kronbi": { github: "https://github.com/Kronbii" },
+};
 
 /** "Mohammad El Hajj Hassan" → "mohammad-el-hajj-hassan", a portrait's file name. */
 /**
@@ -342,9 +345,11 @@ export function slugOf(name) {
 }
 
 /**
- * The team, as the People section shows it: name, the first sentence of their
- * bio, the initials its placeholder print uses until their portrait arrives,
- * and their links (own site, LinkedIn, GitHub) where there are any.
+ * The team, as the People section shows it: name, a title of two or three
+ * words from their bio, the initials its placeholder print uses until their portrait arrives,
+ * and their links (own site, LinkedIn, GitHub) where there are any. A link
+ * is [label, href], or [label, href, its name] when its name isn't "<person>
+ * on <label>": everyone without a GitHub of their own links to Chronos's.
  */
 /**
  * Whether a profile URL is on a site (or one of its subdomains), by its host,
@@ -356,16 +361,41 @@ const onSite = (site) => (/** @type {string} */ url) => {
   return host === site || host.endsWith(`.${site}`);
 };
 
+/**
+ * A person's title, from the start of their bio (Rami, 2026-12-14: one title
+ * each, two or three words): its first words, up to what they're working in
+ * or specializing in. "Mechanical engineer specializing in mechanical
+ * design." → "Mechanical engineer".
+ * @param {string} bio
+ */
+function titleOf(bio) {
+  const words = bio.split(/[.,]/)[0].trim().split(/\s+/);
+  const end = words.findIndex((w, i) => i > 0 && /ing$/.test(w));
+  return words
+    .slice(0, end > 0 ? end : words.length)
+    .slice(0, 3)
+    .join(" ");
+}
+
+/** Chronos's own GitHub (identity.js), for the people without one given. */
+const ORG_GITHUB =
+  CHRONOS_PROFILES.find(([site]) => site === "GitHub")?.[1] ?? "";
+
 export const TEAM = people.map(([name, role, bio]) => {
   const site = personalSites[name];
   const given = PROFILES[name] ?? {};
   const linkedin =
     given.linkedin ?? site?.profiles.find(onSite("linkedin.com"));
   const github = given.github ?? site?.profiles.find(onSite("github.com"));
+  // Until a person's own GitHub is given, Chronos's (Rami, 2026-12-14), named
+  // for what it is.
+  const githubLink = github
+    ? ["GitHub", github]
+    : ["GitHub", ORG_GITHUB, "Chronos on GitHub"];
   return {
     name,
     slug: slugOf(name),
-    line: bio.split(". ")[0].replace(/\.$/, ""),
+    title: titleOf(bio),
     software: /software/i.test(role),
     initials: name
       .split(" ")
@@ -376,7 +406,7 @@ export const TEAM = people.map(([name, role, bio]) => {
     links: [
       ...(site ? [["Website", site.url]] : []),
       ...(linkedin ? [["LinkedIn", linkedin]] : []),
-      ...(github ? [["GitHub", github]] : []),
+      githubLink,
     ],
   };
 });

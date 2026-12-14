@@ -460,6 +460,9 @@ function play(film) {
     canvas.style.opacity = String(1 - smooth(0.06, 0.22, o));
     shade.style.opacity = String(1 - e);
     ending.style.opacity = String(e);
+    // On a phone the film is a screen set into the page; it opens to the
+    // whole screen for the name (redesign.css). A desktop doesn't use it.
+    stage.style.setProperty("--end", e.toFixed(3));
     const te = smooth(0.72, 0.9, o);
     endText.style.opacity = String(te);
     endText.style.transform = `translateY(${((1 - te) * 16).toFixed(1)}px)`;
