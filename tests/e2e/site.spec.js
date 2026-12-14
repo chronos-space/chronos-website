@@ -712,6 +712,19 @@ test("the Beirut section's clock shows the time at the lab, and fills as it scro
     .toBeGreaterThan(30);
 });
 
+test("on a phone, the Beirut clock keeps its dial", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  const dial = page.locator("#time .dial");
+  await dial.scrollIntoViewIfNeeded();
+  await expect(dial).toBeVisible();
+  const box = await dial.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThan(250);
+  expect((box?.x ?? -1) >= 0 && (box?.x ?? 0) + (box?.width ?? 0) <= 390).toBe(
+    true,
+  );
+});
+
 test("the homepage scrolls smoothly: the wheel glides, # links glide and keep their address, reduced motion turns it off", async ({
   page,
   browser,

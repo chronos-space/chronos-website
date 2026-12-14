@@ -5340,10 +5340,10 @@ ol.page-toc {
     margin-top: 4px;
   }
 
-  /* Shorter: no ticker after the film, the time in words without the dial,
-     and Services names its work once (its tiles), not twice. */
+  /* Shorter: no ticker after the film, and Services names its work once
+     (its tiles), not twice. The Beirut clock keeps its dial (Rami,
+     2026-12-14). */
   .ticker,
-  .dial,
   h3:has(+ .svc-offers),
   .svc-offers {
     display: none;
