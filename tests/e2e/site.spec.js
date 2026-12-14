@@ -769,7 +769,8 @@ test("06 The lab is a reel: scrolling slides the services past, the rail jumps, 
 test("the homepage menu opens, closes with Escape, and closes on navigation", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  // A tablet: the menu holds the homepage's sections.
+  await page.setViewportSize({ width: 820, height: 1180 });
   await go(page, "home");
   const toggle = page.locator("#menu-btn");
   const menu = page.locator("#sheet-menu");
@@ -784,6 +785,25 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
   await expect(page).toHaveURL(/#people$/);
   await expect(menu).toBeHidden();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  // A phone: the site's pages instead, the one on screen marked.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "services");
+  await toggle.click();
+  await expect(menu.getByRole("link")).toHaveText([
+    "Programs",
+    "Services",
+    "Projects",
+    "The space",
+    "Our story",
+    "Contact",
+    "Talk to us",
+  ]);
+  await expect(menu.getByRole("link", { name: "Services" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await menu.getByRole("link", { name: "Projects" }).click();
+  await expectAt(page, "projects");
 });
 
 test("the homepage starts light; its switch turns dark on, it's kept, and the film and footer stay dark", async ({
