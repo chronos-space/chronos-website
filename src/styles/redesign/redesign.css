@@ -1056,21 +1056,9 @@ section:focus {
 }
 
 .reel-kit {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.reel-kit li {
-  padding: 5px 11px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .reel-more {
@@ -1881,21 +1869,28 @@ section:focus {
   line-height: 1.2;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 20px 0 0;
+/* A list that used to be tags (Rami, 2026-12-14: "stop using tags
+   anywhere, they don't look classy"): two columns, a quiet rule under each
+   line. A phone has its own (below). The Services details' kit is the
+   same list. */
+.chips,
+.reel-kit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 28px;
+  margin: 18px 0 0;
   padding: 0;
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 
-.chips li {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--tint);
-  font-size: 13.5px;
-  font-weight: 700;
+.chips li,
+.reel-kit li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 /* 08 Products: the path from idea to company. Five steps on a line, the
@@ -2006,21 +2001,26 @@ section:focus {
   line-height: 1.45;
 }
 
+/* "The Sign Language glove is here": a quiet link with an arrow, not a
+   tag. */
 .pd-here {
   display: inline-block;
   margin-top: 12px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--ink);
-  font-size: 12.5px;
+  color: var(--accent);
+  font-size: 14px;
   font-weight: 800;
   text-decoration: none;
 }
 
-.pd-here:hover {
-  background: var(--accent);
-  color: #fff;
+.pd-here::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform 0.2s var(--ease);
+}
+
+.pd-here:hover::after {
+  transform: translateX(3px);
 }
 
 @media (max-width: 900px) {
