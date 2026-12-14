@@ -5120,11 +5120,12 @@ ol.page-toc {
     outline: none;
   }
 
+  /* Inside the card: the lab-now card clips what's outside its edge. */
   .reel-panel .reel-more:focus-visible::after,
   .program .prog-full:focus-visible::after,
   .now .acts .more:focus-visible::after {
     outline: 3px solid var(--accent);
-    outline-offset: 3px;
+    outline-offset: -3px;
   }
 
   /* What we build: no tags (the kit) and no "More on …" line. */
