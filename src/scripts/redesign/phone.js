@@ -56,7 +56,9 @@ function shorten(p) {
 
 export function startPhoneText() {
   if (!matchMedia("(max-width: 760px)").matches) return;
-  // A paragraph made short when the page was built already has its rest.
+  // A paragraph made short when the page was built already has its rest; a
+  // section of several paragraphs (.page-prose) reads whole, its lead too.
   for (const p of document.querySelectorAll(SINGLE))
-    if (!p.querySelector(".phone-rest")) shorten(p);
+    if (!p.querySelector(".phone-rest") && !p.closest(".page-prose"))
+      shorten(p);
 }

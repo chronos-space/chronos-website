@@ -5111,11 +5111,13 @@ ol.page-toc {
   }
 }
 
+/* The focus ring inside the card: the lab-now card clips what's outside its
+   edge. */
 .reel-panel .reel-more:focus-visible,
 .program .prog-full:focus-visible,
 .now .acts .more:focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: -3px;
 }
 
 .program .acts .pill,

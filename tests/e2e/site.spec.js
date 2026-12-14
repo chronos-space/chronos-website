@@ -874,10 +874,12 @@ test("on a phone, long text is shortened, without a More button; on a desktop it
   await expect(below).toBeAttached();
   await expect(below).toBeHidden();
   await expect(page.locator(".fold-more")).toHaveCount(0);
-  // A section of several paragraphs shows whole.
+  // A section of several paragraphs shows whole, its lead too.
   await go(page, "about");
   for (const p of await page.locator("#why .page-prose > p").all())
     await expect(p).toBeVisible();
+  await go(page, "program-01");
+  await expect(page.locator(".page-prose .phone-rest")).toHaveCount(0);
   // A desktop gets none of it.
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "services");

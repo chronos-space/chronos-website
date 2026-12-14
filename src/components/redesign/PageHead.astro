@@ -27,8 +27,22 @@ const crumbs = trail.map(([name, path], i) => ({
   here: i === last,
 }));
 const hasVisual = Astro.slots.has("visual");
-const lead = (await Astro.slots.render("default")).replace(/\s+/g, " ").trim();
-const cut = lead.includes("<") ? null : cutPoint(lead);
+// A lead of plain text: the slot's rendered words, with Astro's escapes
+// undone (a lead with markup in it renders as its slot, whole).
+const ESCAPES = new Map([
+  ["&amp;", "&"],
+  ["&lt;", "<"],
+  ["&gt;", ">"],
+  ["&quot;", '"'],
+  ["&#39;", "'"],
+]);
+const rendered = (await Astro.slots.render("default"))
+  .replace(/\s+/g, " ")
+  .trim();
+const text = rendered.includes("<")
+  ? null
+  : rendered.replace(/&(amp|lt|gt|quot|#39);/g, (e) => ESCAPES.get(e) ?? e);
+const cut = text === null ? null : cutPoint(text);
 ---
 
 <header class="band b-light page-head">
@@ -67,14 +81,14 @@ const cut = lead.includes("<") ? null : cutPoint(lead);
         <slot name="title" />
       </h1>
       <p class="lead page-lead">
-        {cut ? (
+        {cut && text ? (
           <>
-            <Fragment set:html={lead.slice(0, cut.at)} />
+            {text.slice(0, cut.at)}
             {cut.stop && <span class="phone-stop">.</span>}
-            <span class="phone-rest" set:html={lead.slice(cut.at)} />
+            <span class="phone-rest">{text.slice(cut.at)}</span>
           </>
         ) : (
-          <Fragment set:html={lead} />
+          <slot />
         )}
       </p>
       <slot name="extra" />
