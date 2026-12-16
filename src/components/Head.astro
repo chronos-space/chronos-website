@@ -29,8 +29,9 @@ const canonical = route ? new URL(route.path, site).href : undefined;
 // (og-cards.json), so WhatsApp, LinkedIn or X, which keep a card by its
 // address, fetch a changed one.
 const card = route?.name ?? "home";
+const cardHash = new Map(Object.entries(OG_CARDS)).get(card);
 const ogImage = new URL(
-  `/og/${card}.jpg${OG_CARDS[card] ? `?v=${OG_CARDS[card]}` : ""}`,
+  `/og/${card}.jpg${cardHash ? `?v=${cardHash}` : ""}`,
   site,
 ).href;
 // The organisation's logo for search engines: the brand kit's square gear
