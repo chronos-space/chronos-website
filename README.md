@@ -231,7 +231,7 @@ or block all); it allows all until the owners decide.
   (the release PR's preview follows `development`): the link says
   "updating" until the new version is up. Search engines are told to skip
   previews. Open the preview, on a phone too, before approving. Pull
-  requests from forks, and those that only change docs (`*.md`, `docs/`,
+  requests from forks and from Dependabot, and those that only change docs (`*.md`, `docs/`,
   `rover-blender/`), get no preview: check those out and run
   `npm run build && npm run serve`.
 - **Production:** `.github/workflows/deploy.yml` deploys `main` to
