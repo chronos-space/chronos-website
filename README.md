@@ -227,13 +227,15 @@ or block all); it allows all until the owners decide.
 - **Previews:** each pull request gets its own Cloudflare preview, linked at
   the top of its description and in a comment
   (`.github/workflows/preview.yml`, `scripts/preview-notice.mjs`). Each new
-  commit on its branch builds it again, a merge into that branch included
-  (the release PR's preview follows `development`): the link says
-  "updating" until the new version is up. Search engines are told to skip
-  previews. Open the preview, on a phone too, before approving. Pull
-  requests from forks, and those that only change docs (`*.md`, `docs/`,
-  `rover-blender/`), get no preview: check those out and run
-  `npm run build && npm run serve`.
+  commit on its branch builds it again, a merge into that branch included (the
+  release PR's preview follows `development`): the link says "updating" until
+  the new version is up. When someone else's edit to the description puts an
+  older line back (CodeRabbit's summary can),
+  `.github/workflows/preview-notice.yml` copies the comment's line back.
+  Search engines are told to skip previews. Open the preview, on a phone too,
+  before approving. Pull requests from forks and from Dependabot, and those
+  that only change docs (`*.md`, `docs/`, `rover-blender/`), get no preview:
+  check those out and run `npm run build && npm run serve`.
 - **Production:** `.github/workflows/deploy.yml` deploys `main` to
   https://chronosleb.com (Cloudflare) after every merge, once `main-guard`
   has checked that the push came from a pull request. How it was set up:
