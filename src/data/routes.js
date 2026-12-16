@@ -32,6 +32,9 @@ export const ROUTES = [
     hash: "projects/sign-language",
     nav: "projects",
   }),
+  // Every project the team has made (Rami, 2026-12-16), for the INJAZ
+  // application first. Out of search until he has chosen what stays.
+  page("work", "/work/", { nav: "projects", noindex: true }),
   page("space", "/space/"),
   page("services", "/services/"),
   page("about", "/about/"),

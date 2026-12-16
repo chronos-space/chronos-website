@@ -66,6 +66,11 @@ const PAGES = {
     description:
       "A glove that translates Lebanese Sign Language, started by the Chronos team in mid-2026 and now a working prototype.",
   },
+  work: {
+    title: "Our work",
+    description:
+      "Every project the Chronos team has made: courses and programs for young people, products, robots, vision and AI, software and open-source tools, and what we did on each.",
+  },
   space: {
     title: "The space",
     description:
