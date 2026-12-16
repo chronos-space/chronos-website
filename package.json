@@ -39,15 +39,15 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/sitemap": "3.7.8",
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.65.2",
-    "astro": "7.4.14",
+    "astro": "7.5.1",
     "cookie": "2.0.2",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
@@ -59,7 +59,7 @@
     "stylelint": "18.2.0",
     "stylelint-config-standard": "41.1.0",
     "typescript": "6.0.3",
-    "wrangler": "4.171.1"
+    "wrangler": "4.173.1"
   },
   "dependencies": {
     "lenis": "1.3.30",
