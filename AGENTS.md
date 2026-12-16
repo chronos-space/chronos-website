@@ -65,7 +65,7 @@ switched on yet). The planned move to Astro and Cloudflare is in
 | Install                                        | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
 | Add or change a dependency                     | `npm install <package>` (saves the exact version)                                             |
 | Change how Chronos is described                | edit `src/data/identity.js`, then `npm run facts`                                             |
-| Change a page's title, headline or description | then `npm run build && npm run og:cards` (its link-preview card)                              |
+| Change a page's title, headline or description | then `npm run build && npm run og:cards` (its link-preview card and `og-cards.json`)          |
 | Run locally                                    | `npm run dev` (http://localhost:4321/)                                                        |
 | The built site                                 | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
 | Format and lint                                | `npm run format`, `npm run lint`                                                              |
