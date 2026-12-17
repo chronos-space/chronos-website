@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Make a link-preview card (Open Graph, 1200×630) for every page, in the
-// brand kit's link-preview layout (chronos-space/brand,
+// brand kit's link-preview layout (chronosleb/brand,
 // templates/link-preview-1200x630.svg): the white wordmark, the page's label
 // by a red square, its headline white on red bands (one a line), the red mark on the
 // right, and the address and purpose under a rule. A link shared on

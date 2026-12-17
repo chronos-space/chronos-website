@@ -227,8 +227,8 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   );
   // And Chronos's GitHub.
   await expect(
-    reach.locator('a[href="https://github.com/chronos-space"] b'),
-  ).toHaveText("github.com/chronos-space");
+    reach.locator('a[href="https://github.com/chronosleb"] b'),
+  ).toHaveText("github.com/chronosleb");
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
@@ -497,7 +497,7 @@ test("the homepage's People section is a print for each person, with their links
   }
   await expect(
     prints.first().getByRole("link", { name: "Chronos on GitHub" }),
-  ).toHaveAttribute("href", "https://github.com/chronos-space");
+  ).toHaveAttribute("href", "https://github.com/chronosleb");
 });
 
 test("on a phone, the pages behind the cards say one thing: one button up top, facts in a card, no tags", async ({

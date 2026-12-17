@@ -88,7 +88,7 @@ One URL per profile, exactly as written here, in every link and in `sameAs`. The
 | Website                      | `https://chronosleb.com/`                              | ✅ live                                                                                                                                                                                 |
 | LinkedIn                     | `https://www.linkedin.com/company/chronosleb/`         | ✅ live; domain verification and team positions to do                                                                                                                                   |
 | X                            | `https://x.com/chronosleb`                             | ✅ live; header image to upload                                                                                                                                                         |
-| GitHub                       | `https://github.com/chronos-space`                     | ✅ live, named "Chronos"                                                                                                                                                                |
+| GitHub                       | `https://github.com/chronosleb`                        | ✅ live, named "Chronos"                                                                                                                                                                |
 | Google Business Profile      | —                                                      | 🔄 created 2026-12-08; not shown until verified (video). Add its URL here once live                                                                                                     |
 | Instagram, Facebook, YouTube | —                                                      | ⬜ none yet                                                                                                                                                                             |
 | Crunchbase                   | `https://www.crunchbase.com/organization/chronos-55f7` | ✅ live (2026-12-07); logo to upload; in structured data (`sameAs`), not in the footer                                                                                                  |
@@ -107,7 +107,7 @@ Add each team member here once they agree to be linked: their name as they write
 
 ## Pictures
 
-From the brand kit ([chronos-space/brand](https://github.com/chronos-space/brand)):
+From the brand kit ([chronosleb/brand](https://github.com/chronosleb/brand)):
 
 | Use                        | File                                                              |
 | -------------------------- | ----------------------------------------------------------------- |

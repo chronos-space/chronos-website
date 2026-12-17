@@ -220,7 +220,7 @@ its contrast. The rover story maps its own tokens onto the same palette
 (`redesign/rover.css`). Use these values, or one of them with some
 transparency, for anything new.
 
-The brand kit ([chronos-space/brand](https://github.com/chronos-space/brand))
+The brand kit ([chronosleb/brand](https://github.com/chronosleb/brand))
 holds the same palette in full (`colours/colours.json`, with the accent,
 message colours and Steel the site doesn't use yet), the fonts and the logos.
 Change both together: the kit's `scripts/check_website.py` fails when this
