@@ -539,6 +539,46 @@ test("the homepage's People section is a print for each person, with their links
   ).toHaveAttribute("href", "https://github.com/chronosleb");
 });
 
+// Rami, 2026-12-17: on a wide screen, four prints to a row, the shorter last
+// row centred, and the rest of the team by name centred under them.
+test("on a wide screen, the People prints are four to a row, the last row centred", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await go(page, "home");
+  /** @param {string} selector */
+  const rowsOf = async (selector) => {
+    const boxes = await page.locator(selector).evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: Math.round(r.top), left: r.left, right: r.right };
+      }),
+    );
+    /** @type {Map<number, typeof boxes>} */
+    const rows = new Map();
+    for (const box of boxes)
+      rows.set(box.top, [...(rows.get(box.top) ?? []), box]);
+    return [...rows.values()];
+  };
+  /** Space left of a row, less space right of it, inside the list. */
+  const offCentre = async (/** @type {string} */ list, row) => {
+    const box = await page.locator(list).boundingBox();
+    const left = Math.min(...row.map((b) => b.left)) - (box?.x ?? 0);
+    const right =
+      (box?.x ?? 0) + (box?.width ?? 0) - Math.max(...row.map((b) => b.right));
+    return Math.abs(left - right);
+  };
+  const rows = await rowsOf("#people .prints .print");
+  expect(rows.slice(0, -1).map((row) => row.length)).toEqual(
+    rows.slice(0, -1).map(() => 4),
+  );
+  expect(rows.at(-1)?.length).toBeLessThanOrEqual(4);
+  expect(await offCentre("#people .prints", rows.at(-1) ?? [])).toBeLessThan(2);
+  if (NAMED.length > 0)
+    for (const row of await rowsOf("#people .names .print"))
+      expect(await offCentre("#people .names", row)).toBeLessThan(2);
+});
+
 test("on a phone, the pages behind the cards say one thing: one button up top, facts in a card, no tags", async ({
   page,
 }) => {
