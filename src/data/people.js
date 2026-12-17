@@ -32,11 +32,6 @@ export const people = [
     "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
   ],
   [
-    "William Hammad",
-    "Software project development and mentoring",
-    "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
-  ],
-  [
     "Hadi Hosni",
     "Software project development and mentoring",
     "Software developer. Mentors university software projects and contributes to the Pre-University Program.",
