@@ -1,4 +1,5 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
+import { readdirSync } from "node:fs";
 import { equipment } from "../../src/data/equipment.js";
 import { services } from "../../src/data/services.js";
 import {
@@ -25,6 +26,16 @@ import {
 } from "./helpers.js";
 
 const pages = ROUTES.filter((r) => !r.rover).map((r) => r.name);
+
+// The people with a portrait: a file in src/assets/people/ named by their slug.
+const PORTRAITS = new Set(
+  readdirSync(new URL("../../src/assets/people/", import.meta.url))
+    .filter((file) => /\.(jpe?g|png|webp|avif)$/.test(file))
+    .map((file) => file.slice(0, file.lastIndexOf("."))),
+);
+// Rami, 2026-12-17: the people with a portrait first, then the rest by name.
+const PICTURED = TEAM.filter(({ slug }) => PORTRAITS.has(slug));
+const NAMED = TEAM.filter(({ slug }) => !PORTRAITS.has(slug));
 
 for (const [width, height] of [
   [1440, 1000],
@@ -164,11 +175,25 @@ test("each service's tile opens its details under its row, at the service's addr
 test("the team", async ({ page }) => {
   await go(page, "about");
   await expect(page.locator(".team .person")).toHaveCount(people.length);
-  // Each with their role; only names with a personal site are links, to it.
-  for (const [name, role] of people)
+  // Each with their one title and nothing more (Rami, 2026-12-17: no role
+  // or bio); only names with a personal site are links, to it.
+  for (const [name, title] of people)
     await expect(
       page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
-    ).toContainText(role);
+    ).toContainText(title);
+  await expect(page.locator(".team .person p")).toHaveCount(people.length);
+  // The people with a portrait first, each named for the person; the rest
+  // with no picture and no placeholder.
+  const cards = page.locator(".team .person");
+  for (const [i, { name }] of [...PICTURED, ...NAMED].entries())
+    await expect(cards.nth(i).locator("h3")).toHaveText(name);
+  for (const [i, { name }] of PICTURED.entries())
+    await expect(cards.nth(i).locator("img.person-photo")).toHaveAttribute(
+      "alt",
+      name,
+    );
+  await expect(page.locator(".team .person.named")).toHaveCount(NAMED.length);
+  await expect(page.locator(".team .person.named img")).toHaveCount(0);
   const linked = Object.entries(personalSites);
   await expect(page.locator(".team a")).toHaveCount(linked.length);
   for (const [name, site] of linked)
@@ -188,7 +213,7 @@ test("Our story gives Chronos at a glance", async ({ page }) => {
   await expect(fact("Founded").locator("dd")).toHaveText(FOUNDED);
   await expect(fact("Based in").locator("dd")).toHaveText("Beirut, Lebanon");
   await expect(fact("Team").locator("dd")).toHaveText(
-    "Nine engineers and software developers",
+    "Eight engineers and software developers",
   );
   await expect(fact("Team").locator("a")).toHaveAttribute("href", "#people");
   await expect(fact("Purpose").locator("dd")).toHaveText(`${PURPOSE}.`);
@@ -464,10 +489,22 @@ test("the homepage's People section is a print for each person, with their links
   await go(page, "home");
   const prints = page.locator("#people .print");
   await expect(prints).toHaveCount(people.length);
-  for (const [i, [name]] of people.entries())
+  await expect(page.locator("#people .lead")).toContainText(
+    "Eight engineers and software developers.",
+  );
+  // The people with a portrait first, as prints, each named for the person;
+  // then the rest by name, with no picture and no placeholder.
+  for (const [i, { name }] of [...PICTURED, ...NAMED].entries())
     await expect(prints.nth(i).locator(".who")).toHaveText(name);
-  // A placeholder until a portrait is in src/assets/people/.
-  await expect(prints.first().locator(".photo")).toBeAttached();
+  const pictured = page.locator("#people .prints .print");
+  await expect(pictured).toHaveCount(PICTURED.length);
+  for (const [i, { name }] of PICTURED.entries())
+    await expect(pictured.nth(i).locator("img.photo")).toHaveAttribute(
+      "alt",
+      name,
+    );
+  await expect(page.locator("#people .names .print")).toHaveCount(NAMED.length);
+  await expect(page.locator("#people .names img")).toHaveCount(0);
   // Links only where they exist: personalSites (people.js) for now.
   for (const [name, site] of Object.entries(personalSites)) {
     const print = prints.filter({ hasText: name });
@@ -479,9 +516,11 @@ test("the homepage's People section is a print for each person, with their links
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
   }
-  // Each with one title of two or three words.
-  for (const role of await prints.locator(".role").allInnerTexts())
-    expect(role.trim().split(/\s+/).length).toBeLessThanOrEqual(3);
+  // Each with their one title, as Rami gave it (people.js).
+  for (const { name, title } of TEAM)
+    await expect(prints.filter({ hasText: name }).locator(".role")).toHaveText(
+      title,
+    );
   // Every link the team has (their own site, LinkedIn, GitHub), each once,
   // as a round button with its site's icon. Everyone has a GitHub: their
   // own, or Chronos's, named as such.

@@ -51,7 +51,7 @@ export const GENERAL = [
   },
   {
     q: "Who runs Chronos?",
-    a: `A team of ${number(people.length)} engineers and software developers, named with their roles on Our story.`,
+    a: `A team of ${number(people.length)} engineers and software developers, named with their titles on Our story.`,
     link: { text: "Meet the team", to: "about" },
   },
   {
