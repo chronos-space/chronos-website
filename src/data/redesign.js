@@ -258,7 +258,22 @@ export const LAB = services.map(([name, note], i) => {
  * @type {Record<string, { github?: string, linkedin?: string }>}
  */
 const PROFILES = {
+  "Razan Hmede": {
+    linkedin: "https://www.linkedin.com/in/razan-hmede-81ba202a7/",
+  },
   "Rami Kronbi": { github: "https://github.com/Kronbii" },
+  "Mohammad El Hajj Hassan": {
+    linkedin: "https://www.linkedin.com/in/mohamed-haj-hasan-908450189/",
+  },
+  "Hawraa AlHellani": {
+    linkedin: "https://www.linkedin.com/in/hawraa-hellani/",
+  },
+  "Raghad Hmede": {
+    linkedin: "https://www.linkedin.com/in/raghad-hmede-854246271/",
+  },
+  "Najib Kheireddine": {
+    linkedin: "https://www.linkedin.com/in/najib-kheireddine-05a369115/",
+  },
 };
 
 /** "Mohammad El Hajj Hassan" → "mohammad-el-hajj-hassan", a portrait's file name. */
