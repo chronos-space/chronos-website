@@ -27,8 +27,12 @@ Retrieved December 5, 2026.
 
 - The rover in chapters 3 to 5 and in the first Programs exhibit is the lab's
   own model, `rover-blender/chronos_rover.glb`.
-- The glove in the third Programs exhibit is the lab's own rigged concept
-  model, `glove-blender/chronos_sign_glove.blend`.
+- The glove in the third Programs exhibit (and on Projects and Sign
+  Language) is Ishara, built from code by `glove-blender/build_ishara.py`
+  on the right hand of the MakeHuman base mesh (CC0, see
+  `chronos-journey-blender/human-story/third-party/`). Its display is drawn
+  with Space Grotesk (the site's font) and Noto Sans Arabic (SIL Open Font
+  License); the mark on its sensor pod is `src/assets/brand/chronos-mark-white.svg`.
 - The Chronos wordmark on the factory wall and the rooftop sign is
   `src/assets/chronos-logo.webp`.
 

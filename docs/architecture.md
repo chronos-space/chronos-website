@@ -294,8 +294,8 @@ this page.
 - 02 the network: an illustrative map of fields of expertise. Its text labels
   are real elements, placed from `src/assets/exhibits/network.json` (where
   each node is in every frame).
-- 03 the glove: the conceptual sign-language glove (`glove-blender/`), its
-  fingers closing with the model's own rig.
+- 03 the glove: Ishara, the sign-language glove, as a finished product
+  (`glove-blender/`), its fingers closing with the model's own rig.
 - 04 the workspace: a monitor showing an application under development beside
   a lead-screw stage whose carriage travels. The screen is
   `chronos-journey-blender/film/screens/workspace.html`.
