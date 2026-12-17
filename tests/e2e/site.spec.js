@@ -33,6 +33,9 @@ const PORTRAITS = new Set(
     .filter((file) => /\.(jpe?g|png|webp|avif)$/.test(file))
     .map((file) => file.slice(0, file.lastIndexOf("."))),
 );
+// Rami, 2026-12-17: the people with a portrait first, then the rest by name.
+const PICTURED = TEAM.filter(({ slug }) => PORTRAITS.has(slug));
+const NAMED = TEAM.filter(({ slug }) => !PORTRAITS.has(slug));
 
 for (const [width, height] of [
   [1440, 1000],
@@ -177,16 +180,18 @@ test("the team", async ({ page }) => {
     await expect(
       page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
     ).toContainText(role);
-  // Each portrait named for the person, a placeholder until there is one.
+  // The people with a portrait first, each named for the person; the rest
+  // with no picture and no placeholder.
   const cards = page.locator(".team .person");
-  for (const [i, { name, slug }] of TEAM.entries())
-    if (PORTRAITS.has(slug))
-      await expect(cards.nth(i).locator("img.person-photo")).toHaveAttribute(
-        "alt",
-        name,
-      );
-    else
-      await expect(cards.nth(i).locator(".person-photo.empty")).toBeAttached();
+  for (const [i, { name }] of [...PICTURED, ...NAMED].entries())
+    await expect(cards.nth(i).locator("h3")).toHaveText(name);
+  for (const [i, { name }] of PICTURED.entries())
+    await expect(cards.nth(i).locator("img.person-photo")).toHaveAttribute(
+      "alt",
+      name,
+    );
+  await expect(page.locator(".team .person.named")).toHaveCount(NAMED.length);
+  await expect(page.locator(".team .person.named img")).toHaveCount(0);
   const linked = Object.entries(personalSites);
   await expect(page.locator(".team a")).toHaveCount(linked.length);
   for (const [name, site] of linked)
@@ -206,7 +211,7 @@ test("Our story gives Chronos at a glance", async ({ page }) => {
   await expect(fact("Founded").locator("dd")).toHaveText(FOUNDED);
   await expect(fact("Based in").locator("dd")).toHaveText("Beirut, Lebanon");
   await expect(fact("Team").locator("dd")).toHaveText(
-    "Nine engineers and software developers",
+    "Eight engineers and software developers",
   );
   await expect(fact("Team").locator("a")).toHaveAttribute("href", "#people");
   await expect(fact("Purpose").locator("dd")).toHaveText(`${PURPOSE}.`);
@@ -482,17 +487,22 @@ test("the homepage's People section is a print for each person, with their links
   await go(page, "home");
   const prints = page.locator("#people .print");
   await expect(prints).toHaveCount(people.length);
-  for (const [i, [name]] of people.entries())
+  await expect(page.locator("#people .lead")).toContainText(
+    "Eight engineers and software developers.",
+  );
+  // The people with a portrait first, as prints, each named for the person;
+  // then the rest by name, with no picture and no placeholder.
+  for (const [i, { name }] of [...PICTURED, ...NAMED].entries())
     await expect(prints.nth(i).locator(".who")).toHaveText(name);
-  // A portrait named for the person where src/assets/people/ has one, a
-  // placeholder until then.
-  for (const [i, { name, slug }] of TEAM.entries())
-    if (PORTRAITS.has(slug))
-      await expect(prints.nth(i).locator("img.photo")).toHaveAttribute(
-        "alt",
-        name,
-      );
-    else await expect(prints.nth(i).locator(".photo.empty")).toBeAttached();
+  const pictured = page.locator("#people .prints .print");
+  await expect(pictured).toHaveCount(PICTURED.length);
+  for (const [i, { name }] of PICTURED.entries())
+    await expect(pictured.nth(i).locator("img.photo")).toHaveAttribute(
+      "alt",
+      name,
+    );
+  await expect(page.locator("#people .names .print")).toHaveCount(NAMED.length);
+  await expect(page.locator("#people .names img")).toHaveCount(0);
   // Links only where they exist: personalSites (people.js) for now.
   for (const [name, site] of Object.entries(personalSites)) {
     const print = prints.filter({ hasText: name });

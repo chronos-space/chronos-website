@@ -2191,35 +2191,6 @@ section:focus {
   box-shadow: 0 30px 40px -30px rgb(0 0 0 / 50%);
 }
 
-.print .empty {
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 30% 20%, #34505f, transparent 60%),
-    linear-gradient(160deg, #243b49, #0b161d);
-  color: rgb(227 236 239 / 22%);
-  font-family: var(--display);
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  font-weight: 800;
-  filter: none;
-}
-
-.print .empty i {
-  font-style: normal;
-}
-
-.print .empty small {
-  position: absolute;
-  bottom: 10px;
-  left: 12px;
-  color: rgb(227 236 239 / 70%);
-  font-family: var(--text);
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .print .who {
   font-family: var(--display);
   font-size: 1.25rem;
@@ -2246,6 +2217,22 @@ section:focus {
 .print .links a {
   color: var(--accent);
   text-underline-offset: 4px;
+}
+
+/* The rest of the team, by name until their portrait arrives: under the
+   prints, in the same columns, each name over a quiet rule. */
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 28px 24px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.names .print {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 /* 10 Beirut: the clock (Clock.astro, clock.js) */
@@ -3952,7 +3939,7 @@ ol.page-toc {
   background: var(--card);
 }
 
-/* The portrait's 4:5, in colour; the initials take the same shape. */
+/* The portrait's 4:5, in colour. */
 .person-photo {
   width: 64px;
   height: 80px;
@@ -3960,14 +3947,8 @@ ol.page-toc {
   object-fit: cover;
 }
 
-.person-photo.empty {
-  display: grid;
-  place-items: center;
-  background: var(--tint);
-  color: var(--accent);
-  font-family: var(--display);
-  font-size: 1.2rem;
-  font-weight: 800;
+.person.named {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .person h3 {
@@ -4825,6 +4806,12 @@ ol.page-toc {
   .print {
     flex: 0 0 44%;
     scroll-snap-align: start;
+  }
+
+  .names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+    margin-top: 28px;
   }
 
   /* The space's equipment: compact cards, the count beside the name. */

@@ -1,9 +1,9 @@
 # Portraits
 
 The People section of the homepage (`src/components/redesign/People.astro`)
-and the team on Our story (`src/pages/about.astro`) show a portrait for each
-person whose file is here; everyone else gets a placeholder with their
-initials.
+and the team on Our story (`src/pages/about.astro`) show the people whose
+portrait is here first; everyone else follows by name only, with no
+placeholder, until their file is added (Rami, 2026-12-17).
 
 - **Name:** the person's name in lower case with hyphens, as `slugOf` in
   `src/data/redesign.js` writes it: `razan-hmede.jpg`,

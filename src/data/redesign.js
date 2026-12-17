@@ -346,8 +346,8 @@ export function slugOf(name) {
 
 /**
  * The team, as the People section shows it: name, a title of two or three
- * words from their bio, the initials its placeholder print uses until their portrait arrives,
- * and their links (own site, LinkedIn, GitHub) where there are any. A link
+ * words from their bio, and their links (own site, LinkedIn, GitHub) where
+ * there are any. A link
  * is [label, href], or [label, href, its name] when its name isn't "<person>
  * on <label>": everyone without a GitHub of their own links to Chronos's.
  */
@@ -397,12 +397,6 @@ export const TEAM = people.map(([name, role, bio]) => {
     slug: slugOf(name),
     title: titleOf(bio),
     software: /software/i.test(role),
-    initials: name
-      .split(" ")
-      .filter((w) => /^[A-Z]/.test(w))
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join(""),
     links: [
       ...(site ? [["Website", site.url]] : []),
       ...(linkedin ? [["LinkedIn", linkedin]] : []),
@@ -410,6 +404,14 @@ export const TEAM = people.map(([name, role, bio]) => {
     ],
   };
 });
+
+const COUNTS =
+  "Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split(
+    " ",
+  );
+
+/** "Eight engineers and software developers": the team's size, in words. */
+export const TEAM_LINE = `${COUNTS[TEAM.length] ?? TEAM.length} engineers and software developers`;
 
 /** The red ticker under the film. */
 export const TICKER = [
