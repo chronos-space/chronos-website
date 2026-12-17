@@ -32,9 +32,11 @@ The display shows a sign just translated: مرحبا, "Hello".
   `src/assets/brand/chronos-mark-white.svg`). Run it with `python3 -I`; it
   needs Pillow with libraqm and the Noto Sans Arabic font.
 - `render_previews.py` renders the stills in `previews/`, in the exhibit
-  film's studio: a three-quarter view, the wrist unit close, and a 16:10
-  picture of the whole glove (`card.png`, for a project's page). They
-  aren't committed.
+  film's studio: a three-quarter view, the wrist unit close, and two 16:10
+  pictures of the whole glove, its back (`card.png`) and its palm with the
+  fingertip pads (`palm.png`), for a project's page. A JSON file next to
+  each says where the parts are in the picture, for labels. They aren't
+  committed.
 
 ## How it is made
 
