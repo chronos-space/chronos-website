@@ -2235,6 +2235,30 @@ section:focus {
   border-top: 1px solid var(--line);
 }
 
+/* Above phone size: four prints to a row (three on narrow tablets), and a
+   shorter last row centred under them, as is the rest of the team by name
+   (Rami, 2026-12-17). Phones keep their row to swipe. */
+@media (min-width: 761px) {
+  .prints,
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .prints > .print,
+  .names > .print {
+    flex: 0 0 calc((100% - 3 * 24px) / 4);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .prints > .print,
+  .names > .print {
+    flex-basis: calc((100% - 2 * 24px) / 3);
+  }
+}
+
 /* 10 Beirut: the clock (Clock.astro, clock.js) */
 .clock-in {
   display: grid;
