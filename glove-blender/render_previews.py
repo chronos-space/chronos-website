@@ -29,7 +29,7 @@ VIEWS = {
     # yaw round the hand (0: in front of its back), height, distance (hand sizes), lens, what to look at, closure, size
     "hero": (-28, 0.5, 2.55, 85, "centre", 0.18, (1600, 1200)),
     "wrist": (-16, 0.35, 0.62, 100, "Ishara_display", 0.18, (1600, 1200)),
-    "card": (-24, 0.5, 3.3, 85, "centre", 0.15, (2560, 1600)),
+    "card": (-24, 0.5, 4.4, 85, "centre", 0.15, (2560, 1600)),
 }
 
 
@@ -53,6 +53,7 @@ def main():
 
     scene = core.reset()
     core.setup_render(scene, int(1600 * args.scale), int(1200 * args.scale), samples=args.samples, noise=0.02, transparent=True)
+    scene.render.image_settings.color_depth = "8"  # stills to look at, not masters to encode
     root, rig = ishara.build()
     root.rotation_euler = (math.radians(58), 0, math.radians(-12))
     ishara.pose(rig, 0.0)

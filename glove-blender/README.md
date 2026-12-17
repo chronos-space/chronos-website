@@ -33,7 +33,8 @@ The display shows a sign just translated: مرحبا, "Hello".
   needs Pillow with libraqm and the Noto Sans Arabic font.
 - `render_previews.py` renders the stills in `previews/`, in the exhibit
   film's studio: a three-quarter view, the wrist unit close, and a 16:10
-  picture of the whole glove (`card.png`, for a project's page).
+  picture of the whole glove (`card.png`, for a project's page). They
+  aren't committed.
 
 ## How it is made
 
