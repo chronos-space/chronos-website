@@ -3,7 +3,7 @@
 Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot,
 Gemini and others) and for the people working with them in this repo.
 
-<!-- chronos:org-rules:start (managed by chronos-space/.github: don't edit inside this block) -->
+<!-- chronos:org-rules:start (managed by chronosleb/.github: don't edit inside this block) -->
 
 ## Org rules (Chronos Space)
 
@@ -15,7 +15,7 @@ bash "${XDG_CONFIG_HOME:-$HOME/.config}/git/chronos-guardrails/agent/session-sta
 ```
 
 The rules are also online:
-https://github.com/chronos-space/.github/blob/main/guardrails/agent/RULES.md
+https://github.com/chronosleb/.github/blob/main/guardrails/agent/RULES.md
 
 The essentials:
 
@@ -65,7 +65,7 @@ switched on yet). The planned move to Astro and Cloudflare is in
 | Install                                        | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
 | Add or change a dependency                     | `npm install <package>` (saves the exact version)                                             |
 | Change how Chronos is described                | edit `src/data/identity.js`, then `npm run facts`                                             |
-| Change a page's title, headline or description | then `npm run build && npm run og:cards` (its link-preview card)                              |
+| Change a page's title, headline or description | then `npm run build && npm run og:cards` (its link-preview card and `og-cards.json`)          |
 | Run locally                                    | `npm run dev` (http://localhost:4321/)                                                        |
 | The built site                                 | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
 | Format and lint                                | `npm run format`, `npm run lint`                                                              |
@@ -88,7 +88,7 @@ If a step fails, stop and tell the human what happened; don't work around it.
    on an untouched checkout, report it instead of fixing unrelated code.
 5. The org guardrails are installed: `git config --global core.hooksPath`
    points at `chronos-guardrails`. If not, ask the human to run the
-   one-line setup (https://github.com/chronos-space/.github#for-everyone-one-time-setup).
+   one-line setup (https://github.com/chronosleb/.github#for-everyone-one-time-setup).
 
 ### Reviews
 
@@ -236,7 +236,7 @@ docs/              architecture, the refactor plan, official content, decisions 
   checks both looks. `src/styles/tokens.css` keeps the rover story's tokens
   (mapped onto the palette in `redesign/rover.css`) and the older parts'
   type sizes and layout constants.
-- The brand kit, [chronos-space/brand](https://github.com/chronos-space/brand),
+- The brand kit, [chronosleb/brand](https://github.com/chronosleb/brand),
   has the same palette (`colours/colours.json`), fonts and logos. A change to
   the palette, to the fonts (`src/assets/fonts/`) or to the brand marks
   (`src/assets/brand/`) comes with the same change in the kit, as a brand

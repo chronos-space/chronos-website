@@ -10,7 +10,7 @@ how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 ## Setup
 
 Once per laptop (Ubuntu, macOS, or Git Bash on Windows 11), after the org's
-[one-time setup](https://github.com/chronos-space/.github#for-everyone-one-time-setup):
+[one-time setup](https://github.com/chronosleb/.github#for-everyone-one-time-setup):
 
 ```sh
 nvm install                      # Node 24.23.0 from .nvmrc, with npm 11
@@ -206,11 +206,13 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 
 Each page gets its title and description from its own visible copy
 (`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
-1200×630 preview card per page (`public/og/<page>.jpg`, made from each page's
-own headline and description by `npm run og:cards` after a build; run it again
-when a page's title, headline or description changes), and structured data
-(JSON-LD) built only
-from facts the site shows. Its logo for search engines is the brand kit's
+1200×630 preview card per page (`public/og/<page>.jpg`, in the brand kit's
+link-preview layout with the page's own label and headline, made by
+`npm run og:cards` after a build; run it again when a page's title or headline
+changes). Each card's address carries a hash of the image
+(`src/data/og-cards.json`), so apps that keep a card by its address fetch a
+changed one. Structured data (JSON-LD) is built only from facts the site
+shows. Its logo for search engines is the brand kit's
 square gear (`public/icon-512.png`). Pages allow large image previews and full
 snippets (`max-image-preview:large`). Astro writes `sitemap-index.xml`, with
 each page's `lastmod`: the last commit that changed the page's own file or the
@@ -245,7 +247,7 @@ or block all); it allows all until the owners decide.
 
 Work goes into `development`. A **release** brings `development` into `main`,
 which deploys it. Each release gets a version tag and release notes on
-GitHub's [Releases](https://github.com/chronos-space/chronos-website/releases)
+GitHub's [Releases](https://github.com/chronosleb/chronos-website/releases)
 page, so anyone can see what's live and what changed.
 
 **Versions** follow `vMAJOR.MINOR.PATCH`:
@@ -302,7 +304,7 @@ cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0
   major update. three.js and Playwright are upgraded by hand (`AGENTS.md`).
 - Fill in the pull request template. An admin of this repo approves.
 - AI agents follow [`AGENTS.md`](AGENTS.md).
-- The org's guide: https://github.com/chronos-space/.github/blob/main/CONTRIBUTING.md
+- The org's guide: https://github.com/chronosleb/.github/blob/main/CONTRIBUTING.md
 
 ## Content and its limits
 

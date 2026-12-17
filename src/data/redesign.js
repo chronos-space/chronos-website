@@ -345,9 +345,9 @@ export function slugOf(name) {
 }
 
 /**
- * The team, as the People section shows it: name, a title of two or three
- * words from their bio, the initials its placeholder print uses until their portrait arrives,
- * and their links (own site, LinkedIn, GitHub) where there are any. A link
+ * The team, as the People section shows it: name, their title (people.js),
+ * and their links (own site, LinkedIn, GitHub) where
+ * there are any. A link
  * is [label, href], or [label, href, its name] when its name isn't "<person>
  * on <label>": everyone without a GitHub of their own links to Chronos's.
  */
@@ -361,27 +361,11 @@ const onSite = (site) => (/** @type {string} */ url) => {
   return host === site || host.endsWith(`.${site}`);
 };
 
-/**
- * A person's title, from the start of their bio (Rami, 2026-12-14: one title
- * each, two or three words): its first words, up to what they're working in
- * or specializing in. "Mechanical engineer specializing in mechanical
- * design." → "Mechanical engineer".
- * @param {string} bio
- */
-function titleOf(bio) {
-  const words = bio.split(/[.,]/)[0].trim().split(/\s+/);
-  const end = words.findIndex((w, i) => i > 0 && /ing$/.test(w));
-  return words
-    .slice(0, end > 0 ? end : words.length)
-    .slice(0, 3)
-    .join(" ");
-}
-
 /** Chronos's own GitHub (identity.js), for the people without one given. */
 const ORG_GITHUB =
   CHRONOS_PROFILES.find(([site]) => site === "GitHub")?.[1] ?? "";
 
-export const TEAM = people.map(([name, role, bio]) => {
+export const TEAM = people.map(([name, title]) => {
   const site = personalSites[name];
   const given = PROFILES[name] ?? {};
   const linkedin =
@@ -395,14 +379,7 @@ export const TEAM = people.map(([name, role, bio]) => {
   return {
     name,
     slug: slugOf(name),
-    title: titleOf(bio),
-    software: /software/i.test(role),
-    initials: name
-      .split(" ")
-      .filter((w) => /^[A-Z]/.test(w))
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join(""),
+    title,
     links: [
       ...(site ? [["Website", site.url]] : []),
       ...(linkedin ? [["LinkedIn", linkedin]] : []),
@@ -410,6 +387,14 @@ export const TEAM = people.map(([name, role, bio]) => {
     ],
   };
 });
+
+const COUNTS =
+  "Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split(
+    " ",
+  );
+
+/** "Eight engineers and software developers": the team's size, in words. */
+export const TEAM_LINE = `${COUNTS[TEAM.length] ?? TEAM.length} engineers and software developers`;
 
 /** The red ticker under the film. */
 export const TICKER = [
