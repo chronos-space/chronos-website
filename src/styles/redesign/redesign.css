@@ -3918,7 +3918,8 @@ ol.page-toc {
   list-style: none;
 }
 
-/* The team on Our story: a card each, with the whole bio. */
+/* The team on Our story: a card each, the name and title beside the
+   portrait. */
 .team {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3932,7 +3933,7 @@ ol.page-toc {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: center;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -3966,17 +3967,10 @@ ol.page-toc {
 }
 
 .person-role {
-  margin: 2px 0 8px;
+  margin: 4px 0 0;
   color: var(--accent);
   font-size: 13px;
   font-weight: 800;
-}
-
-.person p:last-child {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 14.5px;
-  line-height: 1.5;
 }
 
 /* The space's equipment: what it's for, and its count where it has one. */

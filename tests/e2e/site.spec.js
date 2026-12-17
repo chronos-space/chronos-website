@@ -175,11 +175,13 @@ test("each service's tile opens its details under its row, at the service's addr
 test("the team", async ({ page }) => {
   await go(page, "about");
   await expect(page.locator(".team .person")).toHaveCount(people.length);
-  // Each with their role; only names with a personal site are links, to it.
-  for (const [name, role] of people)
+  // Each with their one title and nothing more (Rami, 2026-12-17: no role
+  // or bio); only names with a personal site are links, to it.
+  for (const [name, title] of people)
     await expect(
       page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
-    ).toContainText(role);
+    ).toContainText(title);
+  await expect(page.locator(".team .person p")).toHaveCount(people.length);
   // The people with a portrait first, each named for the person; the rest
   // with no picture and no placeholder.
   const cards = page.locator(".team .person");
@@ -514,9 +516,11 @@ test("the homepage's People section is a print for each person, with their links
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
   }
-  // Each with one title of two or three words.
-  for (const role of await prints.locator(".role").allInnerTexts())
-    expect(role.trim().split(/\s+/).length).toBeLessThanOrEqual(3);
+  // Each with their one title, as Rami gave it (people.js).
+  for (const { name, title } of TEAM)
+    await expect(prints.filter({ hasText: name }).locator(".role")).toHaveText(
+      title,
+    );
   // Every link the team has (their own site, LinkedIn, GitHub), each once,
   // as a round button with its site's icon. Everyone has a GitHub: their
   // own, or Chronos's, named as such.

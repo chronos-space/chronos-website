@@ -39,10 +39,9 @@ const PARTS = [
 // The people with a portrait first (Rami, 2026-12-17); the others by name
 // only, until theirs arrives.
 const persons = people
-  .map(([name, role, bio], i) => ({
+  .map(([name, title], i) => ({
     name,
-    role,
-    bio,
+    title,
     site: personalSites[name]?.url,
     portrait: portraitOf(TEAM[i].slug),
   }))
@@ -309,8 +308,7 @@ const persons = people
             )}
             <div>
               <h3>{p.site ? <a href={p.site}>{p.name}</a> : p.name}</h3>
-              <p class="person-role">{p.role}</p>
-              <p>{p.bio}</p>
+              <p class="person-role">{p.title}</p>
             </div>
           </li>
         ))}
