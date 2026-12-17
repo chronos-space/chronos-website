@@ -119,7 +119,7 @@ export const EXHIBIT_LABELS = {
   network:
     "A map of engineering and computing fields: computer science, cybersecurity, networks, software engineering, AI and data, electronics, mechanical design, architecture, robotics, and product development.",
   glove:
-    "Rendering of the Sign Language glove, which translates Lebanese Sign Language: five articulated fingers with flex sensors, routed wiring, and electronics at the wrist.",
+    "Rendering of the Sign Language glove, which translates Lebanese Sign Language: a black knit glove with a flex sensor along each finger, a motion sensor on the back of the hand, and a wrist unit whose display shows the translation.",
   workspace:
     "Digital engineering concept: a physical display showing independent business software development beside a working twin-rail lead-screw positioning assembly.",
   circuit:
