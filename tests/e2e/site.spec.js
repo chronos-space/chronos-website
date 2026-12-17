@@ -1,4 +1,5 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
+import { readdirSync } from "node:fs";
 import { equipment } from "../../src/data/equipment.js";
 import { services } from "../../src/data/services.js";
 import {
@@ -25,6 +26,13 @@ import {
 } from "./helpers.js";
 
 const pages = ROUTES.filter((r) => !r.rover).map((r) => r.name);
+
+// The people with a portrait: a file in src/assets/people/ named by their slug.
+const PORTRAITS = new Set(
+  readdirSync(new URL("../../src/assets/people/", import.meta.url))
+    .filter((file) => /\.(jpe?g|png|webp|avif)$/.test(file))
+    .map((file) => file.slice(0, file.lastIndexOf("."))),
+);
 
 for (const [width, height] of [
   [1440, 1000],
@@ -169,6 +177,16 @@ test("the team", async ({ page }) => {
     await expect(
       page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
     ).toContainText(role);
+  // Each portrait named for the person, a placeholder until there is one.
+  const cards = page.locator(".team .person");
+  for (const [i, { name, slug }] of TEAM.entries())
+    if (PORTRAITS.has(slug))
+      await expect(cards.nth(i).locator("img.person-photo")).toHaveAttribute(
+        "alt",
+        name,
+      );
+    else
+      await expect(cards.nth(i).locator(".person-photo.empty")).toBeAttached();
   const linked = Object.entries(personalSites);
   await expect(page.locator(".team a")).toHaveCount(linked.length);
   for (const [name, site] of linked)
@@ -466,8 +484,15 @@ test("the homepage's People section is a print for each person, with their links
   await expect(prints).toHaveCount(people.length);
   for (const [i, [name]] of people.entries())
     await expect(prints.nth(i).locator(".who")).toHaveText(name);
-  // A placeholder until a portrait is in src/assets/people/.
-  await expect(prints.first().locator(".photo")).toBeAttached();
+  // A portrait named for the person where src/assets/people/ has one, a
+  // placeholder until then.
+  for (const [i, { name, slug }] of TEAM.entries())
+    if (PORTRAITS.has(slug))
+      await expect(prints.nth(i).locator("img.photo")).toHaveAttribute(
+        "alt",
+        name,
+      );
+    else await expect(prints.nth(i).locator(".photo.empty")).toBeAttached();
   // Links only where they exist: personalSites (people.js) for now.
   for (const [name, site] of Object.entries(personalSites)) {
     const print = prints.filter({ hasText: name });
