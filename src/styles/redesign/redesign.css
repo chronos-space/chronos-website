@@ -5806,8 +5806,8 @@ ol.page-toc {
   }
 }
 
-/* The Work page (src/pages/work.astro): every project, field by field, as
-   the Services tiles (.svc-*), each tile with the project's picture; its
+/* The Work page (src/pages/work.astro): our highlights, then the rest by
+   field, as the Services tiles (.svc-*), each tile with the project's picture; its
    details open under its row (src/scripts/redesign/work.js). */
 .work-band {
   padding: clamp(56px, 7vw, 96px) 0;
@@ -5820,6 +5820,13 @@ ol.page-toc {
 @media (min-width: 1280px) {
   .work-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The six highlights as three by two on a computer (Rami, 2026-12-17). */
+@media (min-width: 1101px) {
+  #highlights .work-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -5916,8 +5923,9 @@ ol.page-toc {
   height: 28px;
 }
 
+/* 16:10, as the pictures: each has the Chronos band along its bottom. */
 .work-panel-vis {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   border: 1px solid var(--line);
   border-radius: 18px;
 }
@@ -6008,7 +6016,7 @@ ol.page-toc {
      details. */
   .work-tile .work-vis {
     flex: none;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
   }
 
   .work-tile .svc-tile-text {

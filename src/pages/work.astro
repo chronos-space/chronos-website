@@ -32,15 +32,15 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
     <Fragment slot="title">
       What we’ve <em>built</em>.
     </Fragment>
-    Courses and programs for young people, products and ventures, robots, vision
-    and AI, software and open-source tools. Open any project to see what it is,
-    what our team did, and who it was for.
+    Our highlights first, then the rest of our work by field: products,
+    robotics, and vision and AI. Open any project to see what it is, what our
+    team did, and who it was for.
     <div slot="extra" class="acts page-head-acts">
       <a class="pill red" href="/#contact">
         Bring us a project
       </a>
       <a class="more" href="#record">
-        Our record with students
+        Our members’ record
       </a>
     </div>
     <nav
@@ -233,10 +233,15 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
     aria-labelledby="record-h"
   >
     <div class="wrap">
-      <Slate label="Teaching and mentoring" />
+      <Slate label="Our members" />
       <h2 class="display" id="record-h">
-        Our record with <em>students</em>.
+        Our members’ <em>record</em>.
       </h2>
+      <p class="lead">
+        These are our team members’ own achievements, from before and alongside
+        Chronos: the teaching, mentoring and competition experience each of them
+        brings to our work.
+      </p>
       <ul class="record">
         {RECORD.map((r) => (
           <li>
