@@ -10,7 +10,7 @@ how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 ## Setup
 
 Once per laptop (Ubuntu, macOS, or Git Bash on Windows 11), after the org's
-[one-time setup](https://github.com/chronos-space/.github#for-everyone-one-time-setup):
+[one-time setup](https://github.com/chronosleb/.github#for-everyone-one-time-setup):
 
 ```sh
 nvm install                      # Node 24.23.0 from .nvmrc, with npm 11
@@ -247,7 +247,7 @@ or block all); it allows all until the owners decide.
 
 Work goes into `development`. A **release** brings `development` into `main`,
 which deploys it. Each release gets a version tag and release notes on
-GitHub's [Releases](https://github.com/chronos-space/chronos-website/releases)
+GitHub's [Releases](https://github.com/chronosleb/chronos-website/releases)
 page, so anyone can see what's live and what changed.
 
 **Versions** follow `vMAJOR.MINOR.PATCH`:
@@ -304,7 +304,7 @@ cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0
   major update. three.js and Playwright are upgraded by hand (`AGENTS.md`).
 - Fill in the pull request template. An admin of this repo approves.
 - AI agents follow [`AGENTS.md`](AGENTS.md).
-- The org's guide: https://github.com/chronos-space/.github/blob/main/CONTRIBUTING.md
+- The org's guide: https://github.com/chronosleb/.github/blob/main/CONTRIBUTING.md
 
 ## Content and its limits
 

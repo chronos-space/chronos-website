@@ -105,8 +105,9 @@ export const LANGUAGES = [
  */
 export const PROFILES = [
   ["LinkedIn", "https://www.linkedin.com/company/chronosleb/"],
+  ["Instagram", "https://www.instagram.com/chronosleb/"],
   ["X", "https://x.com/chronosleb"],
-  ["GitHub", "https://github.com/chronos-space"],
+  ["GitHub", "https://github.com/chronosleb"],
 ];
 export const X_HANDLE = "@chronosleb";
 

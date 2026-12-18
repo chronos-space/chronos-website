@@ -220,7 +220,7 @@ its contrast. The rover story maps its own tokens onto the same palette
 (`redesign/rover.css`). Use these values, or one of them with some
 transparency, for anything new.
 
-The brand kit ([chronos-space/brand](https://github.com/chronos-space/brand))
+The brand kit ([chronosleb/brand](https://github.com/chronosleb/brand))
 holds the same palette in full (`colours/colours.json`, with the accent,
 message colours and Steel the site doesn't use yet), the fonts and the logos.
 Change both together: the kit's `scripts/check_website.py` fails when this
@@ -294,8 +294,8 @@ this page.
 - 02 the network: an illustrative map of fields of expertise. Its text labels
   are real elements, placed from `src/assets/exhibits/network.json` (where
   each node is in every frame).
-- 03 the glove: the conceptual sign-language glove (`glove-blender/`), its
-  fingers closing with the model's own rig.
+- 03 the glove: Ishara, the sign-language glove, as a finished product
+  (`glove-blender/`), its fingers closing with the model's own rig.
 - 04 the workspace: a monitor showing an application under development beside
   a lead-screw stage whose carriage travels. The screen is
   `chronos-journey-blender/film/screens/workspace.html`.
