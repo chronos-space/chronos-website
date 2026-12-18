@@ -133,7 +133,8 @@ src/               the site: pages/, layouts/, components/ (lab/, rover/), scrip
 public/            files served as they are
 tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
-rover-blender/     the editable Blender rover, its generator and the raw GLB export
+rover-blender/     the editable Blender rover, its generator and the raw GLB export (the rover story);
+                   chassis/ builds the rover students build, on the lab's printed chassis (the first exhibit)
 *-blender/         the other Blender projects (journey, glove, earlier heroes); the site
                    loads the rover from src/assets/models/, and the films' frames
                    (src/assets/journey/, src/assets/exhibits/) are rendered by
