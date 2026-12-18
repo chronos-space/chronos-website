@@ -32,6 +32,9 @@ export const ROUTES = [
     hash: "projects/sign-language",
     nav: "projects",
   }),
+  // Our work, made for Rami's INJAZ application (2026-12-16) with the projects
+  // he kept (2026-12-17). Out of search until he says it can be indexed.
+  page("work", "/work/", { nav: "projects", noindex: true }),
   page("space", "/space/"),
   page("services", "/services/"),
   page("about", "/about/"),
