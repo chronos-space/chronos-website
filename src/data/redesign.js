@@ -115,7 +115,8 @@ const capitalize = (/** @type {string} */ text) =>
  * @type {Record<string, string>}
  */
 export const EXHIBIT_LABELS = {
-  rover: "Chronos educational rover",
+  rover:
+    "Rendering of the rover students build in the Pre-University Program: a 3D-printed black chassis on four geared motors and red-rimmed off-road wheels, an ultrasonic sensor on a servo at the front, a motor driver, and a battery box carrying the ESP32 controller.",
   network:
     "A map of engineering and computing fields: computer science, cybersecurity, networks, software engineering, AI and data, electronics, mechanical design, architecture, robotics, and product development.",
   glove:

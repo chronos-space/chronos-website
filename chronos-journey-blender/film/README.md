@@ -18,7 +18,7 @@ studio, on a transparent ground so it sits on the page.
 
 | Where                                 | Scene (`shots/`)       | What it shows                                                       |
 | ------------------------------------- | ---------------------- | ------------------------------------------------------------------- |
-| Programs, 01                          | `exhibit_rover.py`     | The lab's rover (`rover-blender/`), rolling as the camera circles   |
+| Programs, 01                          | `exhibit_rover.py`     | The rover students build (`rover-blender/chassis/`), rolling        |
 | Programs, 02                          | `exhibit_network.py`   | Fields of expertise as lit glass nodes joined by rods               |
 | Programs, 03; Projects; Sign Language | `exhibit_glove.py`     | Ishara, the sign-language glove (`glove-blender/`), fingers closing |
 | Programs, 04                          | `exhibit_workspace.py` | A monitor and a lead-screw stage whose carriage travels             |
