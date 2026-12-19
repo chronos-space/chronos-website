@@ -25,8 +25,11 @@ Retrieved December 5, 2026.
 
 ## From this repository
 
-- The rover in chapters 3 to 5 and in the first Programs exhibit is the lab's
-  own model, `rover-blender/chronos_rover.glb`.
+- The rover in chapters 3 to 5 is the lab's own model,
+  `rover-blender/chronos_rover.glb`.
+- The rover in the first Programs exhibit is the one students build, on the
+  lab's printed chassis, built from code by `rover-blender/chassis/chassis_rover.py`
+  (its wheels, ESP32 and ultrasonic sensor come from `chronos_rover.blend`).
 - The glove in the third Programs exhibit (and on Projects and Sign
   Language) is Ishara, built from code by `glove-blender/build_ishara.py`
   on the right hand of the MakeHuman base mesh (CC0, see

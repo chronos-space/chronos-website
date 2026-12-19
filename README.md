@@ -330,6 +330,15 @@ visitors across sites, so it needs no consent banner. Ad blockers block it,
 so it undercounts. It isn't in the code: Cloudflare injects it, and
 `public/_headers` allows it. Local builds and previews don't load it.
 
+The privacy policy (https://chronosleb.com/privacy/,
+`src/pages/privacy.astro`) describes this, what the site keeps in the
+browser, the contact form, and the Google sign-in of the team's tools
+(chronosleb/office). Google requires it for that sign-in (the Branding page of
+Google Cloud project `chronos-tools`), and its brand verification asks the
+homepage to link the policy and say what the "Chronos" sign-in is for: the
+footer does both, on every page. When any of these changes, update the page
+and its date.
+
 ## Third-party code
 
 three.js 0.187.0 (MIT) comes from npm and is bundled by Astro. The homepage

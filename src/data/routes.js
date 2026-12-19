@@ -32,10 +32,17 @@ export const ROUTES = [
     hash: "projects/sign-language",
     nav: "projects",
   }),
+  // Our work, made for Rami's INJAZ application (2026-12-16) with the projects
+  // he kept (2026-12-17). Out of search until he says it can be indexed.
+  page("work", "/work/", { nav: "projects", noindex: true }),
   page("space", "/space/"),
   page("services", "/services/"),
   page("about", "/about/"),
   page("contact", "/contact/"),
+  // What the site and the team's tools collect (2026-12-19). Google asks for
+  // it, on chronosleb.com, before the team's "Continue with Google" sign-in
+  // can leave testing. It belongs to no navigation item; the footer links it.
+  page("privacy", "/privacy/", { nav: "" }),
   // What isn't ready yet. It belongs to no navigation item, and it stays out
   // of search (noindex, not in the sitemap): a list of what Chronos doesn't
   // have yet isn't what search engines and AI assistants should lead with.

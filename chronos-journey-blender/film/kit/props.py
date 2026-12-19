@@ -700,6 +700,24 @@ def rover(loc=(0, 0, 0), rot_z=0.0, scale=1.0, name="Rover"):
     return dup
 
 
+def chassis_rover(loc=(0, 0, 0), rot_z=0.0, name="Chassis rover"):
+    """The rover students build on the lab's printed chassis (rover-blender/chassis/), from code.
+
+    Its front is -X and its wheels stand on z = 0; each wheel is a Wheel_*__Assembly
+    that turns about its own local X. Render it on CUDA (see the module's docstring).
+    """
+    import importlib.util
+
+    path = os.path.join(core.REPO, "rover-blender", "chassis", "chassis_rover.py")
+    spec = importlib.util.spec_from_file_location("chassis_rover", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    root = module.build(name=name)
+    root.location = (loc[0], loc[1], root.location.z + loc[2])
+    root.rotation_euler = (0, 0, math.radians(rot_z))
+    return root
+
+
 # --------------------------------------------------------------------------
 # Production: the logo, a conveyor, printers, a machining centre, a robot arm
 # --------------------------------------------------------------------------
