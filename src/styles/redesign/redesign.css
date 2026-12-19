@@ -2569,6 +2569,16 @@ section:focus {
   gap: 24px 32px;
 }
 
+/* What the team's Google sign-in is for, under Reach us and Follow. */
+.curtain .footer-team {
+  grid-column: 1 / -1;
+}
+
+.curtain .footer-team p {
+  max-width: 48ch;
+  margin: 0;
+}
+
 .curtain h2 {
   margin: 0 0 10px;
   color: var(--m);
