@@ -96,6 +96,11 @@ const PAGES = {
     description:
       "A program, a project, a technical question, or a collaboration. Tell the team what you have in mind.",
   },
+  privacy: {
+    title: "Privacy policy",
+    description:
+      "What the Chronos website and the team’s internal tools collect, including Google sign-in, what is kept, and how to ask about it.",
+  },
   "coming-soon": {
     title: "Coming soon",
     description:
